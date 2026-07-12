@@ -1,0 +1,7089 @@
+{
+  "source": "OA user directory tree",
+  "records": 787,
+  "users": [
+    {
+      "uid": "607",
+      "user_id": "jiangming",
+      "display_name": "Jiang Ming",
+      "dept_id": "1",
+      "dept_title": "Leadership",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1125",
+      "user_id": "liuzundou",
+      "display_name": "Liu Zundou",
+      "dept_id": "1",
+      "dept_title": "Leadership",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "137",
+      "user_id": "hebing",
+      "display_name": "He Bing",
+      "dept_id": "1",
+      "dept_title": "Leadership",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1020",
+      "user_id": "xuelei",
+      "display_name": "Xue Lei",
+      "dept_id": "1",
+      "dept_title": "Leadership",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1112",
+      "user_id": "lidengjin",
+      "display_name": "Li Dengjin",
+      "dept_id": "1",
+      "dept_title": "Leadership",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "110",
+      "user_id": "zhangyang",
+      "display_name": "Zhang Yang",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "104",
+      "user_id": "zhaolianxing",
+      "display_name": "Zhao Lianxing",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "72",
+      "user_id": "shangsongfeng",
+      "display_name": "Shang Songfeng",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "70",
+      "user_id": "liquanming",
+      "display_name": "Li Quanming",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "196",
+      "user_id": "guoleibing",
+      "display_name": "Guo Leibing",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "566",
+      "user_id": "sunhuadong",
+      "display_name": "Sun Huadong",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1059",
+      "user_id": "cuixinliang",
+      "display_name": "Cui Xinliang",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1126",
+      "user_id": "itasset",
+      "display_name": "IT Asset",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "197",
+      "user_id": "likuo",
+      "display_name": "Li Kuo",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "198",
+      "user_id": "liujiwei",
+      "display_name": "Liu Jiwei",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1055",
+      "user_id": "maxiaogang",
+      "display_name": "Ma Xiaogang",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1160",
+      "user_id": "sunhongbao",
+      "display_name": "Sun Hongbao",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1109",
+      "user_id": "yanfeng",
+      "display_name": "Yan Feng",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "545",
+      "user_id": "yangtianrui",
+      "display_name": "Yang Tianrui",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1032",
+      "user_id": "zhongjianghong",
+      "display_name": "Zhong Jianghong",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "67",
+      "user_id": "zhangjishan",
+      "display_name": "Zhang Jishan",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "71",
+      "user_id": "zhanghaotian",
+      "display_name": "Zhang Haotian",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "552",
+      "user_id": "lifulong",
+      "display_name": "Li Fulong",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "326",
+      "user_id": "dongwei",
+      "display_name": "Dong Wei",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "386",
+      "user_id": "abbas.fadhil",
+      "display_name": "Abbas fadel Khadum",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "913",
+      "user_id": "AbdulAzizFadhil",
+      "display_name": "AbdulAziz Fadhil Kadhum",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "401",
+      "user_id": "ahmad.rasheed",
+      "display_name": "Ahmed Hameed",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "757",
+      "user_id": "alaa.kadhum",
+      "display_name": "Alaa.kadhum",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "400",
+      "user_id": "aliradi",
+      "display_name": "Ali Radhi",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "402",
+      "user_id": "asawer.jafaar",
+      "display_name": "Asawer Jaafer",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "384",
+      "user_id": "balasim",
+      "display_name": "Balasim Jirry Harbi",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "389",
+      "user_id": "hussainali",
+      "display_name": "Hussain Ali Mohammed",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "388",
+      "user_id": "ialbadri",
+      "display_name": "Ibraheem Kadhum Jabur",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "383",
+      "user_id": "jaafarharub",
+      "display_name": "Jaafar Harub Khaddam",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1039",
+      "user_id": "mahdi.badrawi",
+      "display_name": "mahdi badrawi",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1150",
+      "user_id": "mdoc_consumable",
+      "display_name": "MDOC Consumable",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "387",
+      "user_id": "noormahdi",
+      "display_name": "Noor Mahdi Darweesh",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "385",
+      "user_id": "quteiybah",
+      "display_name": "Quteyibah Falih Hamdan",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "403",
+      "user_id": "rusul.oqaile",
+      "display_name": "Russual Abdulah",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "787",
+      "user_id": "safaa.saleem",
+      "display_name": "Safaa Saleem Ali",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "537",
+      "user_id": "sarmad.ali",
+      "display_name": "Sarmad.Ali",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "99",
+      "user_id": "liuxiaoqin",
+      "display_name": "Liu Xiaoqin",
+      "dept_id": "2",
+      "dept_title": "Admin Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "85",
+      "user_id": "shenjiafeng",
+      "display_name": "Shen Jiafeng",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "234",
+      "user_id": "jiangweidong",
+      "display_name": "Jiang Weidong",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1140",
+      "user_id": "yangyong",
+      "display_name": "Yang Yong",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1137",
+      "user_id": "wangzhongfei",
+      "display_name": "Wang Zhongfei",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "807",
+      "user_id": "zhangjianguo",
+      "display_name": "Zhang Jianguo",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "83",
+      "user_id": "zhaoqinghuai",
+      "display_name": "Zhao Qinghuai",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "81",
+      "user_id": "zhangyihui",
+      "display_name": "Zhang Yihui",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "207",
+      "user_id": "chaipengfei",
+      "display_name": "Chai Pengfei",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "528",
+      "user_id": "songjunwei",
+      "display_name": "Song Junwei",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "203",
+      "user_id": "wangyongjun",
+      "display_name": "Wang Yongjun",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "378",
+      "user_id": "abbas.sugban",
+      "display_name": "Abbas Sagban Hussain",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "391",
+      "user_id": "abrar.abdul.jabar",
+      "display_name": "Abrar Abdul Jabar Jiddah",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "990",
+      "user_id": "Ahmed.m.s",
+      "display_name": "Ahmed MohammedAli sachit",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1018",
+      "user_id": "Alaa.R.S",
+      "display_name": "Alaa Ryadh Sheewt",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "392",
+      "user_id": "ali.jabar",
+      "display_name": "ALI JABBAR FAHAD",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1096",
+      "user_id": "ali.kareem",
+      "display_name": "ali.kareem",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "395",
+      "user_id": "alwahafieldoperation",
+      "display_name": "alwahafieldoperation",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "379",
+      "user_id": "eng.alyaa",
+      "display_name": "Alyaa Hussein Breesem",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1036",
+      "user_id": "Baher.a.j",
+      "display_name": "Baher Abdulkareem Jawad",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "396",
+      "user_id": "hameed.obaid",
+      "display_name": "Hameed Obaid Radhi",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "527",
+      "user_id": "husamali",
+      "display_name": "Husam Ali Yaqoob Almyahi",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "803",
+      "user_id": "hussien.alaa",
+      "display_name": "hussien.alaa",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "733",
+      "user_id": "mazen.kadhum",
+      "display_name": "mazen.kadhum",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1019",
+      "user_id": "Mustafa.M.S",
+      "display_name": "Mustafa Majeed Shakir Salman",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "450",
+      "user_id": "mustafa.qais",
+      "display_name": "Mustafa Qais Ali",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "382",
+      "user_id": "saadsh",
+      "display_name": "Saad Shraida Abtan",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "377",
+      "user_id": "saeed",
+      "display_name": "Saeed Ghafil Abid",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "791",
+      "user_id": "wisam.mohammed",
+      "display_name": "wisam.mohammed",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "792",
+      "user_id": "wisam.saleem",
+      "display_name": "wisam.saleem",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "601",
+      "user_id": "ali.rahman",
+      "display_name": "Ali Rahman",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "521",
+      "user_id": "hayder",
+      "display_name": "Hayder Basheer",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "800",
+      "user_id": "qasim.haydar",
+      "display_name": "Qasim Haydar Muslim",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "546",
+      "user_id": "habib",
+      "display_name": "Habib Haider Khleef",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "512",
+      "user_id": "hussein.raheem.jaber",
+      "display_name": "Hussein Raheem Jaber",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "518",
+      "user_id": "raad.fawzi",
+      "display_name": "Raad Fawzi",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "964",
+      "user_id": "baojian",
+      "display_name": "Bao Jian",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "556",
+      "user_id": "hanrenping",
+      "display_name": "Han Renping",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "831",
+      "user_id": "liuhui",
+      "display_name": "Liu Hui",
+      "dept_id": "3",
+      "dept_title": "FOSD",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "85",
+      "user_id": "shenjiafeng",
+      "display_name": "Shen Jiafeng",
+      "dept_id": "72",
+      "dept_title": "EOC Section",
+      "parent_dept_id": "3",
+      "parent_title": "FOSD"
+    },
+    {
+      "uid": "1074",
+      "user_id": "hanwuyi",
+      "display_name": "Han Wuyi",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "109",
+      "user_id": "meishisheng",
+      "display_name": "Mei Shisheng",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "952",
+      "user_id": "liuyinuo",
+      "display_name": "Liu Yinuo",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "206",
+      "user_id": "fanjiaming",
+      "display_name": "Fan Jiaming",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1157",
+      "user_id": "wangwenhan",
+      "display_name": "Wang Wenhan",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "563",
+      "user_id": "haodapeng",
+      "display_name": "Hao Dapeng",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1007",
+      "user_id": "yujianwei",
+      "display_name": "Yu Jianwei",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "916",
+      "user_id": "majiangsheng",
+      "display_name": "Ma Jiangsheng",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "399",
+      "user_id": "asaadfaraj",
+      "display_name": "Asaad Faraj Ali",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "867",
+      "user_id": "haidaajil",
+      "display_name": "haidaajil",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "398",
+      "user_id": "mohammed.k.sabbar",
+      "display_name": "Mohammed Kadhum Sabar",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "397",
+      "user_id": "mokhalad",
+      "display_name": "Mukhalad Mahdi Asi Saeid",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "809",
+      "user_id": "Sarah.Zuhair.Ismael",
+      "display_name": "Sarah Zuhair Ismael Ghulam",
+      "dept_id": "6",
+      "dept_title": "HR Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "77",
+      "user_id": "luoyongcan",
+      "display_name": "Luo Yongcan",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "729",
+      "user_id": "liuxue",
+      "display_name": "Liu Xue",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "810",
+      "user_id": "libowen",
+      "display_name": "Li Bowen",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "905",
+      "user_id": "liruochen",
+      "display_name": "Li Ruochen",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "407",
+      "user_id": "mohammedalkenni",
+      "display_name": "Mohammad Ghassan Mahmoud Alqan",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "955",
+      "user_id": "xueheng",
+      "display_name": "Xue Heng",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "833",
+      "user_id": "YahyaAsmarZakur",
+      "display_name": "Yahya Asmar Zakur",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "390",
+      "user_id": "ahmed.abdul.ameer",
+      "display_name": "Ahmed abdul-ameer Arab",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "884",
+      "user_id": "shams.tariq",
+      "display_name": "Shams Tariq",
+      "dept_id": "4",
+      "dept_title": "Planning Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "380",
+      "user_id": "eng.ahmed.88",
+      "display_name": "Ahmed Hussein Abid",
+      "dept_id": "23",
+      "dept_title": "EOC Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "381",
+      "user_id": "wissam.hamed",
+      "display_name": "Wisam Hameed Darweesh",
+      "dept_id": "23",
+      "dept_title": "EOC Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "989",
+      "user_id": "liuguanfeng",
+      "display_name": "Liu Guanfeng",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "123",
+      "user_id": "liulanzhou",
+      "display_name": "Liu Lanzhou",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "548",
+      "user_id": "wangyu01",
+      "display_name": "Wang Yu",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "124",
+      "user_id": "wanggang",
+      "display_name": "Wang Gang",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "960",
+      "user_id": "liuxiangdong",
+      "display_name": "Liu Xiangdong",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1134",
+      "user_id": "jiachangyou",
+      "display_name": "Jia Changyou",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "125",
+      "user_id": "ligaoyan",
+      "display_name": "Li Gaoyan",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1005",
+      "user_id": "linjinhao",
+      "display_name": "Lin Jinhao",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "79",
+      "user_id": "yuxinyue",
+      "display_name": "Yu Xinyue",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "187",
+      "user_id": "chengxuerui",
+      "display_name": "Cheng Xuerui",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1042",
+      "user_id": "huangzhen",
+      "display_name": "Huang Zhen",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "224",
+      "user_id": "guolinglong",
+      "display_name": "Guo Linglong",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1089",
+      "user_id": "liqingfeng",
+      "display_name": "Li Qingfeng",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1115",
+      "user_id": "wanglinjing",
+      "display_name": "Wang Linjing",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1003",
+      "user_id": "xiongwanqing",
+      "display_name": "Xiong Wanqing",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1015",
+      "user_id": "yangzhiying",
+      "display_name": "Yang Zhiying",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1000",
+      "user_id": "zhaozhigang01",
+      "display_name": "Zhao Zhigang",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "217",
+      "user_id": "fengguoxing",
+      "display_name": "Feng Guoxing",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "186",
+      "user_id": "likai",
+      "display_name": "Li Kai",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "866",
+      "user_id": "AbeerJaafar",
+      "display_name": "AbeerJaafar",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "415",
+      "user_id": "alisalah",
+      "display_name": "Ali Salah",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "847",
+      "user_id": "BarakatAbdalJabbarAmalik",
+      "display_name": "Barakat Abd al Jabbar Amalik",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "848",
+      "user_id": "JaffarRizaFarhan",
+      "display_name": "Jaffar Riza Farhan",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1043",
+      "user_id": "Mohammed.k.m",
+      "display_name": "Mohammed Kareem Mohammed",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1108",
+      "user_id": "Munthir.m.g",
+      "display_name": "Munthir Mazhar Ghafil",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "986",
+      "user_id": "murtadha.jabbar",
+      "display_name": "Murtadha Jabbar Taghi",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "788",
+      "user_id": "mustafafahmi",
+      "display_name": "MustaFa FaHmi",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "453",
+      "user_id": "omaralzubdi",
+      "display_name": "Omar Sagban Qulaibuss",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "813",
+      "user_id": "Russelrashid",
+      "display_name": "Russel Rashid",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "789",
+      "user_id": "zainnabyaseen",
+      "display_name": "zainnabyaseen",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "802",
+      "user_id": "zuhair.khairi",
+      "display_name": "Zuhair Khairi",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "894",
+      "user_id": "Zuhairkhairiyousif",
+      "display_name": "Zuhair Khairi Yousif",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "251",
+      "user_id": "yahianajim",
+      "display_name": "Yahya Najim Jasim",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "731",
+      "user_id": "auditfinance",
+      "display_name": "auditfinance",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "837",
+      "user_id": "shangbenchun",
+      "display_name": "Shang Benchun",
+      "dept_id": "5",
+      "dept_title": "F&amp;A Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "135",
+      "user_id": "zhaolimin",
+      "display_name": "Zhao Limin",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "988",
+      "user_id": "xiehongwei",
+      "display_name": "Xie Hongwei",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "140",
+      "user_id": "yeyufeng",
+      "display_name": "Ye Yufeng",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "406",
+      "user_id": "liufei",
+      "display_name": "Liu Fei",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "503",
+      "user_id": "xuezongzhan",
+      "display_name": "Xue Zongzhan",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "133",
+      "user_id": "xiaqing",
+      "display_name": "Xia Qing",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "897",
+      "user_id": "rongyuanshuai",
+      "display_name": "Rong Yuanshuai",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "863",
+      "user_id": "zhujiang",
+      "display_name": "Zhu Jiang",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "141",
+      "user_id": "pengxiaowei",
+      "display_name": "Peng Xiaowei",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "951",
+      "user_id": "chengyang",
+      "display_name": "Cheng Yang",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1114",
+      "user_id": "duxinlong",
+      "display_name": "Du Xinlong",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1014",
+      "user_id": "wangjiuzhou",
+      "display_name": "Wang Jiuzhou",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "136",
+      "user_id": "piweifeng",
+      "display_name": "Pi Weifeng",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "138",
+      "user_id": "zhangchunlin",
+      "display_name": "Zhang Chunlin",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "904",
+      "user_id": "kouxianming",
+      "display_name": "Kou Xianming",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "869",
+      "user_id": "guoli",
+      "display_name": "Guo Li",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1092",
+      "user_id": "fengweigang",
+      "display_name": "Feng Weigang",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1091",
+      "user_id": "ranbiao",
+      "display_name": "Ran Biao",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1154",
+      "user_id": "wangkunming",
+      "display_name": "Wang Kunming",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "184",
+      "user_id": "caijun",
+      "display_name": "Cai Jun",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "211",
+      "user_id": "sunqian",
+      "display_name": "Sun Qian",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "209",
+      "user_id": "yangchunhua",
+      "display_name": "Yang Chunhua",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "214",
+      "user_id": "yangfan",
+      "display_name": "Yang Fan",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "183",
+      "user_id": "yeshaohua",
+      "display_name": "Ye Shaohua",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "213",
+      "user_id": "zhanghaitao",
+      "display_name": "Zhang Haitao",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "185",
+      "user_id": "zhangwanneng",
+      "display_name": "Zhang Wanneng",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "340",
+      "user_id": "ahmed.essam",
+      "display_name": "Ahmed Essam",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1037",
+      "user_id": "DurghamEscander",
+      "display_name": "Durgham Escander",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "341",
+      "user_id": "khaleel",
+      "display_name": "Haider Sha’ban Khaleel",
+      "dept_id": "20",
+      "dept_title": "E&amp;D Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "208",
+      "user_id": "wanghui",
+      "display_name": "Wang Hui",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "547",
+      "user_id": "liming01",
+      "display_name": "Li Ming01",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1161",
+      "user_id": "zhufumin",
+      "display_name": "Zhu Fumin",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "148",
+      "user_id": "liujinming",
+      "display_name": "Liu Jinming",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "143",
+      "user_id": "xufaqiang",
+      "display_name": "Xu Faqiang",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "769",
+      "user_id": "weiguangjun",
+      "display_name": "Wei Guangjun",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "149",
+      "user_id": "chengzhijun",
+      "display_name": "Cheng Zhijun",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "134",
+      "user_id": "yangyu",
+      "display_name": "Yang Yu",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "405",
+      "user_id": "zhangqide",
+      "display_name": "Zhang Qide",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "562",
+      "user_id": "liwei02",
+      "display_name": "Li Wei02",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "195",
+      "user_id": "pangsen",
+      "display_name": "Pang Sen",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1057",
+      "user_id": "CPF-assistant",
+      "display_name": "CPF-assistant",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "498",
+      "user_id": "shihang",
+      "display_name": "Shi Hang",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "909",
+      "user_id": "heqinghai",
+      "display_name": "He Qinghai",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "883",
+      "user_id": "Mohammed.Ahmed.Mohammed",
+      "display_name": "Mohammed Ahmed Mohammed",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "783",
+      "user_id": "shenyingbin",
+      "display_name": "Shen Yingbin",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "874",
+      "user_id": "caozheng",
+      "display_name": "Cao Zheng",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "735",
+      "user_id": "chief_dispatcher",
+      "display_name": "chief_dispatcher",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1009",
+      "user_id": "dcs_engineer",
+      "display_name": "dcs_engineer",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "225",
+      "user_id": "dengdazhi",
+      "display_name": "Deng Dazhi",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "945",
+      "user_id": "dongchenghao",
+      "display_name": "Dong Chenghao",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "761",
+      "user_id": "dongyongsheng",
+      "display_name": "Dong Yongsheng",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "758",
+      "user_id": "fsf_supervisor",
+      "display_name": "fsf_supervisor",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1117",
+      "user_id": "gaozelin",
+      "display_name": "Gao Zelin",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "759",
+      "user_id": "lichunlong",
+      "display_name": "Li Chunlong",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "764",
+      "user_id": "liuhongtu",
+      "display_name": "Liu Hongtu",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "770",
+      "user_id": "liujianzhao",
+      "display_name": "Liu Jianzhao",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1098",
+      "user_id": "liuxinrui",
+      "display_name": "Liu Xinrui",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "946",
+      "user_id": "liuzhenxing",
+      "display_name": "Liu Zhenxing",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "755",
+      "user_id": "longjintao",
+      "display_name": "Long Jintao",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "736",
+      "user_id": "maintenance_supervisor",
+      "display_name": "maintenance_supervisor",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "873",
+      "user_id": "MuhammadYunus",
+      "display_name": "MuhammadYunus",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "915",
+      "user_id": "pohse",
+      "display_name": "POHSE",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1113",
+      "user_id": "pp_supervisor",
+      "display_name": "pp_supervisor",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1124",
+      "user_id": "renxiaoke",
+      "display_name": "Ren Xiaoke",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "786",
+      "user_id": "shilei",
+      "display_name": "Shi Lei",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1163",
+      "user_id": "sunkaiwen",
+      "display_name": "Sun Kaiwen",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "734",
+      "user_id": "superintendent",
+      "display_name": "Superintendent",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "437",
+      "user_id": "tanghongyu",
+      "display_name": "Tang Hongyu",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "875",
+      "user_id": "wanshengbo",
+      "display_name": "Wan Shengbo",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "743",
+      "user_id": "wangliang",
+      "display_name": "Wang Liang",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "947",
+      "user_id": "wangrongrong",
+      "display_name": "Wang Rongrong",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "762",
+      "user_id": "wangshoumin",
+      "display_name": "Wang Shoumin",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "948",
+      "user_id": "xiayaodong",
+      "display_name": "Xia Yaodong",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "533",
+      "user_id": "yuedazhai",
+      "display_name": "Yue Dazhai",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "763",
+      "user_id": "zhangkun",
+      "display_name": "Zhang Kun",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "412",
+      "user_id": "zhangyan",
+      "display_name": "Zhang Yan",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "932",
+      "user_id": "zhaoguanghui",
+      "display_name": "Zhao Guanghui",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "766",
+      "user_id": "zhaohongxiang",
+      "display_name": "Zhao Hongxiang",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "829",
+      "user_id": "adilyounis",
+      "display_name": "adilyounis",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "997",
+      "user_id": "Ahmed.K.A.H",
+      "display_name": "Ahmed Kamal Aldeen Hussein",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "821",
+      "user_id": "ali.hasson",
+      "display_name": "ali.hasson",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "996",
+      "user_id": "awsali",
+      "display_name": "Aws Ali Muslim",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "914",
+      "user_id": "hadi.obaid",
+      "display_name": "Hadi Obaid",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "798",
+      "user_id": "haider.raad",
+      "display_name": "Haider Raad",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "984",
+      "user_id": "MetrologyEngineer",
+      "display_name": "MetrologyEngineer",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1038",
+      "user_id": "MohanmedGhanim",
+      "display_name": "Mohanmed Ghanim",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "835",
+      "user_id": "MurtadhaAbdulsahib",
+      "display_name": "Murtadha Abdulsahib",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "796",
+      "user_id": "noor.hashim",
+      "display_name": "Noor Hashim Hindi Athab",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "795",
+      "user_id": "sura.hashim",
+      "display_name": "Sura Hashim Hindi Athab",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "953",
+      "user_id": "CpfDocumentControl",
+      "display_name": "CPF Document Control",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "472",
+      "user_id": "CPTDC_Mobilization",
+      "display_name": "CPTDC_Mobilization",
+      "dept_id": "15",
+      "dept_title": "PM Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "815",
+      "user_id": "fengguangbin",
+      "display_name": "Feng Guangbin",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1023",
+      "user_id": "wuhan",
+      "display_name": "Wu Han",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "177",
+      "user_id": "lizhentao",
+      "display_name": "Li Zhentao",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "174",
+      "user_id": "heguoping",
+      "display_name": "He Guoping",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "145",
+      "user_id": "guoshouguo",
+      "display_name": "Guo Shouguo",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "927",
+      "user_id": "huangjiandong",
+      "display_name": "Huang Jiandong",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1149",
+      "user_id": "liangqimin",
+      "display_name": "Liang Qimin",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1002",
+      "user_id": "zhangxin01",
+      "display_name": "Zhang Xin",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1105",
+      "user_id": "chiyu",
+      "display_name": "Chi Yu",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "893",
+      "user_id": "kangjianli",
+      "display_name": "Kang Jianli",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1104",
+      "user_id": "yinzhongyou",
+      "display_name": "Yin Zhongyou",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "421",
+      "user_id": "dengyi",
+      "display_name": "Deng Yi",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1111",
+      "user_id": "fanweidong",
+      "display_name": "Fan Weidong",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1110",
+      "user_id": "fanshuming",
+      "display_name": "FanShuming",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "507",
+      "user_id": "fenglongfa",
+      "display_name": "Feng Longfa",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "917",
+      "user_id": "gaoyunjun",
+      "display_name": "Gao Yunjun",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1068",
+      "user_id": "gejun",
+      "display_name": "Ge Jun",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1067",
+      "user_id": "kanglan",
+      "display_name": "Kang Lan",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1053",
+      "user_id": "liya",
+      "display_name": "Li Ya",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "418",
+      "user_id": "liuwenjiang",
+      "display_name": "Liu Wenjiang",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1008",
+      "user_id": "shaoshengjun",
+      "display_name": "Shao Shengjun",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "506",
+      "user_id": "wangfangwei",
+      "display_name": "Wang Fangwei",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "491",
+      "user_id": "wanglitao",
+      "display_name": "Wang Litao",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1099",
+      "user_id": "wubian",
+      "display_name": "Wu Bian",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "425",
+      "user_id": "xuyunyong",
+      "display_name": "Xu Yunyong",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1156",
+      "user_id": "yangzheng",
+      "display_name": "Yang Zheng",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1075",
+      "user_id": "zhangguibao",
+      "display_name": "Zhang Guibao",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "516",
+      "user_id": "zhangjianyun",
+      "display_name": "Zhang Jianyun",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1027",
+      "user_id": "zhouliang01",
+      "display_name": "Zhou Liang",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "426",
+      "user_id": "zhoulijun",
+      "display_name": "Zhou Lijun",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1085",
+      "user_id": "zhukaijun",
+      "display_name": "Zhu Kaijun",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "992",
+      "user_id": "Abdullah.WE",
+      "display_name": "Abdullah-WE",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1044",
+      "user_id": "AzharMajid",
+      "display_name": "AzharMajid",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "993",
+      "user_id": "Hassanien.WE",
+      "display_name": "Hassanein Basim",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "994",
+      "user_id": "Izaldeen.WE",
+      "display_name": "Izaldeen-WE",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "404",
+      "user_id": "medien",
+      "display_name": "Medien Nassar Obeid",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "958",
+      "user_id": "qingzinan",
+      "display_name": "Qing Zinan",
+      "dept_id": "17",
+      "dept_title": "WE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "157",
+      "user_id": "ligen",
+      "display_name": "Li Gen",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "154",
+      "user_id": "wangguan",
+      "display_name": "Wang Guan",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "156",
+      "user_id": "liuxiaobing",
+      "display_name": "Liu Xiaobing",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "861",
+      "user_id": "zhaoyongming",
+      "display_name": "Zhao Yongming",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "114",
+      "user_id": "zoujin",
+      "display_name": "Zou Jin",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "408",
+      "user_id": "zhangguoqiang",
+      "display_name": "Zhang Guoqiang",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "701",
+      "user_id": "jiangwei",
+      "display_name": "Jiang Wei",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "673",
+      "user_id": "baiyanan",
+      "display_name": "Bai Yanan",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "871",
+      "user_id": "chenzhongsheng",
+      "display_name": "Chen Zhongsheng",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "880",
+      "user_id": "dongxiang",
+      "display_name": "Dong Xiang",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "872",
+      "user_id": "gaohan",
+      "display_name": "Gao Han",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "931",
+      "user_id": "huquanwei",
+      "display_name": "Hu Quanwei",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1066",
+      "user_id": "jifei",
+      "display_name": "Ji Fei",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "456",
+      "user_id": "liding",
+      "display_name": "Li Ding",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "950",
+      "user_id": "lijianfei",
+      "display_name": "Li Jianfei",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "193",
+      "user_id": "lijie",
+      "display_name": "Li Jie",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1076",
+      "user_id": "likeyou",
+      "display_name": "Li Keyou",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "247",
+      "user_id": "liweixiao",
+      "display_name": "Li Weixiao",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "797",
+      "user_id": "liubaoyu",
+      "display_name": "Liu Baoyu",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1016",
+      "user_id": "manbenzhen",
+      "display_name": "Man Benzhen",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "963",
+      "user_id": "mengkai",
+      "display_name": "Meng Kai",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "522",
+      "user_id": "qinmeng",
+      "display_name": "Qin Meng",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "919",
+      "user_id": "sunwei",
+      "display_name": "Sun Wei",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "943",
+      "user_id": "wanxinlong",
+      "display_name": "Wan Xinlong",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "799",
+      "user_id": "wangruheng",
+      "display_name": "Wang Ruheng",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "957",
+      "user_id": "wangshuangjiang",
+      "display_name": "Wang Shuangjiang",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "531",
+      "user_id": "wangyunchang",
+      "display_name": "Wang Yunchang",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1079",
+      "user_id": "weifuqing",
+      "display_name": "Wei Fuqing",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "756",
+      "user_id": "wushihao",
+      "display_name": "Wu Shihao",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "983",
+      "user_id": "xianhaibo",
+      "display_name": "Xian Haibo",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "828",
+      "user_id": "xiemingjun",
+      "display_name": "Xie Mingjun",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "961",
+      "user_id": "zhangbin01",
+      "display_name": "Zhang Bin01",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "459",
+      "user_id": "zhangchengguo",
+      "display_name": "Zhang Chengguo",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1006",
+      "user_id": "zhangliang",
+      "display_name": "Zhang Liang",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1101",
+      "user_id": "zhangwenji",
+      "display_name": "Zhang Wenji",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "827",
+      "user_id": "zhangxueyou",
+      "display_name": "Zhang Xueyou",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "497",
+      "user_id": "zhaohongchun",
+      "display_name": "Zhao Hongchun",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1138",
+      "user_id": "baiwenhui",
+      "display_name": "Bai Wenhui",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "879",
+      "user_id": "yangjianliang",
+      "display_name": "Yang Jianliang",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "942",
+      "user_id": "abdul.azeez.jafar",
+      "display_name": "Abdul Azeez Jafar",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "511",
+      "user_id": "abduladheem.thamer.abdulraheem",
+      "display_name": "Abduladheem thamer Abdulraheem",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1011",
+      "user_id": "ahmed.a",
+      "display_name": "Ahmed Ashry",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1144",
+      "user_id": "AliHamidKadhim",
+      "display_name": "Ali Hamid Kadhim",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "358",
+      "user_id": "ali.khalaf.nawar",
+      "display_name": "Ali Kalaf Nawar",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "361",
+      "user_id": "ali.mahmood",
+      "display_name": "Ali Mahmood Mohsin",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1145",
+      "user_id": "Ali.t.k",
+      "display_name": "Ali Thamir Khalil",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "356",
+      "user_id": "bahaa.rahman.khdayer",
+      "display_name": "Bahaa Rahman Khdayer",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "370",
+      "user_id": "baqir.muqdad",
+      "display_name": "Baqer Muqdad Sadoon Ali",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1025",
+      "user_id": "ei.sayed",
+      "display_name": "ei.sayed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1141",
+      "user_id": "Hassan.h.h",
+      "display_name": "Hassan Hasson Hasan",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1146",
+      "user_id": "Hiba.g.a",
+      "display_name": "Hiba Ghanim Ali kredi",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "355",
+      "user_id": "huda.abid.shneif",
+      "display_name": "Huda Abid Shniet Kabashi",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "373",
+      "user_id": "hussein.baqer",
+      "display_name": "Hussein Baqer Mahmood",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "365",
+      "user_id": "hussein.faris",
+      "display_name": "Hussein Faris Abdullateef",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1142",
+      "user_id": "Hussein.k.s",
+      "display_name": "HusseinKamilSalman",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1013",
+      "user_id": "islam.s",
+      "display_name": "Islam Saleh",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1102",
+      "user_id": "maher.a.m",
+      "display_name": "Maher Ali Mohamed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "354",
+      "user_id": "marwa",
+      "display_name": "Marwa Safah Bader",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1143",
+      "user_id": "Maryam.m.k",
+      "display_name": "Maryam Majd Kadim",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "352",
+      "user_id": "mohammad.mahdi",
+      "display_name": "Mohammed Mahdi Hameed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "367",
+      "user_id": "mohammed.mutar",
+      "display_name": "Mohammed Muter Thijeel",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "364",
+      "user_id": "mohammed.sattar",
+      "display_name": "Mohammed Sattar Ershaied",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "864",
+      "user_id": "mohammed.majid",
+      "display_name": "mohammed.majid",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1147",
+      "user_id": "Mohammed.a.a",
+      "display_name": "Mohammed Aaed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "359",
+      "user_id": "mostafa.n3ma",
+      "display_name": "Mostafa Nema Rasheed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "362",
+      "user_id": "mohanad.nahedh",
+      "display_name": "Muhanad Nahidh Abdul Majeed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "371",
+      "user_id": "sadiq.salim",
+      "display_name": "Sadiq Salim Manea",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1148",
+      "user_id": "Salah.h.j",
+      "display_name": "Salah Hasan Jabar",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "376",
+      "user_id": "taher",
+      "display_name": "Tahir Bahlog Jabur",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "369",
+      "user_id": "Taakeed.khairullah",
+      "display_name": "Takeed Khier Allah Obaid",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1026",
+      "user_id": "tarek.e",
+      "display_name": "tarek.e",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "357",
+      "user_id": "weam.fadhelsagit",
+      "display_name": "Weam Fadhel Sagit",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1012",
+      "user_id": "yousry.e",
+      "display_name": "Yousry Elsayed",
+      "dept_id": "18",
+      "dept_title": "SE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "89",
+      "user_id": "wangqiwu",
+      "display_name": "Wang Qiwu",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "159",
+      "user_id": "liming",
+      "display_name": "Li Ming",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "167",
+      "user_id": "lixiwen",
+      "display_name": "Li Xiwen",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "164",
+      "user_id": "yanglilong",
+      "display_name": "Yang Lilong",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "782",
+      "user_id": "yudelong",
+      "display_name": "Yu Delong",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "700",
+      "user_id": "shusiyuan",
+      "display_name": "Shu Siyuan",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "168",
+      "user_id": "caijingnan",
+      "display_name": "Cai Jingnan",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "549",
+      "user_id": "dengshishi",
+      "display_name": "Deng Shishi",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1119",
+      "user_id": "weijuan",
+      "display_name": "Wei Juan",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "250",
+      "user_id": "yusiping",
+      "display_name": "Yu Siping",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "230",
+      "user_id": "fanjunjie",
+      "display_name": "Fan Junjie",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "526",
+      "user_id": "gouxiaoxuan",
+      "display_name": "Gou Xiaoxuan",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "222",
+      "user_id": "liwei",
+      "display_name": "Li Wei",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "248",
+      "user_id": "jiangshien",
+      "display_name": "Jiang Shien",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "455",
+      "user_id": "fanqiang",
+      "display_name": "Fan Qiang",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "492",
+      "user_id": "Muhammadfaisal",
+      "display_name": "Muhammadfaisal",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "981",
+      "user_id": "abdullah.hasson",
+      "display_name": "Abdullah.Hasson",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "780",
+      "user_id": "adnan.khalaf",
+      "display_name": "adnan.khalaf",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "910",
+      "user_id": "AhmedLatifNema",
+      "display_name": "Ahmed Latif Nema",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "911",
+      "user_id": "AhmedMohammedRedha",
+      "display_name": "Ahmed Mohammed Redha",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "345",
+      "user_id": "ahmed.nahedh",
+      "display_name": "Ahmed Nahedh Abdulmajeed",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "349",
+      "user_id": "ahmed01",
+      "display_name": "Ahmed Qassim Neema",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1135",
+      "user_id": "ahmedsk",
+      "display_name": "Ahmed Shahab Kadhum",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "805",
+      "user_id": "ahmed.ali",
+      "display_name": "ahmed.ali",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "738",
+      "user_id": "ahmed.hayder",
+      "display_name": "ahmed.hayder",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "804",
+      "user_id": "Ahmed.Kadhum",
+      "display_name": "Ahmed.Kadhum",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "741",
+      "user_id": "alaa.fadhil",
+      "display_name": "alaa.fadhil",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "416",
+      "user_id": "AliAthab",
+      "display_name": "Ali Athab Hussein",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "740",
+      "user_id": "atheer.ali",
+      "display_name": "atheer.ali",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1090",
+      "user_id": "aymansm",
+      "display_name": "Ayman Sahib Mankhy",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "979",
+      "user_id": "BilalHasanAli",
+      "display_name": "Bilal.Hasan.Ali",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "351",
+      "user_id": "haneen.monam",
+      "display_name": "Haneen Abdul Munem Hussein",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "834",
+      "user_id": "HasanFadhilHamad",
+      "display_name": "Hasan Fadhi lHamad",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "347",
+      "user_id": "khalid.jamal",
+      "display_name": "Khalid Jamal Nasir",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "739",
+      "user_id": "maabosama",
+      "display_name": "maabosama",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "737",
+      "user_id": "maher.sarhan",
+      "display_name": "maher.sarhan",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "614",
+      "user_id": "mohanad",
+      "display_name": "Mohanad Hamed",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "912",
+      "user_id": "MujtabaMohammedSadiq",
+      "display_name": "Mujtaba Mohammed Sadiq",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "806",
+      "user_id": "mustafa.kadhum",
+      "display_name": "mustafa.kadhum",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "348",
+      "user_id": "osama",
+      "display_name": "Osama Nejim Jasim",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "350",
+      "user_id": "reaim.qasim",
+      "display_name": "Reaim Qasim Sajet",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "366",
+      "user_id": "suhaib.saad",
+      "display_name": "Suhaib Saad  Ali",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "374",
+      "user_id": "Zainalabdeen.hussein",
+      "display_name": "Zain AlAbdeen Hussein",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "394",
+      "user_id": "mohammed.thani",
+      "display_name": "Mohamed Thani Humood",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "343",
+      "user_id": "saadghazi",
+      "display_name": "Saad Ghazi Faris",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1120",
+      "user_id": "mohammedqj",
+      "display_name": "Mohammed Qasim Jahlool",
+      "dept_id": "7",
+      "dept_title": "C&amp;P&amp;L Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "530",
+      "user_id": "jiyafeng",
+      "display_name": "Ji Yafeng",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "906",
+      "user_id": "wubensheng",
+      "display_name": "Wu Bensheng",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1122",
+      "user_id": "wanghuacheng",
+      "display_name": "Wang Huacheng",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "674",
+      "user_id": "zhangrui",
+      "display_name": "Zhang Rui",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "102",
+      "user_id": "zhaozhiqiang",
+      "display_name": "Zhao Zhiqiang",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1158",
+      "user_id": "fengjianxun",
+      "display_name": "Feng Jianxun",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "767",
+      "user_id": "wangyahui",
+      "display_name": "Wang Yahui",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1050",
+      "user_id": "chensicheng",
+      "display_name": "Chen Sicheng",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1069",
+      "user_id": "chenwenjun",
+      "display_name": "Chen Wenjun",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1054",
+      "user_id": "duqiang",
+      "display_name": "Du Qiang",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "949",
+      "user_id": "TZB",
+      "display_name": "HSSE Security Person",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "462",
+      "user_id": "linweidong",
+      "display_name": "Lin Weidong",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1070",
+      "user_id": "longyuankun",
+      "display_name": "Long Yuankun",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "956",
+      "user_id": "lugongchun",
+      "display_name": "Lu Gongchun",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1065",
+      "user_id": "miaoxueliang",
+      "display_name": "Miao Xueliang",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "194",
+      "user_id": "sunhaipeng",
+      "display_name": "Sun Haipeng",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "858",
+      "user_id": "wangping01",
+      "display_name": "Wang Ping01",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "202",
+      "user_id": "xuyanlong",
+      "display_name": "Xu Yanlong",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "940",
+      "user_id": "yangjianping",
+      "display_name": "Yang Jianping",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1151",
+      "user_id": "zengjin",
+      "display_name": "Zeng Jin",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "542",
+      "user_id": "zengyong",
+      "display_name": "Zeng Yong",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "850",
+      "user_id": "AhmedAbdulMunemTaher",
+      "display_name": "Ahmed Abdul Munem Taher",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "972",
+      "user_id": "Ali.Ehssan",
+      "display_name": "Ali Ehssan",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "830",
+      "user_id": "AliAbdulRahmanMankhi",
+      "display_name": "AliAbdulRahmanMankhi",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "971",
+      "user_id": "emad.nahi.mussa",
+      "display_name": "Emad Nahi Mussa",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "970",
+      "user_id": "esmael.khaleel.jassim",
+      "display_name": "Esmael Khaleel Jassim",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "445",
+      "user_id": "fadil",
+      "display_name": "Fadhil Abbas Wadi",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "446",
+      "user_id": "ghassan",
+      "display_name": "Ghassan Adnan Khalaf",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "427",
+      "user_id": "ghazwan.ala",
+      "display_name": "Ghazwan Alaa",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "860",
+      "user_id": "ghazwan.hadeed",
+      "display_name": "Ghazwan Hadeed",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "611",
+      "user_id": "hassan.iraqi",
+      "display_name": "Hassan Iraqi",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "978",
+      "user_id": "HassanainMuhsinAli",
+      "display_name": "Hassanain",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "851",
+      "user_id": "HayderAbbasOraibe",
+      "display_name": "Hayder Abbas Oraibe",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "929",
+      "user_id": "mustafa.ahmed",
+      "display_name": "Mustafa Ahmed Shaker",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "854",
+      "user_id": "yousif.abdalsalam",
+      "display_name": "yousif.abdalsalam",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "454",
+      "user_id": "clinic",
+      "display_name": "clinic",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1107",
+      "user_id": "abbas.abd",
+      "display_name": "abbas.abd",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "812",
+      "user_id": "ali.waleed",
+      "display_name": "Ali Waleed",
+      "dept_id": "8",
+      "dept_title": "HSSE Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "790",
+      "user_id": "Audit2022",
+      "display_name": "Audit2022",
+      "dept_id": "9",
+      "dept_title": "IT Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1086",
+      "user_id": "sdwantest",
+      "display_name": "sdwantest",
+      "dept_id": "9",
+      "dept_title": "IT Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1",
+      "user_id": "admin",
+      "display_name": "admin",
+      "dept_id": "9",
+      "dept_title": "IT Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "920",
+      "user_id": "xumengyao",
+      "display_name": "Xu Mengyao",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "176",
+      "user_id": "wangrenfei",
+      "display_name": "Wang Renfei",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1139",
+      "user_id": "yanyufei",
+      "display_name": "Yan Yufei",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "999",
+      "user_id": "Ahmed.m.h",
+      "display_name": "Ahmed Maher Habeeb",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "342",
+      "user_id": "habeeb",
+      "display_name": "Ali Habeeb Obaid",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "982",
+      "user_id": "HadeelQasimAbed",
+      "display_name": "Hadeel Qasim Abed",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "819",
+      "user_id": "HaiderKhawonJasem",
+      "display_name": "Haider Khawon Jasem",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "820",
+      "user_id": "mustafa.a.sahib",
+      "display_name": "mustafa.a.sahib",
+      "dept_id": "22",
+      "dept_title": "Legal Dept.",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "523",
+      "user_id": "ahmed.sahib",
+      "display_name": "Ahmed Sahib",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "811",
+      "user_id": "811",
+      "display_name": "Khattab Jasim Mohammed",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "555",
+      "user_id": "TaraNawzad",
+      "display_name": "Tara Nawzad",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "554",
+      "user_id": "bilalhaitham",
+      "display_name": "Bilal Haitham",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "934",
+      "user_id": "Ameer.Mohammed",
+      "display_name": "Ameer.Mohammed",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1072",
+      "user_id": "mohammedkm",
+      "display_name": "Mohammed Kareem Mohammed",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "937",
+      "user_id": "Mohammed.Hameed",
+      "display_name": "Mohammed.Hameed",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1029",
+      "user_id": "Qusai.i.h",
+      "display_name": "Qusai Ibrahim Haider",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "935",
+      "user_id": "Qusay.Ibraheem",
+      "display_name": "Qusay.Ibraheem",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "936",
+      "user_id": "shahad.mohammed",
+      "display_name": "shahad.mohammed",
+      "dept_id": "13",
+      "dept_title": "Baghdad Section",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "836",
+      "user_id": "836",
+      "display_name": "Abbas Duwiqh",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "586",
+      "user_id": "586",
+      "display_name": "Ahmad Salam Kaaed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "616",
+      "user_id": "616",
+      "display_name": "Ahmed A. Hussein",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "642",
+      "user_id": "642",
+      "display_name": "Ahmed Abadal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "640",
+      "user_id": "640",
+      "display_name": "Ahmed Abd rada",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "868",
+      "user_id": "868",
+      "display_name": "ahmed abd-alreaha shati",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "520",
+      "user_id": "520",
+      "display_name": "Ahmed Abdul Ridha",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "629",
+      "user_id": "629",
+      "display_name": "Ahmed Azez",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "577",
+      "user_id": "577",
+      "display_name": "Ahmed Azez Shabeb",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "641",
+      "user_id": "641",
+      "display_name": "Ahmed Kadhim Swaid",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "579",
+      "user_id": "579",
+      "display_name": "Ahmed Radhi Abass",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "644",
+      "user_id": "644",
+      "display_name": "Ahmed Wahal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "634",
+      "user_id": "634",
+      "display_name": "ali ahmad",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "524",
+      "user_id": "524",
+      "display_name": "Ali Amer Dheyab",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "822",
+      "user_id": "822",
+      "display_name": "Ali hason abd-allah",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "631",
+      "user_id": "631",
+      "display_name": "Ali Hassoon",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "578",
+      "user_id": "578",
+      "display_name": "Ammar Abd Alhasan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "627",
+      "user_id": "627",
+      "display_name": "Aqeel Thamer",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "825",
+      "user_id": "825",
+      "display_name": "Asset receiving team",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "625",
+      "user_id": "625",
+      "display_name": "Atheer Saadonn",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "841",
+      "user_id": "841",
+      "display_name": "Ayab abd al sabar",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "624",
+      "user_id": "624",
+      "display_name": "Ayat abd al-satar",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "572",
+      "user_id": "572",
+      "display_name": "Azher Majeed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "589",
+      "user_id": "589",
+      "display_name": "Bashar Khadem Essa",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "493",
+      "user_id": "493",
+      "display_name": "Basim",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "826",
+      "user_id": "826",
+      "display_name": "Basim Abdulkareem Hassan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "464",
+      "user_id": "464",
+      "display_name": "Chairman",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "618",
+      "user_id": "618",
+      "display_name": "Ekhlas Ali",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "639",
+      "user_id": "639",
+      "display_name": "Emaad Ajil",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "688",
+      "user_id": "688",
+      "display_name": "Emaid Ajel Nafel",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "647",
+      "user_id": "647",
+      "display_name": "Emam Shalal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "671",
+      "user_id": "671",
+      "display_name": "Fadeil Rasan Suker",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "672",
+      "user_id": "672",
+      "display_name": "Fadeil Rasan SukerFadeil Rasan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "683",
+      "user_id": "683",
+      "display_name": "Fadhel Hussien",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "584",
+      "user_id": "584",
+      "display_name": "Foaid Hussiem",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "843",
+      "user_id": "843",
+      "display_name": "fouad ali joad",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "823",
+      "user_id": "823",
+      "display_name": "Fouad Mahdi Noor",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "648",
+      "user_id": "648",
+      "display_name": "Ghffran Haithem",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "621",
+      "user_id": "621",
+      "display_name": "Habib Razoqi Habib",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "588",
+      "user_id": "588",
+      "display_name": "Hader Abed Farhan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "839",
+      "user_id": "839",
+      "display_name": "haidar abod",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "656",
+      "user_id": "656",
+      "display_name": "Haider Abed Kadhem",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "663",
+      "user_id": "663",
+      "display_name": "Haider D.Gholam",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "661",
+      "user_id": "661",
+      "display_name": "Haneen Abd Alkareem Hatim",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "652",
+      "user_id": "652",
+      "display_name": "Hasan Saleh",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "623",
+      "user_id": "623",
+      "display_name": "Hasanain Mukheef",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "669",
+      "user_id": "669",
+      "display_name": "Hasanem mokef baniy",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "655",
+      "user_id": "655",
+      "display_name": "Hasanen Sadeq Merza",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "824",
+      "user_id": "824",
+      "display_name": "Hassan A. Salman",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "665",
+      "user_id": "665",
+      "display_name": "Hayder Abed Hadhum",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "855",
+      "user_id": "855",
+      "display_name": "Hothaifa A.Abdulrazaq",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "651",
+      "user_id": "651",
+      "display_name": "Huda Salim",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "632",
+      "user_id": "632",
+      "display_name": "Islam Shachol",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "668",
+      "user_id": "668",
+      "display_name": "Jaffer Faraj",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "594",
+      "user_id": "594",
+      "display_name": "Jaffer Fareh",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "620",
+      "user_id": "620",
+      "display_name": "Jaffer Khaild Sadiq",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "646",
+      "user_id": "646",
+      "display_name": "Karar Ali Aziz",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "585",
+      "user_id": "585",
+      "display_name": "Karar Mohammad",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "619",
+      "user_id": "619",
+      "display_name": "Khaled Muhsain",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "649",
+      "user_id": "649",
+      "display_name": "khalid Mohammed Hasan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "653",
+      "user_id": "653",
+      "display_name": "Khalid Mohsen",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "742",
+      "user_id": "742",
+      "display_name": "Luay Fahed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "628",
+      "user_id": "628",
+      "display_name": "Majeed A sabea",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "575",
+      "user_id": "575",
+      "display_name": "Majeed Abd Alredha Sabaa",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "845",
+      "user_id": "845",
+      "display_name": "maki mahdi kzar",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "658",
+      "user_id": "658",
+      "display_name": "Mazen Shimal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "598",
+      "user_id": "598",
+      "display_name": "Mazian Shamil",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "842",
+      "user_id": "842",
+      "display_name": "mofadar hussien",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "626",
+      "user_id": "626",
+      "display_name": "Mohamed Azeez",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "682",
+      "user_id": "682",
+      "display_name": "Mohamed Azez",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "582",
+      "user_id": "582",
+      "display_name": "Mohameed Deyah Aldeen",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "581",
+      "user_id": "581",
+      "display_name": "Mohameed Jabar Jehab",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "593",
+      "user_id": "593",
+      "display_name": "Mohameed Jabar Jehad",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "638",
+      "user_id": "638",
+      "display_name": "Mohammed Abd",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "659",
+      "user_id": "659",
+      "display_name": "Mohammed Albaqer Talib",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "591",
+      "user_id": "591",
+      "display_name": "Mohammed Farhan Wedi",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "643",
+      "user_id": "643",
+      "display_name": "Mohammed Hasan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "595",
+      "user_id": "595",
+      "display_name": "Mohammed Raheem Bader",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "615",
+      "user_id": "615",
+      "display_name": "Mohammed S. Abood",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "859",
+      "user_id": "859",
+      "display_name": "Montader Hussien",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "857",
+      "user_id": "857",
+      "display_name": "Muhamad g.Karim",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "781",
+      "user_id": "781",
+      "display_name": "Murtadha kareem Abdul hassan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "662",
+      "user_id": "662",
+      "display_name": "Mustafa Saadi Mohammed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "580",
+      "user_id": "580",
+      "display_name": "Nada Kamel Abd",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "645",
+      "user_id": "645",
+      "display_name": "Naged Azez",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "838",
+      "user_id": "838",
+      "display_name": "naqeeb abd",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "571",
+      "user_id": "571",
+      "display_name": "Naseer Wahab",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "664",
+      "user_id": "664",
+      "display_name": "Obaid Jadaan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "801",
+      "user_id": "801",
+      "display_name": "Obiad.J.Fuhaid",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "853",
+      "user_id": "853",
+      "display_name": "Qutabia Fadil",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "846",
+      "user_id": "846",
+      "display_name": "Qutaiba F.Hussein",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "592",
+      "user_id": "592",
+      "display_name": "Qutiba Fadhil",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "667",
+      "user_id": "667",
+      "display_name": "Raaid Raheem Mkheelf",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "650",
+      "user_id": "650",
+      "display_name": "Raffa Nimaa",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "660",
+      "user_id": "660",
+      "display_name": "ralsool husasien",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "574",
+      "user_id": "574",
+      "display_name": "Rehah Dakhel Shalal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "816",
+      "user_id": "816",
+      "display_name": "Remah D. Shlal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "852",
+      "user_id": "852",
+      "display_name": "Remah D.Shlal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "844",
+      "user_id": "844",
+      "display_name": "remah dakhd shalal",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "636",
+      "user_id": "636",
+      "display_name": "Remand D. Al-qurqishy",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "840",
+      "user_id": "840",
+      "display_name": "Reyadh Kareem kadhem",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "617",
+      "user_id": "617",
+      "display_name": "Sabah Affat",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "576",
+      "user_id": "576",
+      "display_name": "Sahar Ali Turki",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "633",
+      "user_id": "633",
+      "display_name": "Saher Ali Turk",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "670",
+      "user_id": "670",
+      "display_name": "Saher ali turki",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "865",
+      "user_id": "865",
+      "display_name": "Saif Ali Hussein",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "666",
+      "user_id": "666",
+      "display_name": "Saif sadoon",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "635",
+      "user_id": "635",
+      "display_name": "Sara Hassan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "817",
+      "user_id": "817",
+      "display_name": "Shaker",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "654",
+      "user_id": "654",
+      "display_name": "Shaker Shati",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "657",
+      "user_id": "657",
+      "display_name": "Sharif Mohameed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "489",
+      "user_id": "489",
+      "display_name": "Taha Hussain",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "587",
+      "user_id": "587",
+      "display_name": "Wasan",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "597",
+      "user_id": "597",
+      "display_name": "Wassan T.Rasheed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "862",
+      "user_id": "862",
+      "display_name": "Wesam k.taban",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "637",
+      "user_id": "637",
+      "display_name": "Wisam Karem",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "596",
+      "user_id": "596",
+      "display_name": "Wisam Saleem",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "728",
+      "user_id": "728",
+      "display_name": "Yasir Mohammed khaleel",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "630",
+      "user_id": "630",
+      "display_name": "Zahraa Fadhel",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "793",
+      "user_id": "793",
+      "display_name": "Zeyad Tury Saeed",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1162",
+      "user_id": "usamafaris",
+      "display_name": "Usama Faris",
+      "dept_id": "49",
+      "dept_title": "MdOC",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "612",
+      "user_id": "612",
+      "display_name": "Ali shimal",
+      "dept_id": "50",
+      "dept_title": "SOMO",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "465",
+      "user_id": "465",
+      "display_name": "Ameer",
+      "dept_id": "50",
+      "dept_title": "SOMO",
+      "parent_dept_id": "0",
+      "parent_title": "Al Waha Petroleum Co. Ltd"
+    },
+    {
+      "uid": "1059",
+      "user_id": "cuixinliang",
+      "display_name": "Cui Xinliang",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "197",
+      "user_id": "likuo",
+      "display_name": "Li Kuo",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "198",
+      "user_id": "liujiwei",
+      "display_name": "Liu Jiwei",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1160",
+      "user_id": "sunhongbao",
+      "display_name": "Sun Hongbao",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1109",
+      "user_id": "yanfeng",
+      "display_name": "Yan Feng",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "545",
+      "user_id": "yangtianrui",
+      "display_name": "Yang Tianrui",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1032",
+      "user_id": "zhongjianghong",
+      "display_name": "Zhong Jianghong",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "487",
+      "user_id": "ZYRF_Mobilization",
+      "display_name": "ZYRF_Mobilization",
+      "dept_id": "11",
+      "dept_title": "Richfit International",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "814",
+      "user_id": "baojun",
+      "display_name": "Bao Jun",
+      "dept_id": "12",
+      "dept_title": "NORINCO GROUP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "99",
+      "user_id": "liuxiaoqin",
+      "display_name": "Liu Xiaoqin",
+      "dept_id": "12",
+      "dept_title": "NORINCO GROUP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "488",
+      "user_id": "NORINCO_GROUP_Mobilization",
+      "display_name": "NORINCO_GROUP_Mobilization",
+      "dept_id": "12",
+      "dept_title": "NORINCO GROUP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "186",
+      "user_id": "likai",
+      "display_name": "Li Kai",
+      "dept_id": "25",
+      "dept_title": "BYWM",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "194",
+      "user_id": "sunhaipeng",
+      "display_name": "Sun Haipeng",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "202",
+      "user_id": "xuyanlong",
+      "display_name": "Xu Yanlong",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "932",
+      "user_id": "zhaoguanghui",
+      "display_name": "Zhao Guanghui",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "67",
+      "user_id": "zhangjishan",
+      "display_name": "Zhang Jishan",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "455",
+      "user_id": "fanqiang",
+      "display_name": "Fan Qiang",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "492",
+      "user_id": "Muhammadfaisal",
+      "display_name": "Muhammadfaisal",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "469",
+      "user_id": "CCDC_Mobilization",
+      "display_name": "CCDC_Mobilization",
+      "dept_id": "26",
+      "dept_title": "CCDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "225",
+      "user_id": "dengdazhi",
+      "display_name": "Deng Dazhi",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "421",
+      "user_id": "dengyi",
+      "display_name": "Deng Yi",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "507",
+      "user_id": "fenglongfa",
+      "display_name": "Feng Longfa",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "462",
+      "user_id": "linweidong",
+      "display_name": "Lin Weidong",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "418",
+      "user_id": "liuwenjiang",
+      "display_name": "Liu Wenjiang",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "506",
+      "user_id": "wangfangwei",
+      "display_name": "Wang Fangwei",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "516",
+      "user_id": "zhangjianyun",
+      "display_name": "Zhang Jianyun",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "184",
+      "user_id": "caijun",
+      "display_name": "Cai Jun",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "211",
+      "user_id": "sunqian",
+      "display_name": "Sun Qian",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "209",
+      "user_id": "yangchunhua",
+      "display_name": "Yang Chunhua",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "214",
+      "user_id": "yangfan",
+      "display_name": "Yang Fan",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "183",
+      "user_id": "yeshaohua",
+      "display_name": "Ye Shaohua",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "213",
+      "user_id": "zhanghaitao",
+      "display_name": "Zhang Haitao",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "185",
+      "user_id": "zhangwanneng",
+      "display_name": "Zhang Wanneng",
+      "dept_id": "27",
+      "dept_title": "ZYSD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "673",
+      "user_id": "baiyanan",
+      "display_name": "Bai Yanan",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "880",
+      "user_id": "dongxiang",
+      "display_name": "Dong Xiang",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "931",
+      "user_id": "huquanwei",
+      "display_name": "Hu Quanwei",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "950",
+      "user_id": "lijianfei",
+      "display_name": "Li Jianfei",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "193",
+      "user_id": "lijie",
+      "display_name": "Li Jie",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1089",
+      "user_id": "liqingfeng",
+      "display_name": "Li Qingfeng",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "797",
+      "user_id": "liubaoyu",
+      "display_name": "Liu Baoyu",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "963",
+      "user_id": "mengkai",
+      "display_name": "Meng Kai",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1154",
+      "user_id": "wangkunming",
+      "display_name": "Wang Kunming",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1115",
+      "user_id": "wanglinjing",
+      "display_name": "Wang Linjing",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "957",
+      "user_id": "wangshuangjiang",
+      "display_name": "Wang Shuangjiang",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "531",
+      "user_id": "wangyunchang",
+      "display_name": "Wang Yunchang",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "828",
+      "user_id": "xiemingjun",
+      "display_name": "Xie Mingjun",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1015",
+      "user_id": "yangzhiying",
+      "display_name": "Yang Zhiying",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "961",
+      "user_id": "zhangbin01",
+      "display_name": "Zhang Bin01",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1006",
+      "user_id": "zhangliang",
+      "display_name": "Zhang Liang",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "497",
+      "user_id": "zhaohongchun",
+      "display_name": "Zhao Hongchun",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1000",
+      "user_id": "zhaozhigang01",
+      "display_name": "Zhao Zhigang",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "217",
+      "user_id": "fengguoxing",
+      "display_name": "Feng Guoxing",
+      "dept_id": "29",
+      "dept_title": "PMC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "412",
+      "user_id": "zhangyan",
+      "display_name": "Zhang Yan",
+      "dept_id": "31",
+      "dept_title": "XJP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "449",
+      "user_id": "zhangziyi",
+      "display_name": "Zhang Ziyi",
+      "dept_id": "31",
+      "dept_title": "XJP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "238",
+      "user_id": "xjp-hsse",
+      "display_name": "xjp-hsse",
+      "dept_id": "31",
+      "dept_title": "XJP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "482",
+      "user_id": "XJP_Mobilization",
+      "display_name": "XJP_Mobilization",
+      "dept_id": "31",
+      "dept_title": "XJP",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "239",
+      "user_id": "bhdc-hsse",
+      "display_name": "bhdc-hsse",
+      "dept_id": "33",
+      "dept_title": "BHDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "468",
+      "user_id": "BHDC_Mobilization",
+      "display_name": "BHDC_Mobilization",
+      "dept_id": "33",
+      "dept_title": "BHDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "241",
+      "user_id": "csi-hsse",
+      "display_name": "csi-hsse",
+      "dept_id": "34",
+      "dept_title": "CSI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "473",
+      "user_id": "CSI_Mobilization",
+      "display_name": "CSI_Mobilization",
+      "dept_id": "34",
+      "dept_title": "CSI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "964",
+      "user_id": "baojian",
+      "display_name": "Bao Jian",
+      "dept_id": "34",
+      "dept_title": "CSI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "556",
+      "user_id": "hanrenping",
+      "display_name": "Han Renping",
+      "dept_id": "34",
+      "dept_title": "CSI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "831",
+      "user_id": "liuhui",
+      "display_name": "Liu Hui",
+      "dept_id": "34",
+      "dept_title": "CSI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "242",
+      "user_id": "gwdc-hsse",
+      "display_name": "gwdc-hsse",
+      "dept_id": "35",
+      "dept_title": "CNLC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "245",
+      "user_id": "powerlift-hsse",
+      "display_name": "powerlift-hsse",
+      "dept_id": "37",
+      "dept_title": "CPTDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "472",
+      "user_id": "CPTDC_Mobilization",
+      "display_name": "CPTDC_Mobilization",
+      "dept_id": "37",
+      "dept_title": "CPTDC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "243",
+      "user_id": "spt-hsse",
+      "display_name": "spt-hsse",
+      "dept_id": "38",
+      "dept_title": "SPT",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "560",
+      "user_id": "SPT_Mobilization",
+      "display_name": "SPT_Mobilization",
+      "dept_id": "38",
+      "dept_title": "SPT",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "872",
+      "user_id": "gaohan",
+      "display_name": "Gao Han",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "522",
+      "user_id": "qinmeng",
+      "display_name": "Qin Meng",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "943",
+      "user_id": "wanxinlong",
+      "display_name": "Wan Xinlong",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "799",
+      "user_id": "wangruheng",
+      "display_name": "Wang Ruheng",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "756",
+      "user_id": "wushihao",
+      "display_name": "Wu Shihao",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "459",
+      "user_id": "zhangchengguo",
+      "display_name": "Zhang Chengguo",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "827",
+      "user_id": "zhangxueyou",
+      "display_name": "Zhang Xueyou",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "481",
+      "user_id": "SRI_Mobilization",
+      "display_name": "SRI_Mobilization",
+      "dept_id": "40",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "774",
+      "user_id": "774",
+      "display_name": "DCS",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "777",
+      "user_id": "777",
+      "display_name": "Li Deming",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "778",
+      "user_id": "778",
+      "display_name": "Liu Hongyao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "779",
+      "user_id": "779",
+      "display_name": "Muhammad Muneeb",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "773",
+      "user_id": "773",
+      "display_name": "OPS",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "772",
+      "user_id": "772",
+      "display_name": "Shen Jun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "776",
+      "user_id": "776",
+      "display_name": "Wang Shouming",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "775",
+      "user_id": "775",
+      "display_name": "Zhao Hongxiang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "874",
+      "user_id": "caozheng",
+      "display_name": "Cao Zheng",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "207",
+      "user_id": "chaipengfei",
+      "display_name": "Chai Pengfei",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1050",
+      "user_id": "chensicheng",
+      "display_name": "Chen Sicheng",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1069",
+      "user_id": "chenwenjun",
+      "display_name": "Chen Wenjun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "735",
+      "user_id": "chief_dispatcher",
+      "display_name": "chief_dispatcher",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "945",
+      "user_id": "dongchenghao",
+      "display_name": "Dong Chenghao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "761",
+      "user_id": "dongyongsheng",
+      "display_name": "Dong Yongsheng",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1054",
+      "user_id": "duqiang",
+      "display_name": "Du Qiang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1111",
+      "user_id": "fanweidong",
+      "display_name": "Fan Weidong",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1110",
+      "user_id": "fanshuming",
+      "display_name": "FanShuming",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1092",
+      "user_id": "fengweigang",
+      "display_name": "Feng Weigang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "758",
+      "user_id": "fsf_supervisor",
+      "display_name": "fsf_supervisor",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "917",
+      "user_id": "gaoyunjun",
+      "display_name": "Gao Yunjun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1117",
+      "user_id": "gaozelin",
+      "display_name": "Gao Zelin",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1066",
+      "user_id": "jifei",
+      "display_name": "Ji Fei",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "248",
+      "user_id": "jiangshien",
+      "display_name": "Jiang Shien",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1067",
+      "user_id": "kanglan",
+      "display_name": "Kang Lan",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "759",
+      "user_id": "lichunlong",
+      "display_name": "Li Chunlong",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1053",
+      "user_id": "liya",
+      "display_name": "Li Ya",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "764",
+      "user_id": "liuhongtu",
+      "display_name": "Liu Hongtu",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "770",
+      "user_id": "liujianzhao",
+      "display_name": "Liu Jianzhao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1098",
+      "user_id": "liuxinrui",
+      "display_name": "Liu Xinrui",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "946",
+      "user_id": "liuzhenxing",
+      "display_name": "Liu Zhenxing",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "755",
+      "user_id": "longjintao",
+      "display_name": "Long Jintao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1070",
+      "user_id": "longyuankun",
+      "display_name": "Long Yuankun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "956",
+      "user_id": "lugongchun",
+      "display_name": "Lu Gongchun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1055",
+      "user_id": "maxiaogang",
+      "display_name": "Ma Xiaogang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "736",
+      "user_id": "maintenance_supervisor",
+      "display_name": "maintenance_supervisor",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1065",
+      "user_id": "miaoxueliang",
+      "display_name": "Miao Xueliang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "873",
+      "user_id": "MuhammadYunus",
+      "display_name": "MuhammadYunus",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1155",
+      "user_id": "ops_supervisor",
+      "display_name": "ops_supervisor",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "915",
+      "user_id": "pohse",
+      "display_name": "POHSE",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1113",
+      "user_id": "pp_supervisor",
+      "display_name": "pp_supervisor",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1091",
+      "user_id": "ranbiao",
+      "display_name": "Ran Biao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1124",
+      "user_id": "renxiaoke",
+      "display_name": "Ren Xiaoke",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1008",
+      "user_id": "shaoshengjun",
+      "display_name": "Shao Shengjun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "786",
+      "user_id": "shilei",
+      "display_name": "Shi Lei",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "528",
+      "user_id": "songjunwei",
+      "display_name": "Song Junwei",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1163",
+      "user_id": "sunkaiwen",
+      "display_name": "Sun Kaiwen",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "734",
+      "user_id": "superintendent",
+      "display_name": "Superintendent",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "875",
+      "user_id": "wanshengbo",
+      "display_name": "Wan Shengbo",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "743",
+      "user_id": "wangliang",
+      "display_name": "Wang Liang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "491",
+      "user_id": "wanglitao",
+      "display_name": "Wang Litao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "858",
+      "user_id": "wangping01",
+      "display_name": "Wang Ping01",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "947",
+      "user_id": "wangrongrong",
+      "display_name": "Wang Rongrong",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "762",
+      "user_id": "wangshoumin",
+      "display_name": "Wang Shoumin",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1079",
+      "user_id": "weifuqing",
+      "display_name": "Wei Fuqing",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1099",
+      "user_id": "wubian",
+      "display_name": "Wu Bian",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "948",
+      "user_id": "xiayaodong",
+      "display_name": "Xia Yaodong",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "940",
+      "user_id": "yangjianping",
+      "display_name": "Yang Jianping",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1156",
+      "user_id": "yangzheng",
+      "display_name": "Yang Zheng",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1007",
+      "user_id": "yujianwei",
+      "display_name": "Yu Jianwei",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1151",
+      "user_id": "zengjin",
+      "display_name": "Zeng Jin",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "542",
+      "user_id": "zengyong",
+      "display_name": "Zeng Yong",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1075",
+      "user_id": "zhangguibao",
+      "display_name": "Zhang Guibao",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "763",
+      "user_id": "zhangkun",
+      "display_name": "Zhang Kun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1101",
+      "user_id": "zhangwenji",
+      "display_name": "Zhang Wenji",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1085",
+      "user_id": "zhukaijun",
+      "display_name": "Zhu Kaijun",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "916",
+      "user_id": "majiangsheng",
+      "display_name": "Ma Jiangsheng",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "71",
+      "user_id": "zhanghaotian",
+      "display_name": "Zhang Haotian",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1138",
+      "user_id": "baiwenhui",
+      "display_name": "Bai Wenhui",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "879",
+      "user_id": "yangjianliang",
+      "display_name": "Yang Jianliang",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "326",
+      "user_id": "dongwei",
+      "display_name": "Dong Wei",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "244",
+      "user_id": "anton-hsse",
+      "display_name": "anton-hsse",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "483",
+      "user_id": "ANTON_Mobilization",
+      "display_name": "ANTON_Mobilization",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "958",
+      "user_id": "qingzinan",
+      "display_name": "Qing Zinan",
+      "dept_id": "44",
+      "dept_title": "ANTON",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "555",
+      "user_id": "TaraNawzad",
+      "display_name": "Tara Nawzad",
+      "dept_id": "45",
+      "dept_title": "Safe Country",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "554",
+      "user_id": "bilalhaitham",
+      "display_name": "Bilal Haitham",
+      "dept_id": "45",
+      "dept_title": "Safe Country",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "552",
+      "user_id": "lifulong",
+      "display_name": "Li Fulong",
+      "dept_id": "45",
+      "dept_title": "Safe Country",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "246",
+      "user_id": "dqe-hsse",
+      "display_name": "dqe-hsse",
+      "dept_id": "47",
+      "dept_title": "DQZT",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "559",
+      "user_id": "DQE_Mobilization",
+      "display_name": "DQE_Mobilization",
+      "dept_id": "47",
+      "dept_title": "DQZT",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "237",
+      "user_id": "cpecc-hsse",
+      "display_name": "cpecc-hsse",
+      "dept_id": "48",
+      "dept_title": "CPECC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "471",
+      "user_id": "CPECC_Mobilization",
+      "display_name": "CPECC_Mobilization",
+      "dept_id": "48",
+      "dept_title": "CPECC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "454",
+      "user_id": "clinic",
+      "display_name": "clinic",
+      "dept_id": "54",
+      "dept_title": "ISOS",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "452",
+      "user_id": "sos-hsse",
+      "display_name": "sos-hsse",
+      "dept_id": "54",
+      "dept_title": "ISOS",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "476",
+      "user_id": "ISOS_Mobilization",
+      "display_name": "ISOS_Mobilization",
+      "dept_id": "54",
+      "dept_title": "ISOS",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "470",
+      "user_id": "CNPED_Mobilization",
+      "display_name": "CNPED_Mobilization",
+      "dept_id": "56",
+      "dept_title": "CNPED",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "474",
+      "user_id": "DOCG_Mobilization",
+      "display_name": "DOCG_Mobilization",
+      "dept_id": "57",
+      "dept_title": "DOCG",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "475",
+      "user_id": "GWDC_Mobilization",
+      "display_name": "GWDC_Mobilization",
+      "dept_id": "58",
+      "dept_title": "CNLC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "604",
+      "user_id": "Mahaba_hsse_hsse",
+      "display_name": "Mahaba_hsse_hsse",
+      "dept_id": "59",
+      "dept_title": "BARJISIYA GATE",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "605",
+      "user_id": "mahaba_hsse_mob",
+      "display_name": "BARJISIYA GATE",
+      "dept_id": "59",
+      "dept_title": "BARJISIYA GATE",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "477",
+      "user_id": "M.W_Mobilization",
+      "display_name": "M.W_Mobilization",
+      "dept_id": "59",
+      "dept_title": "BARJISIYA GATE",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "678",
+      "user_id": "678",
+      "display_name": "Abu Alqasim Haydar",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "675",
+      "user_id": "675",
+      "display_name": "Hasan Jassam",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "677",
+      "user_id": "677",
+      "display_name": "Hisham Taleb",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "676",
+      "user_id": "676",
+      "display_name": "Saad ibrahan",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "529",
+      "user_id": "liubing",
+      "display_name": "Liu Bing",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "451",
+      "user_id": "mahaba-hsse",
+      "display_name": "mahaba-hsse",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "601",
+      "user_id": "ali.rahman",
+      "display_name": "Ali Rahman",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "603",
+      "user_id": "Mahaba_fod_hsse",
+      "display_name": "Mahaba_fod_hsse",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "602",
+      "user_id": "Mahaba_fod_mob",
+      "display_name": "Mahaba_fod_mob",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "467",
+      "user_id": "ARSIT_Mobilization",
+      "display_name": "MW-Workshop_Mobilization",
+      "dept_id": "55",
+      "dept_title": "Mahaba_Fod_Team",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "478",
+      "user_id": "HYXY_Mobilization",
+      "display_name": "HYXY_Mobilization",
+      "dept_id": "60",
+      "dept_title": "HYXY",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "479",
+      "user_id": "RSGL_Mobilization",
+      "display_name": "RSGL_Mobilization",
+      "dept_id": "61",
+      "dept_title": "RSGL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "480",
+      "user_id": "SCHY_Mobilization",
+      "display_name": "SCHY_Mobilization",
+      "dept_id": "62",
+      "dept_title": "SCHY",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "919",
+      "user_id": "sunwei",
+      "display_name": "Sun Wei",
+      "dept_id": "63",
+      "dept_title": "SRI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "484",
+      "user_id": "BO_Mobilization",
+      "display_name": "BO_Mobilization",
+      "dept_id": "64",
+      "dept_title": "BO",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "485",
+      "user_id": "NORINCO_Mobilization",
+      "display_name": "NORINCO_Mobilization",
+      "dept_id": "65",
+      "dept_title": "NORINCO",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1003",
+      "user_id": "xiongwanqing",
+      "display_name": "Xiong Wanqing",
+      "dept_id": "66",
+      "dept_title": "Hylanc",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "486",
+      "user_id": "HYLANC_Mobilization",
+      "display_name": "HYLANC_Mobilization",
+      "dept_id": "66",
+      "dept_title": "Hylanc",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "727",
+      "user_id": "zhaodongdong",
+      "display_name": "Zhao Dongdong",
+      "dept_id": "66",
+      "dept_title": "Hylanc",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "784",
+      "user_id": "KERUI_Mobilization",
+      "display_name": "KERUI_Mobilization",
+      "dept_id": "67",
+      "dept_title": "KERUI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "564",
+      "user_id": "KRDMCC_Mobilization",
+      "display_name": "KRDMCC_Mobilization",
+      "dept_id": "67",
+      "dept_title": "KERUI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "568",
+      "user_id": "COSL_Mobilization",
+      "display_name": "COSL_Mobilization",
+      "dept_id": "69",
+      "dept_title": "COSL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "870",
+      "user_id": "Power_Mobilization",
+      "display_name": "Power_Mobilization",
+      "dept_id": "71",
+      "dept_title": "POWER",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "876",
+      "user_id": "YZRD_Mobilization",
+      "display_name": "YZRD_Mobilization",
+      "dept_id": "73",
+      "dept_title": "YZRD",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "878",
+      "user_id": "Keer_Mobilization",
+      "display_name": "Keer_Mobilization",
+      "dept_id": "74",
+      "dept_title": "Keer",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "918",
+      "user_id": "Solar_Mobilization",
+      "display_name": "Solar_Mobilization",
+      "dept_id": "75",
+      "dept_title": "Solar Turbines",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "921",
+      "user_id": "SunnySourceLimited_Mobilization",
+      "display_name": "SunnySourceLimited_Mobilization",
+      "dept_id": "76",
+      "dept_title": "Sunny Source Limited",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "928",
+      "user_id": "NORINCO-INTL_Mob",
+      "display_name": "NORINCO-INTL_Mob",
+      "dept_id": "77",
+      "dept_title": "NORINCO INTL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "930",
+      "user_id": "ADWAA_Mobilization",
+      "display_name": "ADWAA_Mobilization",
+      "dept_id": "78",
+      "dept_title": "ADWAA AL-KUT",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "933",
+      "user_id": "EGI_Mobilization",
+      "display_name": "EGI_Mobilization",
+      "dept_id": "79",
+      "dept_title": "EGI",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "939",
+      "user_id": "AlliedWinner_Mobilization",
+      "display_name": "AlliedWinner_Mobilization",
+      "dept_id": "80",
+      "dept_title": "Allied Winner",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "941",
+      "user_id": "SoundBell_Mobilization",
+      "display_name": "SoundBell_Mobilization",
+      "dept_id": "81",
+      "dept_title": "Sound Bell",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "977",
+      "user_id": "BeiJingZHRC_Mobilization",
+      "display_name": "BeiJingZHRC_Mobilization",
+      "dept_id": "82",
+      "dept_title": "ZHRC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "987",
+      "user_id": "SolarTurbines_Mobilization",
+      "display_name": "SolarTurbines_Mobilization",
+      "dept_id": "84",
+      "dept_title": "SOLAR TURBINES",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "991",
+      "user_id": "alfurat_Mobilization",
+      "display_name": "alfurat_Mobilization",
+      "dept_id": "85",
+      "dept_title": "ASWAR",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1076",
+      "user_id": "likeyou",
+      "display_name": "Li Keyou",
+      "dept_id": "86",
+      "dept_title": "TALL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "247",
+      "user_id": "liweixiao",
+      "display_name": "Li Weixiao",
+      "dept_id": "86",
+      "dept_title": "TALL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1016",
+      "user_id": "manbenzhen",
+      "display_name": "Man Benzhen",
+      "dept_id": "86",
+      "dept_title": "TALL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "983",
+      "user_id": "xianhaibo",
+      "display_name": "Xian Haibo",
+      "dept_id": "86",
+      "dept_title": "TALL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "995",
+      "user_id": "TAJC_Mobilization",
+      "display_name": "TALL_mobilization",
+      "dept_id": "86",
+      "dept_title": "TALL",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "998",
+      "user_id": "Clinic_Mobilization",
+      "display_name": "Clinic_Mobilization",
+      "dept_id": "87",
+      "dept_title": "VIAMEDICA",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1004",
+      "user_id": "Shajarat_Mobilization",
+      "display_name": "Shajarat_Mobilization",
+      "dept_id": "88",
+      "dept_title": "Shajarat",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1011",
+      "user_id": "ahmed.a",
+      "display_name": "Ahmed Ashry",
+      "dept_id": "89",
+      "dept_title": "Shrooq",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1013",
+      "user_id": "islam.s",
+      "display_name": "Islam Saleh",
+      "dept_id": "89",
+      "dept_title": "Shrooq",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1012",
+      "user_id": "yousry.e",
+      "display_name": "Yousry Elsayed",
+      "dept_id": "89",
+      "dept_title": "Shrooq",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1010",
+      "user_id": "Shrooq_Mobilization",
+      "display_name": "Shrooq_Mobilization",
+      "dept_id": "89",
+      "dept_title": "Shrooq",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1017",
+      "user_id": "CNLC_Mobilization",
+      "display_name": "CNLC_Mobilization",
+      "dept_id": "90",
+      "dept_title": "CNLC",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1049",
+      "user_id": "ChangJiangDQ_Mobilization",
+      "display_name": "Changjiang Electric Group Stoc",
+      "dept_id": "91",
+      "dept_title": "ChangJiangEG",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1056",
+      "user_id": "keer_pump_Mobilization",
+      "display_name": "Keer Pump Stock",
+      "dept_id": "92",
+      "dept_title": "Keer Pump Stock",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1093",
+      "user_id": "SELINA_Mobilization",
+      "display_name": "SELINA_Mobilization",
+      "dept_id": "101",
+      "dept_title": "SELINA",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1095",
+      "user_id": "ZYJ_Mobilization",
+      "display_name": "ZHONG YA JIN ENERGY TECH",
+      "dept_id": "102",
+      "dept_title": "ZHONG YA JIN ENERGY TECH",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    },
+    {
+      "uid": "1100",
+      "user_id": "DRK_Mobilization",
+      "display_name": "DRK ENERGY LIMITED",
+      "dept_id": "103",
+      "dept_title": "DRK ENERGY LIMITED",
+      "parent_dept_id": "10",
+      "parent_title": "Contractor"
+    }
+  ]
+}

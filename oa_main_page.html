@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<!--[if IE 6 ]> <html class="ie6 lte_ie6 lte_ie7 lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 6 ]> <html class="lte_ie6 lte_ie7 lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 7 ]> <html class="lte_ie7 lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 8 ]> <html class="lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 9 ]> <html class="lte_ie9"> <![endif]--> 
+<!--[if (gte IE 10)|!(IE)]><!--><html><!--<![endif]-->
+ <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="renderer" content="ie-stand">
+    <meta http-equiv="X-UA-Compatible" content="IE=10,chrome=1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
+    <title>AL-WAHA Collaborative Office Platform</title>
+<script type="text/javascript" src="/static/js/ba/agent.js"></script>
+ <script type="text/javascript" src="/inc/js_lang.php"></script>
+<script type="text/javascript" >
+
+    if (window.external && typeof window.external.OA_SMS != 'undefined') //如果从精灵打开就修改标题
+    {
+        document.title = 'AL-WAHA';
+    }
+
+   var MYOA_JS_SERVER = "";
+   var MYOA_STATIC_SERVER = "";
+   window._td_ba && window._td_ba.server && (window._td_ba.server.guid = '{13BE8172-41A2-00C1-C2EC-D44A52BC1F99}');
+</script>
+</head>
+
+<link rel="stylesheet" type="text/css" href="/static/theme/101/index.css?180113" />
+<script type="text/javascript">
+var cur_login_user_id="mostafa.n3ma";
+var cur_login_user_priv="94";
+var gz_postfix = "";
+var static_server = "";
+
+self.moveTo(0,0);
+self.resizeTo(screen.availWidth,screen.availHeight);
+self.focus();
+</script>
+<link rel="stylesheet" type="text/css" href="/static/js/bootstrap/css/bootstrap.css">
+<link rel="stylesheet" type="text/css" href="/static/js/bootstrap/tag/bootstrap.tag.css">
+<link rel="stylesheet" type="text/css" href="/static/js/intro/show_guide.css" />
+<link rel="stylesheet" href="/static/common/iconfont/iconfont.css?170928">
+<link rel="stylesheet" href="/static/js/animate/animate.min.css">
+
+<link rel="stylesheet" type="text/css" href="/static/theme/101/index.css?20190313" />
+<script type="text/javascript" src="/static/pack/common/puck.jquery_bootstrap.js"></script>
+<!------------ 待打包 --------------->
+<!--<script type="text/javascript" src="--><!--/static/pack/lz-os/puck.t-os.other.js"></script>-->
+<script type="text/javascript" src="/static/js/jquery-1.10.2/jquery.plugins.js"></script>
+<script type="text/javascript" src="/static/js/jquery-1.10.2/mousewheel/jquery.mousewheel.min.js"></script>
+<!------------ 待打包 --------------->
+<script type="text/javascript" src="/static/js/jquery-1.5.1/jquery.cookie.js"></script>
+<script type="text/javascript" src="/static/js/webuploader/webuploader.js"></script>
+<script type="text/javascript" src="/inc/js_lang.php"></script>
+<script type="text/javascript" src="/attachment/cache/sys_function_656e.js?rand=1235360287"></script>
+<script type="text/javascript" src="/static/js/plugin.js"></script>
+<script type="text/javascript" src="/static/js/seajs/2.1.1/sea.js"></script>
+<script type="text/javascript" src="/static/js/base64/base64.min.js"></script>
+<script src="/static/js/module.js"></script>
+<script type="text/javascript">
+var bEmailPriv = false;
+var bSmsPriv   = false;
+var bTabStyle = true;
+var OA_TIME = new Date(2026,07,09,23,09,19);
+var bInitWeather = false;
+var weatherCity = ConvertWeatherCity("");
+var menuExpand = "";
+var shortcutArray = Array(4,-1);
+var loginUser = {uid:359, user_id:"mostafa.n3ma", user_name:"Mostafa Nema Rasheed"};
+//var logoutText = "You are using alwaha OA+ collaborative Office Platform.";
+var logoutText = "";
+var monInterval = {online:120,sms:30};
+var ispirit = "";
+var statusTextScroll = 60;
+var newSmsSoundHtml = "<object id='sms_sound' classid='clsid:D27CDB6E-AE6D-11cf-96B8-444553540000' codebase='/static/js/swflash.cab' width='0' height='0'><param name='movie' value='/static/wav/1.swf'><param name=quality value=high><embed id='sms_sound' src='/static/wav/1.swf' width='0' height='0' quality='autohigh' wmode='opaque' type='application/x-shockwave-flash' plugspace='http://www.macromedia.com/shockwave/download/index.cgi?P1_Prod_Version=ShockwaveFlash'></embed></object>";
+var show_ip = 0;
+var show_button = "0";
+var unit_name = '&nbsp;';
+var jsonURL0 = '%2Finc%2Fonline.php%3FPARA_URL2%3D%2Fgeneral%2Fipanel%2Fuser%2Fuser_info.php%26PARA_TARGET%3D_blank%26PARA_ID%3DWINDOW%26PARA_VALUE%3D1%26SHOW_IP%3D%26PWD%3D%26OP_SMS%3D1';
+var jsonURL1 = '%2Finc%2Fuser_list%2Ftree.php%3FMANAGE_FLAG%3D0%26DEPT_ID%3D0%26PARA_URL1%3D%26PARA_URL2%3D%2Fgeneral%2Fipanel%2Fuser%2Fuser_info.php%26e%3D%26PARA_TARGET%3D_blank%26PRIV_NO%3D%26PARA_ID%3DWINDOW%26PARA_VALUE%3D1%26MODULE_ID%3D2%26SHOW_IP%3D%26PWD%3D%26DEPT_PRIV%3D1%26ROLE_PRIV%3D2%26PRIV_NO_FLAG%3D0%26OP_SMS%3D1%26rand%3D329586072';
+var user_total_count = "818";
+var portalLoadArray = [{id:"27", src:"0", url:"../portal/work/?portal_id=27", title:"Work Desktop", closable:false}];
+var themeArray = [];
+themeArray["13"] = {src:"/static/images/themeswitch/theme_thumb_13.jpg", title:"2013版梦幻灵动主题：现代或未来"};
+themeArray["15"] = {src:"/static/images/themeswitch/theme_thumb_15.jpg", title:"2015版梦幻灵动主题：T-OS"};
+themeArray["101"] = {src:"/static/images/themeswitch/theme_thumb_101.jpg", title:"绿洲2019主题"};
+
+//-- 一级菜单 --
+var first_array = [];
+first_array = first_array.concat(['shortcut'], ["0005","0030","0055","0062","0063"]);
+
+//-- 一级菜单对应的字体图标 --
+var module2iconfont  = {
+    "01": "&#xe633;",
+    "05": "&#xe61b;",
+    "30": "&#xe636;",
+//    "40": "&#xe638;",
+    "55": "&#xe637;",
+    "57": "&#xe639;",
+    "59": "&#xe998;",
+    "60": "&#xe635;",
+    "61": "&#xe631;",
+    "63": "&#xe625;",
+    "64": "&#xe632;",
+    "65": "&#xe623;",
+    "67": "&#xe630;",
+    "75": "&#xe619;",
+    "z0": "&#xe63d;",
+
+    "0001": "&#xe633;",
+    "0005": "&#xe61b;",
+    "0030": "&#xe636;",
+//    "0040": "&#xe638;",
+    "0055": "&#xe637;",
+    "0057": "&#xe639;",
+    "0059": "&#xe998;",
+    "0060": "&#xe635;",
+    "0061": "&#xe631;",
+    "0062": "&#xe617;",
+    "0063": "&#xe625;",
+    "0064": "&#xe632;",
+    "0065": "&#xe623;",
+    "0067": "&#xe630;",
+	"0070": "&#xe998;",
+    "0075": "&#xe619;",
+    "00z0": "&#xe63d;"
+};
+
+//-- 系统消息提示条字体图标 --
+var msgTipIconfont  = {
+        "0": "&#xe65d;",
+        "1": "&#xe61e;",
+        "2": "&#xe619;",
+        "3": "&#xe64f;",
+        "4": "&#xe61a;",
+        "5": "&#xe616;",
+        "6": "&#xe615;",
+        "7": "&#xe65a;",
+        "8": "&#xe638;",
+        "9": "&#xe618;",
+        "10": "&#xe63a;",
+        "11": "&#xe64d;",
+        "12": "&#xe61c;",
+        "13": "&#xe61d;",
+        "14": "&#xe65e;",
+        "15": "&#xe614;",
+        "16": "&#xe638;",
+        "17": "&#xe65b;",
+        "24": "&#xe617;",
+        "message": "&#xe65c;",
+    "default": ""
+};
+//-- 二级菜单 --
+var second_array = [];
+second_array["m0005"] = ["313","301","20179","20240"];
+second_array["m0030"] = ["20177"];
+second_array["m0055"] = ["20238","4","20233"];
+second_array["m0062"] = ["20143","20145"];
+second_array["m0063"] = ["20161"];
+//second_array["mshortcut"] = shortcutArray;
+//-- 三级菜单 --
+var third_array = [];
+third_array["f20233"] = ["20234","20235"];
+third_array["f20143"] = ["20151","20152"];
+third_array["f20145"] = ["20146","20153"];
+third_array["f20161"] = ["20166"];
+
+//-- 互联网自定义 --
+func_array["extWebApp"] = ["ewp23","ewp24","ewp25","ewp26","ewp27","ewp28","ewp29","ewp30","ewp31","ewp32","ewp33","ewp34","ewp35","ewp36"];
+func_array["fewp23"] = ["百度搜索","http://baidu.com","ewp_baidu.png"];
+func_array["fewp24"] = ["新浪网","http://www.sina.com.cn","ewp_sina.png"];
+func_array["fewp25"] = ["58同城","http://www.58.com","ewp_58.png"];
+func_array["fewp26"] = ["天气预报","http://xapp.baidu.com/apps/baidu-weather/app.html","ewp_weather.png"];
+func_array["fewp27"] = ["奇艺网","http://qiyi.com","ewp_qiyi.png"];
+func_array["fewp28"] = ["中国政府网","http://www.gov.cn","ewp_gov.png"];
+func_array["fewp29"] = ["天涯社区","http://www.tianya.cn","ewp_tianya.png"];
+func_array["fewp30"] = ["淘宝网","http://www.taobao.com","ewp_taobao.png"];
+func_array["fewp31"] = ["优酷网","http://www.youku.com","ewp_youku.png"];
+func_array["fewp32"] = ["百度贴吧","http://tieba.baidu.com","ewp_bdtieba.png"];
+func_array["fewp33"] = ["新浪体育","http://sports.sina.com.cn","ewp_sinas.png"];
+func_array["fewp34"] = ["新浪新闻","http://news.sina.com.cn","ewp_sinanews.png"];
+func_array["fewp35"] = ["百度mp3","http://mp3.baidu.com","ewp_bdmp3.png"];
+func_array["fewp36"] = ["虾米音乐","http://xiami.com","ewp_xiami.png"];
+
+//-- 个人收藏 --
+func_array["extFav"] = [];
+
+//快捷菜单
+//func_array["mshortcut"]=["Shortcut menu column","shortcut"];
+//func_array["fshortcut"]=["Shortcut menu column","person_info/index.php?MAIN_URL=shortcut","",""];
+
+//-- 天气 --
+var weather_json = [];
+
+//-- 当前系统主题
+var ostheme = 101;
+var timer_sms_mon = null;
+var timer_online_tree_ref = null;
+//微讯箱自动关闭时间，秒
+var closeNocPanel = null;
+var nocbox_close_timeout = 3;
+var timeLastLoadOnline = 0;
+var nextTabId = 0;
+var maxSendSmsId = 0;
+var newSmsArray = [];
+var selectedRecvSmsIdStr = selectedSendSmsIdStr = "";
+var uploadsuccess = "Uploaded successful";
+var sendsuccess = "send success";
+var uploaderror = "Upload failed:";
+var uploadnumlimit = "最多上传5个附件";
+var uploadduplicate = "该文件已加入上传队列";
+var weathertip = "Weather forecast is not turned on";
+var unselectuser = "暂未选择发送人员";
+var no_content_tip = "发送内容不能为空";
+var theme_select_priv = 0;
+var theme_select_tip = '对不起,您没有换肤权限';
+</script>
+<script type="text/javascript">
+jQuery(document).ready(function(){
+    if (window.external && typeof window.external.OA_SMS != 'undefined') // 精灵端打开，则隐藏门户上的“注销”按钮
+    {
+        jQuery('.person-info-body').addClass('no-logout');
+    }
+});
+
+function get_notice_total() {
+        jQuery.ajax({
+            url: '/general/status_bar/get_noc_total.php',
+            type: 'get',
+            dateType: 'json',
+            async: true,
+            cache: false,
+            success: function(rst) {
+                var $notice_total = jQuery('#notice-total');
+
+                try{
+                    var notice_total = parseInt(rst);
+
+                    if(notice_total <= 0 || notice_total != notice_total ) {
+                        notice_total = 0;
+                        $notice_total.hide();
+                    }
+                    else
+                    {
+                        $notice_total.show();
+                    }
+
+                    if(notice_total > 9)
+                    {
+                        notice_total = '9+';
+                    }
+
+                    $notice_total.text(notice_total);
+                }catch (e) {
+                    $notice_total.hide();
+                }
+
+            }
+        });
+    }
+
+seajs.config({
+    base: '/static/js/',
+    alias: {
+        'underscore': 'backbone/underscore.js',
+        'backbone': 'backbone/backbone.min.js',
+        'menu-aim': 'jquery-1.10.2/jquery.menu-aim.js',
+        'miniNotification': 'miniNotification.js',
+        'tDesktop':'lzDesktop/puck.tDesktop.js?0324'
+    }
+});
+</script>
+<script>
+jQuery(function(){
+    seajs.use(['tDesktop', 'backbone'], function(tDesktop){
+        var tDesktop = new tDesktop.TDesktop;
+        window.tDesktop = tDesktop;
+    });
+    //检测是否支持WebUploader
+    if(!WebUploader.Uploader.support()){
+        alert('提示：您所使用的浏览器不支持WebUploader组件，该组件会影响系统内文件上传功能。如果您所使用的是IE浏览器，请尝试升级flash播放器');
+    }
+   //工作台代码
+   function hiddenWorkBench(){
+        jQuery('#workbenchset').css({'background-color':"","color":'' })
+        jQuery('#my_workbench .list-wrap').css('display','none')  
+        jQuery('#overlay_workbench').css('display','none')
+    }
+    //解决ie下window.location.origin的兼容性问题
+    if (window["context"] == undefined) {  
+        if (!window.location.origin) {  
+            window.location.origin = window.location.protocol + "//" + window.location.hostname +   
+            (window.location.port ? ':' + window.location.port: '');  
+        }  
+        window["context"] = location.origin+"/V6.0";  
+    }
+    function skipWorkbench(item){
+        var name = item.getAttribute("name"); 
+        var url=window.location.origin+'/portal/views/handle/index.php?#/workbench/'+item.id
+        createTab && createTab('my-workbench'+item.id,name,url,'');
+        hiddenWorkBench()
+    }
+    // var params = {
+    //     action: 'GetWorkbenchList'
+
+    // }
+
+    jQuery('#my_workbench .workbench-set').click(function(e){
+        var url=window.location.origin+'/portal/views/workbench/'
+        createTab && createTab('workbench','Workbench management',url,'');
+        e.stopPropagation();
+        hiddenWorkBench()
+    })
+    jQuery('#overlay_workbench').click(function(e){
+        e.stopPropagation();
+        hiddenWorkBench()
+    })
+    jQuery('#workbenchset').click(function(e){
+        e.stopPropagation();
+        jQuery.ajax({
+        url: '/general/appbuilder/web/portal/workbench/getworklist',
+		type: 'get',
+        // data: params,
+        success:function(myData, textStatus, jqXHR){
+            // function isJSON(str) {
+            //     if (typeof str == 'string') {
+            //         try {
+            //             JSON.parse(str);
+            //             return true;
+            //         } catch(e) {
+            //             console.log(e);
+            //             return false;
+            //         }
+            //     }
+            //     return false  
+            // }    
+                // var _data=JSON.parse(myData)
+                var _data=JSON.parse(JSON.stringify(myData))
+                var data=_data.data
+                var ulStr=''
+                if(data.length){
+                    for(var i=0; i<data.length; i++){
+                        (function(){
+                            var str=''
+                            var iconStr=''
+                            if(data[i].isIcon){
+                            iconStr+='<a href="javascript:;"  class="iconfont workbench-maneger">&#xe6ee;</a>'
+                            }
+                            if(i+1 === data.length){
+                                str+='<li id='+data[i].id+' name='+data[i].name+' class="no-border"><i></i><span title='+data[i].name+'>'+data[i].name+'</span>'+iconStr+'</li>'
+                            }else{
+                                str+='<li id='+data[i].id+' name='+data[i].name+'><i></i><span title='+data[i].name+'>'+data[i].name+'</span>'+iconStr+'</li>'
+                            }
+                            ulStr+=str
+                        })(i)   
+                    }
+                }else{
+                    ulStr+=' <p class="no-data">No data</p>'
+                }
+                jQuery('#my_workbench ul').html(ulStr)
+                var lis=jQuery('#my_workbench ul li')
+                for(var i=0;i<lis.length;i++){       
+                    (function(){
+                        lis[i].onclick=function(){                       
+                            skipWorkbench(this)
+                        }
+                    })(i)
+                }
+                jQuery('#workbenchset').css({'background-color':'white',"color": "#2f80d1"})
+                jQuery('#my_workbench .list-wrap').css('display','block')  
+                jQuery('#overlay_workbench').css('display','block')
+                     
+        }
+    })
+});
+
+    function desc_time(){
+        var time_desc = '';
+        var now = new Date();
+        var hour = now.getHours();
+        if(hour < 6){time_desc = ("Good morning")}
+        else if (hour < 9){time_desc = "Good morning"}
+        else if (hour < 12){time_desc = "Good morning"}
+        else if (hour < 14){time_desc = "Good afternoon"}
+        else if (hour < 17){time_desc = "Good afternoon"}
+        else if (hour < 19){time_desc = "Good evening"}
+        else if (hour < 22){time_desc = "Good evening"}
+        else {time_desc = "Good evening"}
+
+        jQuery('#time_desc').text(time_desc);
+    }
+    desc_time();
+    window.setInterval(function(){desc_time()},1000);
+
+    get_notice_total();
+    //window.setInterval(function(){get_notice_total()},3600*1);
+});
+
+function formatCalendarTitle(cstring){
+    var transMap = [
+       {lable: '会议', key: 'meeting' },
+       {lable: '车辆', key: 'car' }
+    ];
+    jQuery.each(transMap, function(k, v){
+        var lable = v.lable;
+        var tips = new RegExp("^" + lable + ":","g");
+        cstring = cstring.replace(tips, '<span class="calendar-title-tip">' + lable + '：' + '</span><span>');
+    });
+    return cstring;
+}
+
+</script>
+<script>
+function show_feedback()
+{
+   window.open("http://club.tongda2000.com/demand/");
+}
+</script>
+</head>
+<body class="TOS">
+    <style>
+.vmPanel{padding-left:9px;margin: 10px 0;background: url("/static/images/voicemsg/sound_bg.png") no-repeat left top;height:38px;line-height:38px;cursor:pointer;}
+.vmContent {background:url("/static/images/voicemsg/sound_bg.png") no-repeat right -38px;font-size:12px; font-weight:bold; color:#668A0D; text-align:right;padding-right: 10px;} 
+.vmContent .icoVoice, .vmContent .icoVoicePlaying, .vmContent .icoVoiceDown {float:left;width:32px;height:32px;margin-top:4px;display: inline;}
+.vmContent .icoVoice{background: url("/static/images/voicemsg/icon_sound.png") no-repeat 0 3px;}
+.vmContent .icoVoiceDown{background: url("/static/images/voicemsg/icon_download.png") no-repeat -32px 0;} 
+.vmContent .icoVoicePlaying{background: url("/static/images/voicemsg/you_voice_play.gif") no-repeat 0 4px;}
+.vmPanel.vmYou{background-position:left top;}
+.vmPanel.vmYou .vmContent{background-position:right -38px;}
+
+.vmPanel.vmMe{background-position:left -76px;}
+.vmPanel.vmMe .vmContent{background-position:right -114px;color:#9e9e9e;}
+.vmPanel.vmMe .vmContent .icoVoice{background: url("/static/images/voicemsg/icon_sound.png") no-repeat -31px 3px;}
+.vmPanel.vmMe .vmContent .icoVoiceDown{background: url("/static/images/voicemsg/icon_download.png") no-repeat 0 0;}
+.vmPanel.vmMe .vmContent .icoVoicePlaying{background: url("/static/images/voicemsg/me_voice_play.gif") no-repeat 0 5px;}
+
+.emotions{vertical-align:middle;}
+.imPanel, a.fmPanel, .lmPanel{margin:5px 0;}
+
+a.fmPanel{border-radius: 2px;display: block;width: 182px;height: 40px;line-height: 40px;background: url(/static/images/ipanel/download.jpg) no-repeat;text-decoration:none;}
+a.fmPanel span{display: block;padding-left: 50px;background-position: 4px center;background-repeat: no-repeat;color: #9e9e9e;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;}
+
+.lmPanel{display:inline-block;height: 18px;padding-left: 20px;line-height: 18px;background: url(/static/images/ipanel/location.png) no-repeat;}
+</style>
+<script src="/static/js/ispirit.js"></script>
+<script type="text/javascript">
+(function($){
+
+var imageMsg = {
+  init: function(){
+      $(document).delegate(".imPanel[node-type='tMImage']", "click", function(e)
+      {
+          var _href = $(this).attr('node-data'); 
+          e.stopPropagation();
+
+          if(typeof(window.external.PlayVoiceMsg) == "undefined")
+          {
+              mytop=(screen.availHeight-510)/2;
+              myleft=(screen.availWidth-660)/2;
+              window.open(_href, "imageShow", "height=510, width=660, top="+mytop+", left="+myleft+",toolbar=no, menubar=no, scrollbars=yes, resizable=no, location=no, status=no");
+          }else{
+              if(parent && parent.openURL)
+              {
+                  parent.openURL(_href);  
+              }
+          }
+          return;
+      });
+  }
+}
+
+var voiceMsg = {
+  "init": function(){
+      $(document).delegate(".vmPanel[action-type='play']", "click", function(e)
+      {
+          e.stopPropagation();
+
+          if(typeof ($(this).attr("status")) == "undefined")
+              var status = "stop";
+          else
+              var status = $(this).attr("status");
+
+          if(status == "stop")
+          {
+              $(this).attr("status", "palying");
+              voiceMsg.play($(this));
+              $(this).attr("title", "Click to stop playing");
+          }else{
+              $(this).attr("status", "stop");
+              voiceMsg.stop();
+              $(this).attr("title", "Click to play");
+          }
+          return;
+      });
+     
+      $(document).delegate(".vmPanel[action-type='download']", "click", function(){voiceMsg.download($(this));});
+  },
+  "play": function(handler)
+  {
+      var voice_data = handler.attr("action-data");
+      this.stop();
+      handler.find("[un='voiceStatus']").attr("class", "icoVoicePlaying");
+      if(typeof(window.external.PlayVoiceMsg) == "undefined"){
+
+      }else{
+        window.external.PlayVoiceMsg(voice_data);  
+      }
+  },
+  "stop": function()
+  {
+      if(typeof(window.external.StopVoiceMsg) == "undefined"){     
+      }else{
+        window.external.StopVoiceMsg("");
+      }
+      StopVoiceMsg();
+  },
+  "download": function(handler){
+      var voice_data = handler.attr("action-data-url");
+      window.open(voice_data);
+  }
+}
+
+$(function(){ replaceVMDom();voiceMsg.init();imageMsg.init();});
+
+})(jQuery);
+
+function replaceVMDom()
+{
+
+  if(!window.external) return;
+  
+  if(typeof(window.external.OA_SMS) == "undefined")
+  {
+    //默认是下载不需要替换
+  }else{
+    if(!window.external.OA_SMS("", "", "GET_VERSION") || window.external.OA_SMS("", "", "GET_VERSION") < '20121210')
+    {
+      var vm = jQuery(".vmPanel");
+      vm.before("<span style='color:red'>System prompt: The client version is too low, please upgrade the client</span>");
+      vm.remove();
+    }else{
+
+      //有通过后台传值判断精灵的部分不替换
+      if(jQuery(".vmPanel").size() > 0)
+      {
+        var defaultaction = jQuery(".vmPanel").eq(0).attr("action-type");
+        if(defaultaction == "play" && typeof(window.external.PlayVoiceMsg)!="undefined") 
+          return;
+
+      }else{
+        return;
+      }
+
+      jQuery(".vmPanel").each(function()
+      {
+          jQuery(this).attr({
+              "action-type" : "play",
+              "title" : "Click to play"
+          });
+          jQuery(this).find("[un='voiceStatus']").attr("class", "icoVoice");
+      });
+    }
+  }
+}
+
+function StopVoiceMsg(){
+  jQuery("[un='voiceStatus']").attr("class", "icoVoice"); 
+}
+
+top.StopVoiceMsg = StopVoiceMsg;
+
+</script>
+    <div id="north" class="navwrapper clear">
+        <div class="north-info">
+            <div id="infobar" class="navbar pull-right">
+                <ul class="infonav">
+
+                                        <li id="mobile_code" class="navin" data-placement="left" data-toggle="tooltip">
+                        <a href="javascript:;" id="code" class="nav-item"><img class="" style="width: 40px;margin-top: -10px;" src="/static/theme/101/images/qr_code.png"></a>
+                        <div class="code-wrap">
+                                                                <a href="#"><img src="/static/images/mobile_code2017.png"></a>
+                                                                <p style="min-width:20px;">Download Android Mobile</p>
+                                <hr>
+                                                                <a href="#"><img src="/static/images/mobile_code2017(Internet).png"></a>
+                                                                <p style="min-width:20px;">Download Android Mobile(Internet)</p>
+                                <hr>
+                            
+                        </div>
+                    </li>
+                    <li id="mobile_code" class="navin" data-placement="left" data-toggle="tooltip">
+                        <a href="javascript:;" id="code" class="nav-item"><img class="" style="width: 40px;margin-top: -10px;" src="/static/theme/101/images/jszc.png"></a>
+                        <div class="code-wrap" style="text-align:left;color:#333333;width:260px;font-weight: bold;">
+                            OA<br>
+                            Phone 1: 6666<br>
+                            Email: oasupport@petroalwaha.com<br>
+                            <br>
+                            Camp 3 IT Support<br>
+                            Phone 1: 3333<br>
+                            Email 1: cuixinliang@petroalwaha.com<br>
+                            Email 2: zhongjianghong@petroalwaha.com<br>
+                            <br>
+                            Camp 5 IT Support<br>
+                            Phone 1: 5555<br>
+                            Email 1: yangtianrui@petroalwaha.com<br>
+                            Email 2: likuo@petroalwaha.com<br>
+                        </div>
+                    </li>
+                    <!--<li class="navin" data-step="11" data-intro="<b style='display:block'></b>" data-position="left">
+                        <a href="javascript:;" id="eastbar" class="nav-item iconfont" data-placement="bottom" data-toggle="tooltip" title="" data-original-title=""><div class="notice-total" id="notice-total"><span>0</span></div><img class="icon-notice" src="/static/theme/101/images/notice.png"></a>
+                    </li>-->
+                    <li id="info_avater" class="navin" data-placement="left" data-toggle="tooltip" title="" data-step="6" data-intro="<b style='display:block'>6、My OA Account</b>鼠标移上显示个人账户信息。" data-position="left">
+                        <div class="greetings">
+                            <span><span id="time_desc"></span>, Mostafa Nema Rasheed</span>
+                        </div>
+                        <div class="portrait">
+                            <div class="portrait-container">
+                                <img id="portraitImg" src="/inc/attach_old.php?ATTACHMENT_ID=avatar&ATTACHMENT_NAME=359.png&DIRECT_VIEW=1&r=10156">
+                            </div>
+                            <div class="show-panel">
+                                <i class="iconfont">&#xe60d;</i>
+                            </div>
+                        </div>
+                        <div class="info-wrap">
+                            <iframe id="info-wrap-iframe" allowtransparency="true" src="" style="display:;position: absolute; left: 0; top: 0; z-index:-1; width: 10000px; height: 100%; filter='progid:DXImageTransform.Microsoft.Alpha(style=0,opacity=0)';" frameborder="0"></iframe>
+                            <div class="person-info-header clearfix">
+                                <div class="person-info-avator">
+                                    <img src="/inc/attach_old.php?ATTACHMENT_ID=avatar&ATTACHMENT_NAME=359.png&DIRECT_VIEW=1&r=6603" width="60" height="60" id="loginavatar">
+                                </div>
+                                <div class="person-info-content">
+                                    <h6 class="person-info-name">
+                                        <span>Mostafa Nema Rasheed</span>
+                                        <!--<div class="person-info-online">
+                                            <i class="iconfont tip-" id="online_flag">
+                                                                                            </i>
+                                            <div class="person-info-tip" id="on_status">
+                                                <a href="javascript:;" status="1" hidefocus="hidefocus">
+                                                    <i class="iconfont tip-1">&#xe63d;</i>
+                                                    <span class="info-tip-title"></span>
+                                                </a>
+                                                <a href="javascript:;" status="2" hidefocus="hidefocus">
+                                                    <i class="iconfont tip-2">&#xe63c;</i>
+                                                    <span class="info-tip-title"></span>
+                                                </a>
+                                                <a href="javascript:;" status="3" hidefocus="hidefocus">
+                                                    <i class="iconfont tip-3">&#xe63b;</i>
+                                                    <span class="info-tip-title"></span>
+                                                </a>
+                                            </div>
+                                        </div>-->
+                                    </h6>
+                                    <p class="person-info-detail">
+                                        <span class="person-info-department">SE Dept.</span>
+                                        <span>-Local Employee</span>
+                                    </p>
+                                    <p class="person-info-detail" title=""></p>
+                                </div>
+                            </div>
+                            <div class="person-info-body">
+                                <a href="javascript:;" id="person_info" hidefocus="hidefocus">Control Panel</a>
+                                <a href="javascript:;" id="logout" hidefocus="hidefocus">Logout</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div id="logo" class="" style="cursor: none;">
+                <div id="logo-content">
+                    <a href="javascript:;">
+                        <img id="logo-img" src="/static/theme/101/images/logo_lz.png"/>
+                        <span id="logo-title">AL-WAHA</span>
+                    </a>
+                </div>
+            </div>
+            <div id="banner_text" class="">AL-WAHA Collaborative Office Platform</div>
+        </div>
+        <div>
+            <div id='funcmenu_switcher' class="pull-left">
+                <span>Navigation</span>
+                <i class="funcmenu_switcher"  data-position="right"></i>
+            </div>
+
+            <div id="funcbar" class="funcbar">
+                <div id="taskbar" class="pull-left">
+                    <div id="tabs_left_scroll" class="tabs-scroll scroll-left"></div>
+                    <div id="tabs_container" class="tabs-container"></div>
+                    <div id="tabs_right_scroll" class="tabs-scroll scroll-right"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="west" class="west">
+        <div id ="west-body-wrapper">
+            <div class="west-body">
+                <iframe id="west-body-iframe" allowtransparency="true" src="" style="display:none;position: absolute; left: 0; top: 0; z-index:-1; width: 10000px; height: 100%; filter='progid:DXImageTransform.Microsoft.Alpha(style=0,opacity=0)';" frameborder="0"></iframe>
+                <div class="menu-scroll scroll-up"></div>
+                <ul id="first_menu" class="first-menu" data-step="2" data-intro="<b style='display:block'>2、主菜单</b>利用“菜单导航”功能，您可以找到所需要的功能选项。" data-position="right"></ul>
+                <div class="menu-scroll scroll-down"></div>
+            </div>
+        </div>
+        <div class="west-footer">
+            <span id="new_sms_sound" style="width:1px;height:1px;position:fixed;bottom:0px;left:0px;"></span>
+            <ul class="ft-links clearfix" >
+                <li class="ft-link">
+                    <a href="/module/help" style="height: 22px !important;font-size: 18px;" class="iconfont" data-placement="top" data-toggle="tooltip" title="" data-original-title="FAQ" target="_blank" data-step="4" data-position="top">
+                        &#xe999;
+                    </a>
+                </li>
+                <!--<li class="ft-link">
+                    <a href="javascript:;" style="height: 22px !important;font-size: 18px;" class="iconfont" onClick="createTab(59,'','portal','');" data-placement="top" data-toggle="tooltip" title="" data-original-title="" data-step="3" data-intro="<b style='display:block'></b>" data-position="top">
+                        &#xe63a;
+                    </a>
+                </li>-->
+
+<!--                <li class="ft-link"><a href="javascript:;" style="height: 22px !important;font-size: 18px;" class="west-handle" data-step="5" data-intro="<b style='display:block'>--><!--</b>--><!--" data-position="top"><i class="iconfont left_arrow" data-placement="top" data-toggle="tooltip" title="" data-original-title="--><!--">&#xe636;</i><i class="iconfont right_arrow" data-placement="top" data-toggle="tooltip" title="" data-original-title="--><!--">&#xe637;</i></a></li>-->
+            </ul>
+        </div>
+    </div>
+    <div id="center" class="center">
+        <div class="tosbg" id="tosbg"><div><img src="/static/images/themeswitch/logo_tos.png" /><a href="javascript:;" onClick="createTab('portal_5','My Destop','../portal/personal/','');" >My Destop</a></div></div>
+        <div id="notice_tip">
+             <div id="notice_head"></div>
+             <div id="notice_body"></div>
+             <div id="notice_foot"></div>
+          </div>
+    </div>
+        
+    <!--<ul class="msg-list">
+        <div id="msg-ignore"><i class="iconfont"></i><span></span></div>
+    </ul>
+    <div id="east" class="east">
+        <ul class="nav nav-tabs">
+            <li class="nav-pill active" panelType="msg"><a href="javascript:;" class="pill-bg"></a></li>
+            <li class="nav-pill" panelType="org"><a href="javascript:;" class="pill-bg"></a></li>        </ul>
+        <div class="tab-content" id="east-tab">
+            <div class="tab-pane pane-msg active">
+                <div class="btn-group msg-tool" id="msg-tool">
+                    <button type="button" msg-panel="nocbox" class="btn btn-mini btn-primary"><span></span></button>
+                    <button type="button" msg-panel="weixun" class="btn btn-mini"><span></span></button>
+                </div>
+                <div id="nocbox" class="msg-panel active">
+                    <div class="noc" id="new_noc_panel">
+                        <div id="nocbox_tips" class="nocbox_tips"><div class="loading"></div></div>
+                        <div id="nodata_tips" class="nodata_tips"><div class=""><a href="javascript:;" hidefocus="hidefocus" id="tohistory" class="tohistory"></a></div></div>
+                        <div class="noc-info" id="new_noc_title"><span id="noc_item_num" class="noc_item_num">0</span></div>
+                        <div id="new_noc_list_wrapper" >
+                            <div id="new_noc_list" class="new_noc_list">
+                            </div>
+                        </div>
+                        <div class="noc-nav-bar">
+                            <a href="javascript:;" hidefocus="hidefocus" id="ViewAllNoc" class="viewbtn"><i class="iconfont">&#xe60c;</i></a>
+                            <a href="javascript:;" hidefocus="hidefocus" id="ViewDetail" class="viewbtn"><i class="iconfont">&#xe609;</i></a>
+                            <a href="javascript:;" hidefocus="hidefocus" class="noc-right" id="check_remind_histroy"><i class="iconfont">&#xe606;</i></a>
+                        </div>
+                    </div>
+                </div>
+                <div id="weixun" class="msg-panel">
+                    <div class="weixun-panel active" id="recent">
+                        <ul class="recentlist" id="recentlist"></ul>
+                        <div class="rec_tips" id="rec_tips"></div>
+                        <div class="rec-ft">
+                            <button type="button" id="tosend" class="btn btn-info btn-mini pull-left"><i class="iconfont multi">&#xe605;</i></button>
+                            <i class="iconfont refresh pull-right" title="" id="refresh-rec">&#xe60a;</i>
+                            <i class="iconfont del pull-right" title="" id="clear-rec">&#xe644;</i>
+                        </div>
+
+                    </div>
+                    <div class="weixun-panel" id="send">
+                        <div class="sendwrapper">
+                            <a href="javascript:;" id="torecent"></a>
+                            <div class="input-append send-header">
+                                <input id="search" type="text">
+                                <span class="send-inner-icon"><i class="iconfont send-info-size">&#xe603;</i></span>
+                                <button tyle="button" class="send-info-btn btn" id="adduser"><i class="iconfont send-info-size">&#xe602;</i></button>
+                            </div>
+                            <div class="send_mod">
+                                <div class="send_hd clearfix"><a href="javascript:;" id="clearall" class="clearall pull-right"></a></div>
+                                <div class="send_bd user-tags" id="user-tags"></div>
+                                <div class="no-tag-tips" id="no-tag-tips"></div>
+                                <input type="hidden" id="userid" name="TO_UID">
+                                <input type="hidden" id="username" name="TO_NAME">
+                            </div>
+                            <div><a href="javascript:;" class="getmore" id="getmore"></a></div>
+                            <div class="send-footer">
+                                <div id="uploader" class="uploader">
+                                    <div class="btns pick">
+                                        <div id="picker"></div>
+                                    </div>
+                                    <div id="uploadlist" class="uploader-list"></div>
+                                </div>
+                                <textarea id="sms_content" name="CONTENT"></textarea>
+                                <div class="send-footer-info clearfix">
+                                    <input type="hidden" name="I_VER" value="">
+                                    <input type="hidden" name="C" value="">
+                                    <button type="button" class="btn btn-primary pull-right" data-loading-text="" id="sms_send"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane pane-org">
+                <div class="btn-group org_tool" id="org_tool">
+                    <button type="button" class="btn btn-mini online-btn btn-primary" user-type="user_online"><span></span><span class="user_online"></span></button>
+                    <button type="button" class="btn btn-mini online-btn" user-type="user_all"><span></span></button>
+                </div>
+                <div class="org-panel" id="org_panel">
+                    <div id="user_online" class="online-panel">
+                        <div id="orgTree0"></div>
+                    </div>
+                    <div id="user_all" class="online-panel">
+                        <div id="orgTree1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="javascript:;" class="east-handle"><i class="iconfont left_arrow">&#xe637;</i></a>
+        <div class="chat-wrapper" id="chat-wrapper">
+            <div class="chat_side">
+                <div id="smsbox_scroll_up" style="display: none;"></div>
+                <div id="smsbox_list">
+                    <div id="smsbox_list_container" class="list-container">
+                    </div>
+                </div>
+                <div id="smsbox_scroll_down" style="display: none;"></div>
+            </div>
+            <div class="chat_panel">
+                <div class="chat-header">
+                    <h6 id="chat-title" class="chat-title"></h6>
+                    <span id="chat-status" class="chat-status"></span>
+                    <button type="button" class="close" id="smsbox_toolbar_del">×</button>
+                    <button type="button" class="close" id="smsbox_toolbar_shrink">-</button>
+                </div>
+                <div class="chat-body" id="smsbox_msg_container">
+                    <div id="moreHistoryMsg"><a target="_blank"></a><img src="/static/images/ztree/loading.gif" style="display:none;"></div>
+                </div>
+                <div class="chat-footer" id="chat_uploader">
+                    <textarea id="smsbox_textarea"></textarea>
+                    <div class="send_area">
+                        <div class="send_tool">
+                            <a href="javascript:;" id="uploadBar"><i class="iconfont">&#xe642;</i></a>
+                            <a href="javascript:;" id="quickBar"><i class="iconfont">&#xe643;</i></a>
+                            <div class="quickReply" id="quickReplyPop">
+                                <select id="smsbox_rapid_reply" title="">
+                                    <option value=""></option>
+                                                                     </select>
+                                <div class="quickarrow"></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-small btn-primary" id="smsbox_send_msg" data-loading-text=""></button>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-delete" id="chat-delete">
+                <div class="close_hd"><button type="button" class="close" id="chatDeleteClose">×</button></div>
+                <div class="close_bd"></div>
+                <div class="close_ft"><button class="btn btn-mini btn-warning" type="button" id="closeAllChat"></button><button class="btn btn-mini" type="button" id="closeActiveChat"></button></div>
+            </div>
+        </div>
+    </div>-->
+	<!--
+<div id="update" class="t-update">
+	<div class="t-update-hd">
+		<img class="t-update-icon" src="/static/images/update_icon.png" />
+		<span class="t-update-title">更新提示</span>
+		<a href="javascript:openUpdate();" class="t-update-more">查看详情</a>
+	</div>
+	<ul style="margin:0;">
+		<li class="t-update-item">test test</li>
+	</ul>
+	<div class="t-update-ft">
+		<button type="button" class="btn btn-mini" id="close_t_update">关闭</button>
+	</div>
+</div>
+-->
+<style>
+/*
+.t-update{
+	position: absolute;
+	bottom: 0px;
+	right: 10px;
+	border: 1px solid #ddd;
+	padding: 3px 10px;
+	border-radius: 6px;
+	margin-bottom: 5px;
+	cursor:pointer;
+	background: #fff;
+	z-index: 10;
+	width: 200px;
+}
+.t-update .t-update-hd{
+	padding: 5px 0px;
+}
+.t-update .t-update-ft{
+	text-align: center;
+}
+.t-update .t-update-ft button{
+	padding: 3px 10px;
+    margin: 3px 0px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+	cursor: pointer;
+}
+.t-update .t-update-icon{
+	width:16px;
+	vertical-align: sub;
+}
+.t-update .t-update-title{
+	font-weight: bold;
+    color: #686868;
+}
+.t-update .t-update-more{
+	position:absolute;
+	right:10px;
+	top:7px;
+}
+.t-update .t-update-item{
+	width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+*/
+</style>
+<script>
+// jQuery(document).ready(function(){
+	// function openUpdate(){
+		// if(typeof createTab == 'function'){
+			// createTab('_update_','更新列表','../module/td_push/updatelist.php','')
+		// }else if(typeof openURL == 'function'){
+			// openURL('../module/td_push/updatelist.php')
+		// }
+	// }
+	// window.openUpdate = openUpdate;
+	// function setUpdateBottm(){
+		// var LOGIN_THEME = "101";
+		// var update_bottom = 0
+		// if(LOGIN_THEME == '10' || LOGIN_THEME == '13'){
+			// update_bottom = 35
+		// }else if(LOGIN_THEME == '1' || LOGIN_THEME == '2' || LOGIN_THEME == '9'){
+			// update_bottom = 60
+		// }else{
+			// update_bottom = 0
+		// }
+		// document.getElementById('update').setAttribute('style','bottom:'+update_bottom+'px;')
+	// }
+	// setUpdateBottm()
+	// jQuery('#close_t_update').click(function(){
+		// jQuery.ajax({
+			// url: '',
+			// type: 'get',
+			// success: function(){
+				// jQuery('#update').remove();
+			// }
+		// });
+	// })
+// })
+</script>	<div id="mask"></div>
+    <!--聊天窗口-->
+
+    <!-- lijun -->
+    <div class="search-container">
+        <!-- 关闭按钮 -->
+        <div class="iconfont search-close-btn">&#xe621;</div>
+        <!-- 搜索框 -->
+        <div class="search-box">
+            <span class="search-input"><input id="search-input" type="text" autocomplete="off" placeholder="搜索用户、菜单、工作流、流程中心、通讯簿、日程、帮助..."></span>
+            <span class="search-btn"><input id="search-btn" type="submit" value="search" search-type="user"></span>
+        </div>
+
+        <!-- 搜索结果返回区 -->
+        <div class="search-results-wrapper">
+            <!-- 搜索结果切换tab -->
+            <ul class="search-results-tabs">
+                <li class="user-tab active" search-type="user" searched=""><span>User</span><span class="search-counter search-counter-user">(0)</span></li>
+                <li class="menu-tab" search-type="menu" searched=""><span>Menu</span><span class="search-counter search-counter-menu">(0)</span></li>
+                <li class="workflow-tab" search-type="workflow" searched=""><span>Workflow</span><span class="search-counter search-counter-workflow">(0)</span></li>
+                <li class="contacts-tab" search-type="contacts" searched=""><span>Address Book</span><span class="search-counter search-counter-contacts">(0)</span></li>
+                <li class="calendar-tab" search-type="calendar" searched=""><span>schedule</span><span class="search-counter search-counter-calendar">(0)</span></li>
+                <li class="helper-tab" search-type="helper"><span><a href="/module/help" target="_blank">在线帮助</a></span></li>
+            </ul>
+            <!-- 陈列所有结果 -->
+            <div class="search-results-container" id="search-results-container">
+                <div class="search-results-iscroll">
+                    <ul class="search-results-user" >
+                        <!-- 翻页插件容器 -->
+                        <div id="pagination-user" class="pagination"></div>
+                    </ul>
+                    <ul class="search-results-menu">
+                        <!-- 翻页插件容器 -->
+                        <div id="pagination-menu" class="pagination"></div>
+                    </ul>
+                    <ul class="search-results-workflow">
+                        <!-- 翻页插件容器 -->
+                        <div id="pagination-workflow" class="pagination"></div>
+                    </ul>
+                    <ul class="search-results-contacts">
+                        <!-- 翻页插件容器 -->
+                        <div id="pagination-contacts" class="pagination"></div>
+                    </ul>
+                    <ul class="search-results-calendar">
+                        <!-- 翻页插件容器 -->
+                        <div id="pagination-calendar" class="pagination"></div>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 激光加载条(pulse bar) -->
+    <div id="progressBar" class="done">
+        <span id="flashBar"></span>
+    </div>
+
+    <!-- 消息(Message) -->
+    <div id="mini-notification">
+        <p>The notification has been successfully displayed</p>
+    </div>
+
+    <!-- lijun -->
+
+    <!-- 主题切换 -->
+    <div id="theme_panel" class="over-mask-layer">
+        <div class="center">
+            <div class="theme clearfix" id="theme_slider"></div>
+        </div>
+    </div>
+    <div id="overlay_theme"></div>
+    <!-- 工作台 -->
+    <div id="my_workbench">
+                    <div class="list-wrap">
+                    <a href="javascript:;"  class="iconfont workbench-set">&#xe63f;</a>
+                        <p>我的工作台</p>
+                        <hr>
+                        <ul>
+                        <p class="no-data">No data</p>
+                        </ul>
+                    </div>
+                </div>
+    <div id="overlay_workbench"></div>
+</body>
+<!--一级菜单-->
+<script id="menuTmpl" type="text/x-jquery-tmpl">
+<li data-submenu-id="second-menu-${menuId}">
+    <div id="m${menuId}" hidefocus="hidefocus" class="first-menu-item"><i class="iconfont">${iconfont}</i><span class="first-menu-title">${menuText}</span><!--<i class="iconfont arrow">&#xe637</i>--></div>
+    <div id="second-menu-${menuId}" class="second-panel">
+        <h4>${menuText}</h4>
+        <ul id="second-menulist-${menuId}" class="second-menu clearfix">
+        </ul>
+    </div>
+</li>
+</script>
+<!--二级菜单-->
+<script id="secondMenuTmpl" type="text/x-jquery-tmpl">
+<li class="{{if expand !=false }}expand{{/if}}"><a id="${menuId}" class="second-menu-item" title="${menuText}" href="javascript:;" onclick="${actionType}" hidefocus="hidefocus">{{if expand !=false }}<i class="iconfont">&#xe678;</i>{{/if}} ${menuText}</a>{{if expand !=false }}<hr/><ul id="third-menulist-${menuId}" class="third-menu"></ul>{{/if}}</li>
+</script>
+<!--三级菜单-->
+<script id="thirdMenuTmpl" type="text/x-jquery-tmpl">
+<li><a id="${menuId}" class="third-menu-item" href="javascript:;" title="${menuText}" onclick="${actionType}" hidefocus="hidefocus">${menuText}</a></li>
+</script>
+<!--系统消息提示条-->
+
+<script type="text/template" id="item-template">
+<div class="msg-wrapper  msg-id-${mid}">
+    <div class="msg-icon iconfont">{{if msgTipIconfont[$data.mid]}}  ${msgTipIconfont[$data.mid]}  {{else}} ${msgTipIconfont[24]} {{/if}} </div>
+    <p class="msg-title">${title}</p>
+    <p class="msg-content">${msg}</p>
+    <div class="msg-count">${num}</div>
+    <div class="msg-close"></div>
+    <div class="msg-op">
+        <i>
+            <svg version="1.1" id="图形" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1024px" height="1024px" viewBox="0 0 1024 1024" enable-background="new 0 0 1024 1024" xml:space="preserve">
+                <path fill="#272636" d="M746.662019 300c0-51.835575 42.044582-93.865831 93.865831-93.865831 51.851948 0 93.865831 42.029232 93.865831 93.865831 0 51.836599-42.013883 93.865831-93.865831 93.865831C788.706601 393.864808 746.662019 351.836599 746.662019 300zM89.604272 300c0-51.835575 42.043558-93.865831 93.864808-93.865831 51.822272 0 93.865831 42.029232 93.865831 93.865831 0 51.836599-42.043558 93.865831-93.865831 93.865831C131.648854 393.864808 89.604272 351.836599 89.604272 300zM418.132634 300c0-51.835575 42.013883-93.865831 93.866854-93.865831 51.821249 0 93.864808 42.029232 93.864808 93.865831 0 51.836599-42.043558 93.865831-93.864808 93.865831C460.146517 393.864808 418.132634 351.836599 418.132634 300z" transform="translate(0, 812) scale(1, -1)"/>
+            </svg>
+        </i>
+        <div class="msg-op-btns">
+            <div class="ignore-this">Ignore This</div>
+            <div class="ignore-all">Ignore All</div>
+            {{if $data.mid != "message" }}
+                <div class="mark-read">Read This</div>
+                <div class="mark-all">Read All</div>
+            {{/if}}
+        </div>
+</div>
+</div>
+</script>
+<!--天气-->
+<script type="text/template" id="weather-templ">
+<div class="tempimg">
+    <img src="/static/images/weather/png/day/${img1}.png" />
+    <img src="/static/images/weather/png/night/${img2}.png" />
+    <div class="temperature">${temperature}</div>
+</div>
+<div class="temp">
+    <span>${weather}</span>
+    <span>${wind}</span>
+</div>
+</script>
+<!--聊天窗口左侧人-->
+<script id="chatUser-template" type="text/template">
+<div class="chatuser ${unread}" group_id="${from_id}" user="${from_id}" online="${online_status}" >
+    <img src="${avatar}" />
+    <span class="fromname">${from_name}</span>
+    <span class="count">
+    {{if count>0}}
+        ${count}
+    {{/if}}
+    </span>
+    <i class="iconfont">&#xe621;</i>
+</div>
+</script>
+<!--聊天窗口右侧消息-->
+<script type="text/template" id="chatMsg-template">
+<div class="chatmsg {{if $data.from_id == loginUser.uid }} to {{else}} from {{/if}} clearfix" sms_id="${sms_id}" type_id="${type_id}" url="${url}" from_type_name="${from_type_name}">
+    <div class="chat-popbox-dialogbox-time">${time}</div>
+    <div class="chat-popbox-dialogbox">
+        <div class="chat-popbox-avatar">
+            <img src="${avatar}" onerror='fixAvatar(${from_id});' class="ui-li-thumb"/>
+        </div>
+        <div class="chat-popbox-bg">{{html content}}</div>
+    </div>
+</div>
+</script>
+<!--会话部分-->
+<script id="recentList-template" type="text/template">
+<li>
+    <a href="javascript:;" fromid="${uid}" class="recentItem">
+        <img src="${avatar}" class="rec_avatar" onerror='fixAvatar(${uid});'/>
+        <div class="rec_info">
+            <span class="rec_name">${user_name}</span>
+            <span class="rec_time">${send_time}</span>
+            <p class="rec_content">{{html content}}</p>
+        </div>
+    </a>
+</li>
+</script>
+<!--日程-->
+<script id="calendar-template" type="text/template">
+<li><a href="javascript:;" cal_id="${id}" cal_type="${type}" class="common-font"><span class="cal_content">{{html formatCalendarTitle(title) }}</span><span class="pull-right">${shortstart}</span></a></li>
+</script>
+<!--提醒事项-->
+<script id="reminder-template" type="text/template">
+<li><a href="javascript:;" data_id="${id}" class="common-font"><span class="cal_content">${title}</span><span class="pull-right">${appoint_time}</span></a></li>
+</script>
+<!--事务提醒模块-->
+<script id="noc-template" type="text/template">
+<div class="noc_item noc_item_${type_id}">
+    <div class="noc_item_title">
+        <a href="javascript:;" class="noc_item_read pull-right" type_id="${type_id}" title='View All'><i class="iconfont">&#xe609;</i></a>
+        <a href="javascript:;" class="noc_item_cancel pull-right" type_id="${type_id}" title='All Readed'><i class="iconfont">&#xe640;</i></a>
+        <span>${type_name}</span>
+    </div>
+    <ul class="noc_item_data">
+    </ul>
+</div>
+</script>
+<!--事务提醒条目-->
+<script id="nocitem-template" type="text/template">
+<li id="noc_li_${sms_id}" sms_id="${sms_id}" url="${url}" type_id="${type_id}" class="">
+    <a href="javascript:;" class="noc-subitem">
+        <p class="noc_item_info">
+            <span class="noc_item_time pull-right ">${send_time}</span>
+            <span class="name">${from_name}</span>
+        </p>
+        <p class="noc_item_content">{{html content }}</p>
+    </a>
+</li>
+</script>
+<!-- 搜索模块的js模板 -->
+<!-- 用户模板 -->
+<script type="text/template" id="search-template-user">
+    <li u_id="${uid}" userid="${userid}">
+        <div class="user-avatar"><a class="user-main-page" href="ipanel/user/user_info.php?USER_ID=${userid}" target="_blank"><img src="${portraitUrl}"></a></div>
+        <div class="user-body">
+            <a class="user-body-name user-main-page" href="ipanel/user/user_info.php?USER_ID=${userid}" target="_blank">${userName}</a>
+            {{if cur_login_user_id != userid}}
+                {{if is_concern == 0}}
+                    <button class="user-body-follow">Focus</button>
+                    <button class="user-body-hasfollow hide">Focus</button>
+                {{else}}
+                    <button class="user-body-follow hide">Focus</button>
+                    <button class="user-body-hasfollow">Focus</button>
+                {{/if}}
+            {{else}}
+            {{/if}}
+            <div>${department}</div>
+            <div>{{if phoneNum}}Phone:${phoneNum}{{/if}} &nbsp;&nbsp;&nbsp; {{if email}}Mailbox:${email}{{/if}} &nbsp;&nbsp;&nbsp; {{if qq}}QQ：${qq}{{/if}}</div>
+            <div>{{if signature}}签名：${signature}{{/if}}</div>
+        </div>
+        <div class="op-labels">
+            {{if isPriv}}
+                <!-- no right to access -->
+            {{else}}
+                <a href="status_bar/sms_back.php?TO_UID=${uid}&TO_NAME=${userName}" target="_blank"><button class="send-msg">Micro-message</button></a>
+                <a href="email/new/?TO_ID=${userid}&TO_NAME=${userName}" target="_blank"><button class="send-email">Mail</button></a>
+            {{/if}}
+        </div>
+    </li>
+</script>
+<!-- 菜单模板 -->
+<script type="text/template" id="search-template-menu">
+    <li menu_id="${menuId}" onclick="createTab('${menuId}','${menuTitle}','${menuUrl}','');">${menuTitle}</li>
+</script>
+<!-- 工作流模板 -->
+<script type="text/template" id="search-template-workflow">
+    <li class="workflow-search-results" url="${url}" run_id="${runId}">
+        <a flow_id="${flowId}">${runName}</a>
+        <div>工作流ID：<span>${runId}</span> &nbsp;<br />当前办理步骤：第 <span>${prcsId}</span> step</div>
+    </li>
+</script>
+<!-- 通讯簿模板 -->
+<script type="text/template" id="search-template-contacts">
+    <li u_id="${uid}">
+        <div class="contacts-avatar"><img src="${portraitUrl}"></div>
+        <div class="contacts-body">
+            <span class="contacts-name">${uName}</span>
+            <div class="contacts-company">${company} ${department}</div>
+            <div class="contacts-contact">{{if phoneNum}}Phone:${phoneNum}{{/if}} &nbsp;&nbsp;&nbsp; {{if email}}Mailbox:${email}{{/if}} &nbsp;&nbsp;&nbsp; {{if qq}}QQ：${qq}{{/if}}</div>
+            <div class="contacts-address">{{if address}}Address:${address}{{/if}}</div>
+        </div>
+        <div class="op-labels">
+        {{if groupName != '1'}}
+            {{if groupName == '0'}}
+                <a href="email/new/?TO_ID=${userid}&TO_NAME=${uName}" target="_blank"><button class="send-email">Mail</button></a>
+            {{else}}
+                {{if email}}
+                    <a href="email/new/?TO_WEBMAIL=${email}" target="_blank"><button class="send-email">Mail</button></a>
+                {{/if}}
+            {{/if}}
+        {{/if}}
+        </div>
+    </li>
+</script>
+<!-- 日程安排模板 -->
+<script type="text/template" id="search-template-calendar">
+    <li cal_id="${calId}">
+            <a href="calendar/arrange/cal_note.php?CAL_ID=${calId}" target="_blank">${content}</a>
+            <div class="calendarTime" >${calTime} — ${endTime}</div>
+    </li>
+</script>
+</html>
+   <div id="overlay"></div>
+   <div style="display:none;">
+   </div>
+</body>
+</html>

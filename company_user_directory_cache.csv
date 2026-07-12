@@ -1,0 +1,788 @@
+﻿uid,user_id,display_name,dept_id,dept_title,parent_dept_id,parent_title
+607,jiangming,Jiang Ming,1,Leadership,0,Al Waha Petroleum Co. Ltd
+1125,liuzundou,Liu Zundou,1,Leadership,0,Al Waha Petroleum Co. Ltd
+137,hebing,He Bing,1,Leadership,0,Al Waha Petroleum Co. Ltd
+1020,xuelei,Xue Lei,1,Leadership,0,Al Waha Petroleum Co. Ltd
+1112,lidengjin,Li Dengjin,1,Leadership,0,Al Waha Petroleum Co. Ltd
+110,zhangyang,Zhang Yang,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+104,zhaolianxing,Zhao Lianxing,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+72,shangsongfeng,Shang Songfeng,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+70,liquanming,Li Quanming,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+196,guoleibing,Guo Leibing,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+566,sunhuadong,Sun Huadong,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1059,cuixinliang,Cui Xinliang,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1126,itasset,IT Asset,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+197,likuo,Li Kuo,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+198,liujiwei,Liu Jiwei,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1055,maxiaogang,Ma Xiaogang,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1160,sunhongbao,Sun Hongbao,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1109,yanfeng,Yan Feng,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+545,yangtianrui,Yang Tianrui,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1032,zhongjianghong,Zhong Jianghong,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+67,zhangjishan,Zhang Jishan,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+71,zhanghaotian,Zhang Haotian,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+552,lifulong,Li Fulong,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+326,dongwei,Dong Wei,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+386,abbas.fadhil,Abbas fadel Khadum,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+913,AbdulAzizFadhil,AbdulAziz Fadhil Kadhum,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+401,ahmad.rasheed,Ahmed Hameed,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+757,alaa.kadhum,Alaa.kadhum,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+400,aliradi,Ali Radhi,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+402,asawer.jafaar,Asawer Jaafer,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+384,balasim,Balasim Jirry Harbi,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+389,hussainali,Hussain Ali Mohammed,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+388,ialbadri,Ibraheem Kadhum Jabur,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+383,jaafarharub,Jaafar Harub Khaddam,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1039,mahdi.badrawi,mahdi badrawi,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+1150,mdoc_consumable,MDOC Consumable,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+387,noormahdi,Noor Mahdi Darweesh,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+385,quteiybah,Quteyibah Falih Hamdan,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+403,rusul.oqaile,Russual Abdulah,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+787,safaa.saleem,Safaa Saleem Ali,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+537,sarmad.ali,Sarmad.Ali,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+99,liuxiaoqin,Liu Xiaoqin,2,Admin Dept.,0,Al Waha Petroleum Co. Ltd
+85,shenjiafeng,Shen Jiafeng,3,FOSD,0,Al Waha Petroleum Co. Ltd
+234,jiangweidong,Jiang Weidong,3,FOSD,0,Al Waha Petroleum Co. Ltd
+1140,yangyong,Yang Yong,3,FOSD,0,Al Waha Petroleum Co. Ltd
+1137,wangzhongfei,Wang Zhongfei,3,FOSD,0,Al Waha Petroleum Co. Ltd
+807,zhangjianguo,Zhang Jianguo,3,FOSD,0,Al Waha Petroleum Co. Ltd
+83,zhaoqinghuai,Zhao Qinghuai,3,FOSD,0,Al Waha Petroleum Co. Ltd
+81,zhangyihui,Zhang Yihui,3,FOSD,0,Al Waha Petroleum Co. Ltd
+207,chaipengfei,Chai Pengfei,3,FOSD,0,Al Waha Petroleum Co. Ltd
+528,songjunwei,Song Junwei,3,FOSD,0,Al Waha Petroleum Co. Ltd
+203,wangyongjun,Wang Yongjun,3,FOSD,0,Al Waha Petroleum Co. Ltd
+378,abbas.sugban,Abbas Sagban Hussain,3,FOSD,0,Al Waha Petroleum Co. Ltd
+391,abrar.abdul.jabar,Abrar Abdul Jabar Jiddah,3,FOSD,0,Al Waha Petroleum Co. Ltd
+990,Ahmed.m.s,Ahmed MohammedAli sachit,3,FOSD,0,Al Waha Petroleum Co. Ltd
+1018,Alaa.R.S,Alaa Ryadh Sheewt,3,FOSD,0,Al Waha Petroleum Co. Ltd
+392,ali.jabar,ALI JABBAR FAHAD,3,FOSD,0,Al Waha Petroleum Co. Ltd
+1096,ali.kareem,ali.kareem,3,FOSD,0,Al Waha Petroleum Co. Ltd
+395,alwahafieldoperation,alwahafieldoperation,3,FOSD,0,Al Waha Petroleum Co. Ltd
+379,eng.alyaa,Alyaa Hussein Breesem,3,FOSD,0,Al Waha Petroleum Co. Ltd
+1036,Baher.a.j,Baher Abdulkareem Jawad,3,FOSD,0,Al Waha Petroleum Co. Ltd
+396,hameed.obaid,Hameed Obaid Radhi,3,FOSD,0,Al Waha Petroleum Co. Ltd
+527,husamali,Husam Ali Yaqoob Almyahi,3,FOSD,0,Al Waha Petroleum Co. Ltd
+803,hussien.alaa,hussien.alaa,3,FOSD,0,Al Waha Petroleum Co. Ltd
+733,mazen.kadhum,mazen.kadhum,3,FOSD,0,Al Waha Petroleum Co. Ltd
+1019,Mustafa.M.S,Mustafa Majeed Shakir Salman,3,FOSD,0,Al Waha Petroleum Co. Ltd
+450,mustafa.qais,Mustafa Qais Ali,3,FOSD,0,Al Waha Petroleum Co. Ltd
+382,saadsh,Saad Shraida Abtan,3,FOSD,0,Al Waha Petroleum Co. Ltd
+377,saeed,Saeed Ghafil Abid,3,FOSD,0,Al Waha Petroleum Co. Ltd
+791,wisam.mohammed,wisam.mohammed,3,FOSD,0,Al Waha Petroleum Co. Ltd
+792,wisam.saleem,wisam.saleem,3,FOSD,0,Al Waha Petroleum Co. Ltd
+601,ali.rahman,Ali Rahman,3,FOSD,0,Al Waha Petroleum Co. Ltd
+521,hayder,Hayder Basheer,3,FOSD,0,Al Waha Petroleum Co. Ltd
+800,qasim.haydar,Qasim Haydar Muslim,3,FOSD,0,Al Waha Petroleum Co. Ltd
+546,habib,Habib Haider Khleef,3,FOSD,0,Al Waha Petroleum Co. Ltd
+512,hussein.raheem.jaber,Hussein Raheem Jaber,3,FOSD,0,Al Waha Petroleum Co. Ltd
+518,raad.fawzi,Raad Fawzi,3,FOSD,0,Al Waha Petroleum Co. Ltd
+964,baojian,Bao Jian,3,FOSD,0,Al Waha Petroleum Co. Ltd
+556,hanrenping,Han Renping,3,FOSD,0,Al Waha Petroleum Co. Ltd
+831,liuhui,Liu Hui,3,FOSD,0,Al Waha Petroleum Co. Ltd
+85,shenjiafeng,Shen Jiafeng,72,EOC Section,3,FOSD
+1074,hanwuyi,Han Wuyi,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+109,meishisheng,Mei Shisheng,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+952,liuyinuo,Liu Yinuo,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+206,fanjiaming,Fan Jiaming,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+1157,wangwenhan,Wang Wenhan,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+563,haodapeng,Hao Dapeng,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+1007,yujianwei,Yu Jianwei,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+916,majiangsheng,Ma Jiangsheng,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+399,asaadfaraj,Asaad Faraj Ali,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+867,haidaajil,haidaajil,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+398,mohammed.k.sabbar,Mohammed Kadhum Sabar,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+397,mokhalad,Mukhalad Mahdi Asi Saeid,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+809,Sarah.Zuhair.Ismael,Sarah Zuhair Ismael Ghulam,6,HR Dept.,0,Al Waha Petroleum Co. Ltd
+77,luoyongcan,Luo Yongcan,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+729,liuxue,Liu Xue,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+810,libowen,Li Bowen,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+905,liruochen,Li Ruochen,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+407,mohammedalkenni,Mohammad Ghassan Mahmoud Alqan,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+955,xueheng,Xue Heng,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+833,YahyaAsmarZakur,Yahya Asmar Zakur,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+390,ahmed.abdul.ameer,Ahmed abdul-ameer Arab,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+884,shams.tariq,Shams Tariq,4,Planning Dept.,0,Al Waha Petroleum Co. Ltd
+380,eng.ahmed.88,Ahmed Hussein Abid,23,EOC Dept.,0,Al Waha Petroleum Co. Ltd
+381,wissam.hamed,Wisam Hameed Darweesh,23,EOC Dept.,0,Al Waha Petroleum Co. Ltd
+989,liuguanfeng,Liu Guanfeng,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+123,liulanzhou,Liu Lanzhou,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+548,wangyu01,Wang Yu,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+124,wanggang,Wang Gang,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+960,liuxiangdong,Liu Xiangdong,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1134,jiachangyou,Jia Changyou,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+125,ligaoyan,Li Gaoyan,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1005,linjinhao,Lin Jinhao,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+79,yuxinyue,Yu Xinyue,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+187,chengxuerui,Cheng Xuerui,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1042,huangzhen,Huang Zhen,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+224,guolinglong,Guo Linglong,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1089,liqingfeng,Li Qingfeng,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1115,wanglinjing,Wang Linjing,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1003,xiongwanqing,Xiong Wanqing,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1015,yangzhiying,Yang Zhiying,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1000,zhaozhigang01,Zhao Zhigang,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+217,fengguoxing,Feng Guoxing,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+186,likai,Li Kai,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+866,AbeerJaafar,AbeerJaafar,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+415,alisalah,Ali Salah,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+847,BarakatAbdalJabbarAmalik,Barakat Abd al Jabbar Amalik,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+848,JaffarRizaFarhan,Jaffar Riza Farhan,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1043,Mohammed.k.m,Mohammed Kareem Mohammed,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+1108,Munthir.m.g,Munthir Mazhar Ghafil,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+986,murtadha.jabbar,Murtadha Jabbar Taghi,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+788,mustafafahmi,MustaFa FaHmi,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+453,omaralzubdi,Omar Sagban Qulaibuss,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+813,Russelrashid,Russel Rashid,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+789,zainnabyaseen,zainnabyaseen,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+802,zuhair.khairi,Zuhair Khairi,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+894,Zuhairkhairiyousif,Zuhair Khairi Yousif,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+251,yahianajim,Yahya Najim Jasim,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+731,auditfinance,auditfinance,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+837,shangbenchun,Shang Benchun,5,F&amp;A Dept.,0,Al Waha Petroleum Co. Ltd
+135,zhaolimin,Zhao Limin,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+988,xiehongwei,Xie Hongwei,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+140,yeyufeng,Ye Yufeng,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+406,liufei,Liu Fei,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+503,xuezongzhan,Xue Zongzhan,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+133,xiaqing,Xia Qing,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+897,rongyuanshuai,Rong Yuanshuai,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+863,zhujiang,Zhu Jiang,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+141,pengxiaowei,Peng Xiaowei,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+951,chengyang,Cheng Yang,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+1114,duxinlong,Du Xinlong,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+1014,wangjiuzhou,Wang Jiuzhou,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+136,piweifeng,Pi Weifeng,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+138,zhangchunlin,Zhang Chunlin,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+904,kouxianming,Kou Xianming,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+869,guoli,Guo Li,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+1092,fengweigang,Feng Weigang,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+1091,ranbiao,Ran Biao,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+1154,wangkunming,Wang Kunming,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+184,caijun,Cai Jun,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+211,sunqian,Sun Qian,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+209,yangchunhua,Yang Chunhua,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+214,yangfan,Yang Fan,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+183,yeshaohua,Ye Shaohua,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+213,zhanghaitao,Zhang Haitao,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+185,zhangwanneng,Zhang Wanneng,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+340,ahmed.essam,Ahmed Essam,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+1037,DurghamEscander,Durgham Escander,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+341,khaleel,Haider Sha’ban Khaleel,20,E&amp;D Dept.,0,Al Waha Petroleum Co. Ltd
+208,wanghui,Wang Hui,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+547,liming01,Li Ming01,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1161,zhufumin,Zhu Fumin,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+148,liujinming,Liu Jinming,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+143,xufaqiang,Xu Faqiang,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+769,weiguangjun,Wei Guangjun,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+149,chengzhijun,Cheng Zhijun,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+134,yangyu,Yang Yu,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+405,zhangqide,Zhang Qide,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+562,liwei02,Li Wei02,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+195,pangsen,Pang Sen,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1057,CPF-assistant,CPF-assistant,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+498,shihang,Shi Hang,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+909,heqinghai,He Qinghai,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+883,Mohammed.Ahmed.Mohammed,Mohammed Ahmed Mohammed,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+783,shenyingbin,Shen Yingbin,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+874,caozheng,Cao Zheng,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+735,chief_dispatcher,chief_dispatcher,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1009,dcs_engineer,dcs_engineer,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+225,dengdazhi,Deng Dazhi,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+945,dongchenghao,Dong Chenghao,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+761,dongyongsheng,Dong Yongsheng,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+758,fsf_supervisor,fsf_supervisor,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1117,gaozelin,Gao Zelin,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+759,lichunlong,Li Chunlong,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+764,liuhongtu,Liu Hongtu,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+770,liujianzhao,Liu Jianzhao,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1098,liuxinrui,Liu Xinrui,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+946,liuzhenxing,Liu Zhenxing,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+755,longjintao,Long Jintao,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+736,maintenance_supervisor,maintenance_supervisor,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+873,MuhammadYunus,MuhammadYunus,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+915,pohse,POHSE,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1113,pp_supervisor,pp_supervisor,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1124,renxiaoke,Ren Xiaoke,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+786,shilei,Shi Lei,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1163,sunkaiwen,Sun Kaiwen,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+734,superintendent,Superintendent,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+437,tanghongyu,Tang Hongyu,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+875,wanshengbo,Wan Shengbo,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+743,wangliang,Wang Liang,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+947,wangrongrong,Wang Rongrong,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+762,wangshoumin,Wang Shoumin,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+948,xiayaodong,Xia Yaodong,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+533,yuedazhai,Yue Dazhai,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+763,zhangkun,Zhang Kun,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+412,zhangyan,Zhang Yan,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+932,zhaoguanghui,Zhao Guanghui,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+766,zhaohongxiang,Zhao Hongxiang,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+829,adilyounis,adilyounis,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+997,Ahmed.K.A.H,Ahmed Kamal Aldeen Hussein,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+821,ali.hasson,ali.hasson,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+996,awsali,Aws Ali Muslim,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+914,hadi.obaid,Hadi Obaid,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+798,haider.raad,Haider Raad,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+984,MetrologyEngineer,MetrologyEngineer,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+1038,MohanmedGhanim,Mohanmed Ghanim,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+835,MurtadhaAbdulsahib,Murtadha Abdulsahib,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+796,noor.hashim,Noor Hashim Hindi Athab,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+795,sura.hashim,Sura Hashim Hindi Athab,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+953,CpfDocumentControl,CPF Document Control,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+472,CPTDC_Mobilization,CPTDC_Mobilization,15,PM Dept.,0,Al Waha Petroleum Co. Ltd
+815,fengguangbin,Feng Guangbin,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1023,wuhan,Wu Han,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+177,lizhentao,Li Zhentao,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+174,heguoping,He Guoping,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+145,guoshouguo,Guo Shouguo,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+927,huangjiandong,Huang Jiandong,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1149,liangqimin,Liang Qimin,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1002,zhangxin01,Zhang Xin,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1105,chiyu,Chi Yu,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+893,kangjianli,Kang Jianli,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1104,yinzhongyou,Yin Zhongyou,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+421,dengyi,Deng Yi,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1111,fanweidong,Fan Weidong,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1110,fanshuming,FanShuming,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+507,fenglongfa,Feng Longfa,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+917,gaoyunjun,Gao Yunjun,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1068,gejun,Ge Jun,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1067,kanglan,Kang Lan,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1053,liya,Li Ya,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+418,liuwenjiang,Liu Wenjiang,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1008,shaoshengjun,Shao Shengjun,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+506,wangfangwei,Wang Fangwei,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+491,wanglitao,Wang Litao,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1099,wubian,Wu Bian,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+425,xuyunyong,Xu Yunyong,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1156,yangzheng,Yang Zheng,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1075,zhangguibao,Zhang Guibao,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+516,zhangjianyun,Zhang Jianyun,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1027,zhouliang01,Zhou Liang,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+426,zhoulijun,Zhou Lijun,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1085,zhukaijun,Zhu Kaijun,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+992,Abdullah.WE,Abdullah-WE,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+1044,AzharMajid,AzharMajid,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+993,Hassanien.WE,Hassanein Basim,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+994,Izaldeen.WE,Izaldeen-WE,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+404,medien,Medien Nassar Obeid,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+958,qingzinan,Qing Zinan,17,WE Dept.,0,Al Waha Petroleum Co. Ltd
+157,ligen,Li Gen,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+154,wangguan,Wang Guan,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+156,liuxiaobing,Liu Xiaobing,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+861,zhaoyongming,Zhao Yongming,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+114,zoujin,Zou Jin,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+408,zhangguoqiang,Zhang Guoqiang,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+701,jiangwei,Jiang Wei,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+673,baiyanan,Bai Yanan,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+871,chenzhongsheng,Chen Zhongsheng,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+880,dongxiang,Dong Xiang,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+872,gaohan,Gao Han,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+931,huquanwei,Hu Quanwei,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1066,jifei,Ji Fei,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+456,liding,Li Ding,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+950,lijianfei,Li Jianfei,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+193,lijie,Li Jie,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1076,likeyou,Li Keyou,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+247,liweixiao,Li Weixiao,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+797,liubaoyu,Liu Baoyu,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1016,manbenzhen,Man Benzhen,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+963,mengkai,Meng Kai,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+522,qinmeng,Qin Meng,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+919,sunwei,Sun Wei,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+943,wanxinlong,Wan Xinlong,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+799,wangruheng,Wang Ruheng,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+957,wangshuangjiang,Wang Shuangjiang,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+531,wangyunchang,Wang Yunchang,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1079,weifuqing,Wei Fuqing,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+756,wushihao,Wu Shihao,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+983,xianhaibo,Xian Haibo,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+828,xiemingjun,Xie Mingjun,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+961,zhangbin01,Zhang Bin01,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+459,zhangchengguo,Zhang Chengguo,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1006,zhangliang,Zhang Liang,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1101,zhangwenji,Zhang Wenji,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+827,zhangxueyou,Zhang Xueyou,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+497,zhaohongchun,Zhao Hongchun,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1138,baiwenhui,Bai Wenhui,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+879,yangjianliang,Yang Jianliang,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+942,abdul.azeez.jafar,Abdul Azeez Jafar,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+511,abduladheem.thamer.abdulraheem,Abduladheem thamer Abdulraheem,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1011,ahmed.a,Ahmed Ashry,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1144,AliHamidKadhim,Ali Hamid Kadhim,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+358,ali.khalaf.nawar,Ali Kalaf Nawar,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+361,ali.mahmood,Ali Mahmood Mohsin,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1145,Ali.t.k,Ali Thamir Khalil,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+356,bahaa.rahman.khdayer,Bahaa Rahman Khdayer,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+370,baqir.muqdad,Baqer Muqdad Sadoon Ali,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1025,ei.sayed,ei.sayed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1141,Hassan.h.h,Hassan Hasson Hasan,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1146,Hiba.g.a,Hiba Ghanim Ali kredi,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+355,huda.abid.shneif,Huda Abid Shniet Kabashi,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+373,hussein.baqer,Hussein Baqer Mahmood,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+365,hussein.faris,Hussein Faris Abdullateef,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1142,Hussein.k.s,HusseinKamilSalman,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1013,islam.s,Islam Saleh,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1102,maher.a.m,Maher Ali Mohamed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+354,marwa,Marwa Safah Bader,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1143,Maryam.m.k,Maryam Majd Kadim,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+352,mohammad.mahdi,Mohammed Mahdi Hameed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+367,mohammed.mutar,Mohammed Muter Thijeel,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+364,mohammed.sattar,Mohammed Sattar Ershaied,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+864,mohammed.majid,mohammed.majid,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1147,Mohammed.a.a,Mohammed Aaed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+359,mostafa.n3ma,Mostafa Nema Rasheed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+362,mohanad.nahedh,Muhanad Nahidh Abdul Majeed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+371,sadiq.salim,Sadiq Salim Manea,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1148,Salah.h.j,Salah Hasan Jabar,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+376,taher,Tahir Bahlog Jabur,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+369,Taakeed.khairullah,Takeed Khier Allah Obaid,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1026,tarek.e,tarek.e,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+357,weam.fadhelsagit,Weam Fadhel Sagit,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+1012,yousry.e,Yousry Elsayed,18,SE Dept.,0,Al Waha Petroleum Co. Ltd
+89,wangqiwu,Wang Qiwu,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+159,liming,Li Ming,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+167,lixiwen,Li Xiwen,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+164,yanglilong,Yang Lilong,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+782,yudelong,Yu Delong,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+700,shusiyuan,Shu Siyuan,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+168,caijingnan,Cai Jingnan,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+549,dengshishi,Deng Shishi,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+1119,weijuan,Wei Juan,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+250,yusiping,Yu Siping,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+230,fanjunjie,Fan Junjie,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+526,gouxiaoxuan,Gou Xiaoxuan,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+222,liwei,Li Wei,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+248,jiangshien,Jiang Shien,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+455,fanqiang,Fan Qiang,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+492,Muhammadfaisal,Muhammadfaisal,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+981,abdullah.hasson,Abdullah.Hasson,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+780,adnan.khalaf,adnan.khalaf,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+910,AhmedLatifNema,Ahmed Latif Nema,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+911,AhmedMohammedRedha,Ahmed Mohammed Redha,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+345,ahmed.nahedh,Ahmed Nahedh Abdulmajeed,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+349,ahmed01,Ahmed Qassim Neema,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+1135,ahmedsk,Ahmed Shahab Kadhum,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+805,ahmed.ali,ahmed.ali,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+738,ahmed.hayder,ahmed.hayder,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+804,Ahmed.Kadhum,Ahmed.Kadhum,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+741,alaa.fadhil,alaa.fadhil,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+416,AliAthab,Ali Athab Hussein,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+740,atheer.ali,atheer.ali,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+1090,aymansm,Ayman Sahib Mankhy,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+979,BilalHasanAli,Bilal.Hasan.Ali,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+351,haneen.monam,Haneen Abdul Munem Hussein,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+834,HasanFadhilHamad,Hasan Fadhi lHamad,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+347,khalid.jamal,Khalid Jamal Nasir,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+739,maabosama,maabosama,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+737,maher.sarhan,maher.sarhan,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+614,mohanad,Mohanad Hamed,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+912,MujtabaMohammedSadiq,Mujtaba Mohammed Sadiq,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+806,mustafa.kadhum,mustafa.kadhum,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+348,osama,Osama Nejim Jasim,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+350,reaim.qasim,Reaim Qasim Sajet,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+366,suhaib.saad,Suhaib Saad  Ali,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+374,Zainalabdeen.hussein,Zain AlAbdeen Hussein,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+394,mohammed.thani,Mohamed Thani Humood,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+343,saadghazi,Saad Ghazi Faris,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+1120,mohammedqj,Mohammed Qasim Jahlool,7,C&amp;P&amp;L Dept.,0,Al Waha Petroleum Co. Ltd
+530,jiyafeng,Ji Yafeng,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+906,wubensheng,Wu Bensheng,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1122,wanghuacheng,Wang Huacheng,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+674,zhangrui,Zhang Rui,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+102,zhaozhiqiang,Zhao Zhiqiang,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1158,fengjianxun,Feng Jianxun,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+767,wangyahui,Wang Yahui,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1050,chensicheng,Chen Sicheng,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1069,chenwenjun,Chen Wenjun,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1054,duqiang,Du Qiang,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+949,TZB,HSSE Security Person,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+462,linweidong,Lin Weidong,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1070,longyuankun,Long Yuankun,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+956,lugongchun,Lu Gongchun,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1065,miaoxueliang,Miao Xueliang,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+194,sunhaipeng,Sun Haipeng,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+858,wangping01,Wang Ping01,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+202,xuyanlong,Xu Yanlong,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+940,yangjianping,Yang Jianping,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1151,zengjin,Zeng Jin,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+542,zengyong,Zeng Yong,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+850,AhmedAbdulMunemTaher,Ahmed Abdul Munem Taher,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+972,Ali.Ehssan,Ali Ehssan,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+830,AliAbdulRahmanMankhi,AliAbdulRahmanMankhi,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+971,emad.nahi.mussa,Emad Nahi Mussa,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+970,esmael.khaleel.jassim,Esmael Khaleel Jassim,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+445,fadil,Fadhil Abbas Wadi,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+446,ghassan,Ghassan Adnan Khalaf,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+427,ghazwan.ala,Ghazwan Alaa,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+860,ghazwan.hadeed,Ghazwan Hadeed,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+611,hassan.iraqi,Hassan Iraqi,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+978,HassanainMuhsinAli,Hassanain,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+851,HayderAbbasOraibe,Hayder Abbas Oraibe,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+929,mustafa.ahmed,Mustafa Ahmed Shaker,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+854,yousif.abdalsalam,yousif.abdalsalam,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+454,clinic,clinic,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+1107,abbas.abd,abbas.abd,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+812,ali.waleed,Ali Waleed,8,HSSE Dept.,0,Al Waha Petroleum Co. Ltd
+790,Audit2022,Audit2022,9,IT Dept.,0,Al Waha Petroleum Co. Ltd
+1086,sdwantest,sdwantest,9,IT Dept.,0,Al Waha Petroleum Co. Ltd
+1,admin,admin,9,IT Dept.,0,Al Waha Petroleum Co. Ltd
+920,xumengyao,Xu Mengyao,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+176,wangrenfei,Wang Renfei,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+1139,yanyufei,Yan Yufei,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+999,Ahmed.m.h,Ahmed Maher Habeeb,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+342,habeeb,Ali Habeeb Obaid,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+982,HadeelQasimAbed,Hadeel Qasim Abed,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+819,HaiderKhawonJasem,Haider Khawon Jasem,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+820,mustafa.a.sahib,mustafa.a.sahib,22,Legal Dept.,0,Al Waha Petroleum Co. Ltd
+523,ahmed.sahib,Ahmed Sahib,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+811,811,Khattab Jasim Mohammed,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+555,TaraNawzad,Tara Nawzad,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+554,bilalhaitham,Bilal Haitham,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+934,Ameer.Mohammed,Ameer.Mohammed,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+1072,mohammedkm,Mohammed Kareem Mohammed,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+937,Mohammed.Hameed,Mohammed.Hameed,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+1029,Qusai.i.h,Qusai Ibrahim Haider,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+935,Qusay.Ibraheem,Qusay.Ibraheem,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+936,shahad.mohammed,shahad.mohammed,13,Baghdad Section,0,Al Waha Petroleum Co. Ltd
+836,836,Abbas Duwiqh,49,MdOC,0,Al Waha Petroleum Co. Ltd
+586,586,Ahmad Salam Kaaed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+616,616,Ahmed A. Hussein,49,MdOC,0,Al Waha Petroleum Co. Ltd
+642,642,Ahmed Abadal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+640,640,Ahmed Abd rada,49,MdOC,0,Al Waha Petroleum Co. Ltd
+868,868,ahmed abd-alreaha shati,49,MdOC,0,Al Waha Petroleum Co. Ltd
+520,520,Ahmed Abdul Ridha,49,MdOC,0,Al Waha Petroleum Co. Ltd
+629,629,Ahmed Azez,49,MdOC,0,Al Waha Petroleum Co. Ltd
+577,577,Ahmed Azez Shabeb,49,MdOC,0,Al Waha Petroleum Co. Ltd
+641,641,Ahmed Kadhim Swaid,49,MdOC,0,Al Waha Petroleum Co. Ltd
+579,579,Ahmed Radhi Abass,49,MdOC,0,Al Waha Petroleum Co. Ltd
+644,644,Ahmed Wahal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+634,634,ali ahmad,49,MdOC,0,Al Waha Petroleum Co. Ltd
+524,524,Ali Amer Dheyab,49,MdOC,0,Al Waha Petroleum Co. Ltd
+822,822,Ali hason abd-allah,49,MdOC,0,Al Waha Petroleum Co. Ltd
+631,631,Ali Hassoon,49,MdOC,0,Al Waha Petroleum Co. Ltd
+578,578,Ammar Abd Alhasan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+627,627,Aqeel Thamer,49,MdOC,0,Al Waha Petroleum Co. Ltd
+825,825,Asset receiving team,49,MdOC,0,Al Waha Petroleum Co. Ltd
+625,625,Atheer Saadonn,49,MdOC,0,Al Waha Petroleum Co. Ltd
+841,841,Ayab abd al sabar,49,MdOC,0,Al Waha Petroleum Co. Ltd
+624,624,Ayat abd al-satar,49,MdOC,0,Al Waha Petroleum Co. Ltd
+572,572,Azher Majeed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+589,589,Bashar Khadem Essa,49,MdOC,0,Al Waha Petroleum Co. Ltd
+493,493,Basim,49,MdOC,0,Al Waha Petroleum Co. Ltd
+826,826,Basim Abdulkareem Hassan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+464,464,Chairman,49,MdOC,0,Al Waha Petroleum Co. Ltd
+618,618,Ekhlas Ali,49,MdOC,0,Al Waha Petroleum Co. Ltd
+639,639,Emaad Ajil,49,MdOC,0,Al Waha Petroleum Co. Ltd
+688,688,Emaid Ajel Nafel,49,MdOC,0,Al Waha Petroleum Co. Ltd
+647,647,Emam Shalal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+671,671,Fadeil Rasan Suker,49,MdOC,0,Al Waha Petroleum Co. Ltd
+672,672,Fadeil Rasan SukerFadeil Rasan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+683,683,Fadhel Hussien,49,MdOC,0,Al Waha Petroleum Co. Ltd
+584,584,Foaid Hussiem,49,MdOC,0,Al Waha Petroleum Co. Ltd
+843,843,fouad ali joad,49,MdOC,0,Al Waha Petroleum Co. Ltd
+823,823,Fouad Mahdi Noor,49,MdOC,0,Al Waha Petroleum Co. Ltd
+648,648,Ghffran Haithem,49,MdOC,0,Al Waha Petroleum Co. Ltd
+621,621,Habib Razoqi Habib,49,MdOC,0,Al Waha Petroleum Co. Ltd
+588,588,Hader Abed Farhan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+839,839,haidar abod,49,MdOC,0,Al Waha Petroleum Co. Ltd
+656,656,Haider Abed Kadhem,49,MdOC,0,Al Waha Petroleum Co. Ltd
+663,663,Haider D.Gholam,49,MdOC,0,Al Waha Petroleum Co. Ltd
+661,661,Haneen Abd Alkareem Hatim,49,MdOC,0,Al Waha Petroleum Co. Ltd
+652,652,Hasan Saleh,49,MdOC,0,Al Waha Petroleum Co. Ltd
+623,623,Hasanain Mukheef,49,MdOC,0,Al Waha Petroleum Co. Ltd
+669,669,Hasanem mokef baniy,49,MdOC,0,Al Waha Petroleum Co. Ltd
+655,655,Hasanen Sadeq Merza,49,MdOC,0,Al Waha Petroleum Co. Ltd
+824,824,Hassan A. Salman,49,MdOC,0,Al Waha Petroleum Co. Ltd
+665,665,Hayder Abed Hadhum,49,MdOC,0,Al Waha Petroleum Co. Ltd
+855,855,Hothaifa A.Abdulrazaq,49,MdOC,0,Al Waha Petroleum Co. Ltd
+651,651,Huda Salim,49,MdOC,0,Al Waha Petroleum Co. Ltd
+632,632,Islam Shachol,49,MdOC,0,Al Waha Petroleum Co. Ltd
+668,668,Jaffer Faraj,49,MdOC,0,Al Waha Petroleum Co. Ltd
+594,594,Jaffer Fareh,49,MdOC,0,Al Waha Petroleum Co. Ltd
+620,620,Jaffer Khaild Sadiq,49,MdOC,0,Al Waha Petroleum Co. Ltd
+646,646,Karar Ali Aziz,49,MdOC,0,Al Waha Petroleum Co. Ltd
+585,585,Karar Mohammad,49,MdOC,0,Al Waha Petroleum Co. Ltd
+619,619,Khaled Muhsain,49,MdOC,0,Al Waha Petroleum Co. Ltd
+649,649,khalid Mohammed Hasan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+653,653,Khalid Mohsen,49,MdOC,0,Al Waha Petroleum Co. Ltd
+742,742,Luay Fahed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+628,628,Majeed A sabea,49,MdOC,0,Al Waha Petroleum Co. Ltd
+575,575,Majeed Abd Alredha Sabaa,49,MdOC,0,Al Waha Petroleum Co. Ltd
+845,845,maki mahdi kzar,49,MdOC,0,Al Waha Petroleum Co. Ltd
+658,658,Mazen Shimal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+598,598,Mazian Shamil,49,MdOC,0,Al Waha Petroleum Co. Ltd
+842,842,mofadar hussien,49,MdOC,0,Al Waha Petroleum Co. Ltd
+626,626,Mohamed Azeez,49,MdOC,0,Al Waha Petroleum Co. Ltd
+682,682,Mohamed Azez,49,MdOC,0,Al Waha Petroleum Co. Ltd
+582,582,Mohameed Deyah Aldeen,49,MdOC,0,Al Waha Petroleum Co. Ltd
+581,581,Mohameed Jabar Jehab,49,MdOC,0,Al Waha Petroleum Co. Ltd
+593,593,Mohameed Jabar Jehad,49,MdOC,0,Al Waha Petroleum Co. Ltd
+638,638,Mohammed Abd,49,MdOC,0,Al Waha Petroleum Co. Ltd
+659,659,Mohammed Albaqer Talib,49,MdOC,0,Al Waha Petroleum Co. Ltd
+591,591,Mohammed Farhan Wedi,49,MdOC,0,Al Waha Petroleum Co. Ltd
+643,643,Mohammed Hasan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+595,595,Mohammed Raheem Bader,49,MdOC,0,Al Waha Petroleum Co. Ltd
+615,615,Mohammed S. Abood,49,MdOC,0,Al Waha Petroleum Co. Ltd
+859,859,Montader Hussien,49,MdOC,0,Al Waha Petroleum Co. Ltd
+857,857,Muhamad g.Karim,49,MdOC,0,Al Waha Petroleum Co. Ltd
+781,781,Murtadha kareem Abdul hassan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+662,662,Mustafa Saadi Mohammed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+580,580,Nada Kamel Abd,49,MdOC,0,Al Waha Petroleum Co. Ltd
+645,645,Naged Azez,49,MdOC,0,Al Waha Petroleum Co. Ltd
+838,838,naqeeb abd,49,MdOC,0,Al Waha Petroleum Co. Ltd
+571,571,Naseer Wahab,49,MdOC,0,Al Waha Petroleum Co. Ltd
+664,664,Obaid Jadaan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+801,801,Obiad.J.Fuhaid,49,MdOC,0,Al Waha Petroleum Co. Ltd
+853,853,Qutabia Fadil,49,MdOC,0,Al Waha Petroleum Co. Ltd
+846,846,Qutaiba F.Hussein,49,MdOC,0,Al Waha Petroleum Co. Ltd
+592,592,Qutiba Fadhil,49,MdOC,0,Al Waha Petroleum Co. Ltd
+667,667,Raaid Raheem Mkheelf,49,MdOC,0,Al Waha Petroleum Co. Ltd
+650,650,Raffa Nimaa,49,MdOC,0,Al Waha Petroleum Co. Ltd
+660,660,ralsool husasien,49,MdOC,0,Al Waha Petroleum Co. Ltd
+574,574,Rehah Dakhel Shalal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+816,816,Remah D. Shlal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+852,852,Remah D.Shlal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+844,844,remah dakhd shalal,49,MdOC,0,Al Waha Petroleum Co. Ltd
+636,636,Remand D. Al-qurqishy,49,MdOC,0,Al Waha Petroleum Co. Ltd
+840,840,Reyadh Kareem kadhem,49,MdOC,0,Al Waha Petroleum Co. Ltd
+617,617,Sabah Affat,49,MdOC,0,Al Waha Petroleum Co. Ltd
+576,576,Sahar Ali Turki,49,MdOC,0,Al Waha Petroleum Co. Ltd
+633,633,Saher Ali Turk,49,MdOC,0,Al Waha Petroleum Co. Ltd
+670,670,Saher ali turki,49,MdOC,0,Al Waha Petroleum Co. Ltd
+865,865,Saif Ali Hussein,49,MdOC,0,Al Waha Petroleum Co. Ltd
+666,666,Saif sadoon,49,MdOC,0,Al Waha Petroleum Co. Ltd
+635,635,Sara Hassan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+817,817,Shaker,49,MdOC,0,Al Waha Petroleum Co. Ltd
+654,654,Shaker Shati,49,MdOC,0,Al Waha Petroleum Co. Ltd
+657,657,Sharif Mohameed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+489,489,Taha Hussain,49,MdOC,0,Al Waha Petroleum Co. Ltd
+587,587,Wasan,49,MdOC,0,Al Waha Petroleum Co. Ltd
+597,597,Wassan T.Rasheed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+862,862,Wesam k.taban,49,MdOC,0,Al Waha Petroleum Co. Ltd
+637,637,Wisam Karem,49,MdOC,0,Al Waha Petroleum Co. Ltd
+596,596,Wisam Saleem,49,MdOC,0,Al Waha Petroleum Co. Ltd
+728,728,Yasir Mohammed khaleel,49,MdOC,0,Al Waha Petroleum Co. Ltd
+630,630,Zahraa Fadhel,49,MdOC,0,Al Waha Petroleum Co. Ltd
+793,793,Zeyad Tury Saeed,49,MdOC,0,Al Waha Petroleum Co. Ltd
+1162,usamafaris,Usama Faris,49,MdOC,0,Al Waha Petroleum Co. Ltd
+612,612,Ali shimal,50,SOMO,0,Al Waha Petroleum Co. Ltd
+465,465,Ameer,50,SOMO,0,Al Waha Petroleum Co. Ltd
+1059,cuixinliang,Cui Xinliang,11,Richfit International,10,Contractor
+197,likuo,Li Kuo,11,Richfit International,10,Contractor
+198,liujiwei,Liu Jiwei,11,Richfit International,10,Contractor
+1160,sunhongbao,Sun Hongbao,11,Richfit International,10,Contractor
+1109,yanfeng,Yan Feng,11,Richfit International,10,Contractor
+545,yangtianrui,Yang Tianrui,11,Richfit International,10,Contractor
+1032,zhongjianghong,Zhong Jianghong,11,Richfit International,10,Contractor
+487,ZYRF_Mobilization,ZYRF_Mobilization,11,Richfit International,10,Contractor
+814,baojun,Bao Jun,12,NORINCO GROUP,10,Contractor
+99,liuxiaoqin,Liu Xiaoqin,12,NORINCO GROUP,10,Contractor
+488,NORINCO_GROUP_Mobilization,NORINCO_GROUP_Mobilization,12,NORINCO GROUP,10,Contractor
+186,likai,Li Kai,25,BYWM,10,Contractor
+194,sunhaipeng,Sun Haipeng,26,CCDC,10,Contractor
+202,xuyanlong,Xu Yanlong,26,CCDC,10,Contractor
+932,zhaoguanghui,Zhao Guanghui,26,CCDC,10,Contractor
+67,zhangjishan,Zhang Jishan,26,CCDC,10,Contractor
+455,fanqiang,Fan Qiang,26,CCDC,10,Contractor
+492,Muhammadfaisal,Muhammadfaisal,26,CCDC,10,Contractor
+469,CCDC_Mobilization,CCDC_Mobilization,26,CCDC,10,Contractor
+225,dengdazhi,Deng Dazhi,27,ZYSD,10,Contractor
+421,dengyi,Deng Yi,27,ZYSD,10,Contractor
+507,fenglongfa,Feng Longfa,27,ZYSD,10,Contractor
+462,linweidong,Lin Weidong,27,ZYSD,10,Contractor
+418,liuwenjiang,Liu Wenjiang,27,ZYSD,10,Contractor
+506,wangfangwei,Wang Fangwei,27,ZYSD,10,Contractor
+516,zhangjianyun,Zhang Jianyun,27,ZYSD,10,Contractor
+184,caijun,Cai Jun,27,ZYSD,10,Contractor
+211,sunqian,Sun Qian,27,ZYSD,10,Contractor
+209,yangchunhua,Yang Chunhua,27,ZYSD,10,Contractor
+214,yangfan,Yang Fan,27,ZYSD,10,Contractor
+183,yeshaohua,Ye Shaohua,27,ZYSD,10,Contractor
+213,zhanghaitao,Zhang Haitao,27,ZYSD,10,Contractor
+185,zhangwanneng,Zhang Wanneng,27,ZYSD,10,Contractor
+673,baiyanan,Bai Yanan,29,PMC,10,Contractor
+880,dongxiang,Dong Xiang,29,PMC,10,Contractor
+931,huquanwei,Hu Quanwei,29,PMC,10,Contractor
+950,lijianfei,Li Jianfei,29,PMC,10,Contractor
+193,lijie,Li Jie,29,PMC,10,Contractor
+1089,liqingfeng,Li Qingfeng,29,PMC,10,Contractor
+797,liubaoyu,Liu Baoyu,29,PMC,10,Contractor
+963,mengkai,Meng Kai,29,PMC,10,Contractor
+1154,wangkunming,Wang Kunming,29,PMC,10,Contractor
+1115,wanglinjing,Wang Linjing,29,PMC,10,Contractor
+957,wangshuangjiang,Wang Shuangjiang,29,PMC,10,Contractor
+531,wangyunchang,Wang Yunchang,29,PMC,10,Contractor
+828,xiemingjun,Xie Mingjun,29,PMC,10,Contractor
+1015,yangzhiying,Yang Zhiying,29,PMC,10,Contractor
+961,zhangbin01,Zhang Bin01,29,PMC,10,Contractor
+1006,zhangliang,Zhang Liang,29,PMC,10,Contractor
+497,zhaohongchun,Zhao Hongchun,29,PMC,10,Contractor
+1000,zhaozhigang01,Zhao Zhigang,29,PMC,10,Contractor
+217,fengguoxing,Feng Guoxing,29,PMC,10,Contractor
+412,zhangyan,Zhang Yan,31,XJP,10,Contractor
+449,zhangziyi,Zhang Ziyi,31,XJP,10,Contractor
+238,xjp-hsse,xjp-hsse,31,XJP,10,Contractor
+482,XJP_Mobilization,XJP_Mobilization,31,XJP,10,Contractor
+239,bhdc-hsse,bhdc-hsse,33,BHDC,10,Contractor
+468,BHDC_Mobilization,BHDC_Mobilization,33,BHDC,10,Contractor
+241,csi-hsse,csi-hsse,34,CSI,10,Contractor
+473,CSI_Mobilization,CSI_Mobilization,34,CSI,10,Contractor
+964,baojian,Bao Jian,34,CSI,10,Contractor
+556,hanrenping,Han Renping,34,CSI,10,Contractor
+831,liuhui,Liu Hui,34,CSI,10,Contractor
+242,gwdc-hsse,gwdc-hsse,35,CNLC,10,Contractor
+245,powerlift-hsse,powerlift-hsse,37,CPTDC,10,Contractor
+472,CPTDC_Mobilization,CPTDC_Mobilization,37,CPTDC,10,Contractor
+243,spt-hsse,spt-hsse,38,SPT,10,Contractor
+560,SPT_Mobilization,SPT_Mobilization,38,SPT,10,Contractor
+872,gaohan,Gao Han,40,SRI,10,Contractor
+522,qinmeng,Qin Meng,40,SRI,10,Contractor
+943,wanxinlong,Wan Xinlong,40,SRI,10,Contractor
+799,wangruheng,Wang Ruheng,40,SRI,10,Contractor
+756,wushihao,Wu Shihao,40,SRI,10,Contractor
+459,zhangchengguo,Zhang Chengguo,40,SRI,10,Contractor
+827,zhangxueyou,Zhang Xueyou,40,SRI,10,Contractor
+481,SRI_Mobilization,SRI_Mobilization,40,SRI,10,Contractor
+774,774,DCS,44,ANTON,10,Contractor
+777,777,Li Deming,44,ANTON,10,Contractor
+778,778,Liu Hongyao,44,ANTON,10,Contractor
+779,779,Muhammad Muneeb,44,ANTON,10,Contractor
+773,773,OPS,44,ANTON,10,Contractor
+772,772,Shen Jun,44,ANTON,10,Contractor
+776,776,Wang Shouming,44,ANTON,10,Contractor
+775,775,Zhao Hongxiang,44,ANTON,10,Contractor
+874,caozheng,Cao Zheng,44,ANTON,10,Contractor
+207,chaipengfei,Chai Pengfei,44,ANTON,10,Contractor
+1050,chensicheng,Chen Sicheng,44,ANTON,10,Contractor
+1069,chenwenjun,Chen Wenjun,44,ANTON,10,Contractor
+735,chief_dispatcher,chief_dispatcher,44,ANTON,10,Contractor
+945,dongchenghao,Dong Chenghao,44,ANTON,10,Contractor
+761,dongyongsheng,Dong Yongsheng,44,ANTON,10,Contractor
+1054,duqiang,Du Qiang,44,ANTON,10,Contractor
+1111,fanweidong,Fan Weidong,44,ANTON,10,Contractor
+1110,fanshuming,FanShuming,44,ANTON,10,Contractor
+1092,fengweigang,Feng Weigang,44,ANTON,10,Contractor
+758,fsf_supervisor,fsf_supervisor,44,ANTON,10,Contractor
+917,gaoyunjun,Gao Yunjun,44,ANTON,10,Contractor
+1117,gaozelin,Gao Zelin,44,ANTON,10,Contractor
+1066,jifei,Ji Fei,44,ANTON,10,Contractor
+248,jiangshien,Jiang Shien,44,ANTON,10,Contractor
+1067,kanglan,Kang Lan,44,ANTON,10,Contractor
+759,lichunlong,Li Chunlong,44,ANTON,10,Contractor
+1053,liya,Li Ya,44,ANTON,10,Contractor
+764,liuhongtu,Liu Hongtu,44,ANTON,10,Contractor
+770,liujianzhao,Liu Jianzhao,44,ANTON,10,Contractor
+1098,liuxinrui,Liu Xinrui,44,ANTON,10,Contractor
+946,liuzhenxing,Liu Zhenxing,44,ANTON,10,Contractor
+755,longjintao,Long Jintao,44,ANTON,10,Contractor
+1070,longyuankun,Long Yuankun,44,ANTON,10,Contractor
+956,lugongchun,Lu Gongchun,44,ANTON,10,Contractor
+1055,maxiaogang,Ma Xiaogang,44,ANTON,10,Contractor
+736,maintenance_supervisor,maintenance_supervisor,44,ANTON,10,Contractor
+1065,miaoxueliang,Miao Xueliang,44,ANTON,10,Contractor
+873,MuhammadYunus,MuhammadYunus,44,ANTON,10,Contractor
+1155,ops_supervisor,ops_supervisor,44,ANTON,10,Contractor
+915,pohse,POHSE,44,ANTON,10,Contractor
+1113,pp_supervisor,pp_supervisor,44,ANTON,10,Contractor
+1091,ranbiao,Ran Biao,44,ANTON,10,Contractor
+1124,renxiaoke,Ren Xiaoke,44,ANTON,10,Contractor
+1008,shaoshengjun,Shao Shengjun,44,ANTON,10,Contractor
+786,shilei,Shi Lei,44,ANTON,10,Contractor
+528,songjunwei,Song Junwei,44,ANTON,10,Contractor
+1163,sunkaiwen,Sun Kaiwen,44,ANTON,10,Contractor
+734,superintendent,Superintendent,44,ANTON,10,Contractor
+875,wanshengbo,Wan Shengbo,44,ANTON,10,Contractor
+743,wangliang,Wang Liang,44,ANTON,10,Contractor
+491,wanglitao,Wang Litao,44,ANTON,10,Contractor
+858,wangping01,Wang Ping01,44,ANTON,10,Contractor
+947,wangrongrong,Wang Rongrong,44,ANTON,10,Contractor
+762,wangshoumin,Wang Shoumin,44,ANTON,10,Contractor
+1079,weifuqing,Wei Fuqing,44,ANTON,10,Contractor
+1099,wubian,Wu Bian,44,ANTON,10,Contractor
+948,xiayaodong,Xia Yaodong,44,ANTON,10,Contractor
+940,yangjianping,Yang Jianping,44,ANTON,10,Contractor
+1156,yangzheng,Yang Zheng,44,ANTON,10,Contractor
+1007,yujianwei,Yu Jianwei,44,ANTON,10,Contractor
+1151,zengjin,Zeng Jin,44,ANTON,10,Contractor
+542,zengyong,Zeng Yong,44,ANTON,10,Contractor
+1075,zhangguibao,Zhang Guibao,44,ANTON,10,Contractor
+763,zhangkun,Zhang Kun,44,ANTON,10,Contractor
+1101,zhangwenji,Zhang Wenji,44,ANTON,10,Contractor
+1085,zhukaijun,Zhu Kaijun,44,ANTON,10,Contractor
+916,majiangsheng,Ma Jiangsheng,44,ANTON,10,Contractor
+71,zhanghaotian,Zhang Haotian,44,ANTON,10,Contractor
+1138,baiwenhui,Bai Wenhui,44,ANTON,10,Contractor
+879,yangjianliang,Yang Jianliang,44,ANTON,10,Contractor
+326,dongwei,Dong Wei,44,ANTON,10,Contractor
+244,anton-hsse,anton-hsse,44,ANTON,10,Contractor
+483,ANTON_Mobilization,ANTON_Mobilization,44,ANTON,10,Contractor
+958,qingzinan,Qing Zinan,44,ANTON,10,Contractor
+555,TaraNawzad,Tara Nawzad,45,Safe Country,10,Contractor
+554,bilalhaitham,Bilal Haitham,45,Safe Country,10,Contractor
+552,lifulong,Li Fulong,45,Safe Country,10,Contractor
+246,dqe-hsse,dqe-hsse,47,DQZT,10,Contractor
+559,DQE_Mobilization,DQE_Mobilization,47,DQZT,10,Contractor
+237,cpecc-hsse,cpecc-hsse,48,CPECC,10,Contractor
+471,CPECC_Mobilization,CPECC_Mobilization,48,CPECC,10,Contractor
+454,clinic,clinic,54,ISOS,10,Contractor
+452,sos-hsse,sos-hsse,54,ISOS,10,Contractor
+476,ISOS_Mobilization,ISOS_Mobilization,54,ISOS,10,Contractor
+470,CNPED_Mobilization,CNPED_Mobilization,56,CNPED,10,Contractor
+474,DOCG_Mobilization,DOCG_Mobilization,57,DOCG,10,Contractor
+475,GWDC_Mobilization,GWDC_Mobilization,58,CNLC,10,Contractor
+604,Mahaba_hsse_hsse,Mahaba_hsse_hsse,59,BARJISIYA GATE,10,Contractor
+605,mahaba_hsse_mob,BARJISIYA GATE,59,BARJISIYA GATE,10,Contractor
+477,M.W_Mobilization,M.W_Mobilization,59,BARJISIYA GATE,10,Contractor
+678,678,Abu Alqasim Haydar,55,Mahaba_Fod_Team,10,Contractor
+675,675,Hasan Jassam,55,Mahaba_Fod_Team,10,Contractor
+677,677,Hisham Taleb,55,Mahaba_Fod_Team,10,Contractor
+676,676,Saad ibrahan,55,Mahaba_Fod_Team,10,Contractor
+529,liubing,Liu Bing,55,Mahaba_Fod_Team,10,Contractor
+451,mahaba-hsse,mahaba-hsse,55,Mahaba_Fod_Team,10,Contractor
+601,ali.rahman,Ali Rahman,55,Mahaba_Fod_Team,10,Contractor
+603,Mahaba_fod_hsse,Mahaba_fod_hsse,55,Mahaba_Fod_Team,10,Contractor
+602,Mahaba_fod_mob,Mahaba_fod_mob,55,Mahaba_Fod_Team,10,Contractor
+467,ARSIT_Mobilization,MW-Workshop_Mobilization,55,Mahaba_Fod_Team,10,Contractor
+478,HYXY_Mobilization,HYXY_Mobilization,60,HYXY,10,Contractor
+479,RSGL_Mobilization,RSGL_Mobilization,61,RSGL,10,Contractor
+480,SCHY_Mobilization,SCHY_Mobilization,62,SCHY,10,Contractor
+919,sunwei,Sun Wei,63,SRI,10,Contractor
+484,BO_Mobilization,BO_Mobilization,64,BO,10,Contractor
+485,NORINCO_Mobilization,NORINCO_Mobilization,65,NORINCO,10,Contractor
+1003,xiongwanqing,Xiong Wanqing,66,Hylanc,10,Contractor
+486,HYLANC_Mobilization,HYLANC_Mobilization,66,Hylanc,10,Contractor
+727,zhaodongdong,Zhao Dongdong,66,Hylanc,10,Contractor
+784,KERUI_Mobilization,KERUI_Mobilization,67,KERUI,10,Contractor
+564,KRDMCC_Mobilization,KRDMCC_Mobilization,67,KERUI,10,Contractor
+568,COSL_Mobilization,COSL_Mobilization,69,COSL,10,Contractor
+870,Power_Mobilization,Power_Mobilization,71,POWER,10,Contractor
+876,YZRD_Mobilization,YZRD_Mobilization,73,YZRD,10,Contractor
+878,Keer_Mobilization,Keer_Mobilization,74,Keer,10,Contractor
+918,Solar_Mobilization,Solar_Mobilization,75,Solar Turbines,10,Contractor
+921,SunnySourceLimited_Mobilization,SunnySourceLimited_Mobilization,76,Sunny Source Limited,10,Contractor
+928,NORINCO-INTL_Mob,NORINCO-INTL_Mob,77,NORINCO INTL,10,Contractor
+930,ADWAA_Mobilization,ADWAA_Mobilization,78,ADWAA AL-KUT,10,Contractor
+933,EGI_Mobilization,EGI_Mobilization,79,EGI,10,Contractor
+939,AlliedWinner_Mobilization,AlliedWinner_Mobilization,80,Allied Winner,10,Contractor
+941,SoundBell_Mobilization,SoundBell_Mobilization,81,Sound Bell,10,Contractor
+977,BeiJingZHRC_Mobilization,BeiJingZHRC_Mobilization,82,ZHRC,10,Contractor
+987,SolarTurbines_Mobilization,SolarTurbines_Mobilization,84,SOLAR TURBINES,10,Contractor
+991,alfurat_Mobilization,alfurat_Mobilization,85,ASWAR,10,Contractor
+1076,likeyou,Li Keyou,86,TALL,10,Contractor
+247,liweixiao,Li Weixiao,86,TALL,10,Contractor
+1016,manbenzhen,Man Benzhen,86,TALL,10,Contractor
+983,xianhaibo,Xian Haibo,86,TALL,10,Contractor
+995,TAJC_Mobilization,TALL_mobilization,86,TALL,10,Contractor
+998,Clinic_Mobilization,Clinic_Mobilization,87,VIAMEDICA,10,Contractor
+1004,Shajarat_Mobilization,Shajarat_Mobilization,88,Shajarat,10,Contractor
+1011,ahmed.a,Ahmed Ashry,89,Shrooq,10,Contractor
+1013,islam.s,Islam Saleh,89,Shrooq,10,Contractor
+1012,yousry.e,Yousry Elsayed,89,Shrooq,10,Contractor
+1010,Shrooq_Mobilization,Shrooq_Mobilization,89,Shrooq,10,Contractor
+1017,CNLC_Mobilization,CNLC_Mobilization,90,CNLC,10,Contractor
+1049,ChangJiangDQ_Mobilization,Changjiang Electric Group Stoc,91,ChangJiangEG,10,Contractor
+1056,keer_pump_Mobilization,Keer Pump Stock,92,Keer Pump Stock,10,Contractor
+1093,SELINA_Mobilization,SELINA_Mobilization,101,SELINA,10,Contractor
+1095,ZYJ_Mobilization,ZHONG YA JIN ENERGY TECH,102,ZHONG YA JIN ENERGY TECH,10,Contractor
+1100,DRK_Mobilization,DRK ENERGY LIMITED,103,DRK ENERGY LIMITED,10,Contractor

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!--[if IE 6 ]> <html class="ie6 lte_ie6 lte_ie7 lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 6 ]> <html class="lte_ie6 lte_ie7 lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 7 ]> <html class="lte_ie7 lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 8 ]> <html class="lte_ie8 lte_ie9"> <![endif]--> 
+<!--[if lte IE 9 ]> <html class="lte_ie9"> <![endif]--> 
+<!--[if (gte IE 10)|!(IE)]><!--><html><!--<![endif]-->
+ <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=10,chrome=1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
+    <title>Data Selector</title>
+    <link rel="stylesheet" type="text/css" href="/static/theme/101/style.css" />
+    <!--[if lte IE 8]>
+        <script type="text/javascript" src="/static/js/ccorrect_btn.js"></script>
+    <![endif]-->
+    
+<script type="text/javascript" src="/static/js/ba/agent.js"></script>
+ <script type="text/javascript" src="/inc/js_lang.php"></script>
+<script type="text/javascript" >
+
+    if (window.external && typeof window.external.OA_SMS != 'undefined') //如果从精灵打开就修改标题
+    {
+        document.title = 'AL-WAHA';
+    }
+
+   var MYOA_JS_SERVER = "";
+   var MYOA_STATIC_SERVER = "";
+   window._td_ba && window._td_ba.server && (window._td_ba.server.guid = '{13BE8172-41A2-00C1-C2EC-D44A52BC1F99}');
+</script>
+</head>
+
+<link rel="stylesheet" type="text/css" href="/general/alwaha/static/css/bootstrap/bootstrap.css">
+<link rel="stylesheet" type="text/css" href="/static/js/jquery-1.5.1/jqGrid/css/ui.jqgrid.css">
+<link rel="stylesheet" type="text/css" href="/static/js/jquery-1.5.1/jqGrid/css/ui.custom.css">
+<link rel="stylesheet" type="text/css" href="/general/alwaha/static/css/light-theme.css">
+<link rel="stylesheet" type="text/css" href="/static/modules/approve_center/list/autocomplete.css">
+<link rel="stylesheet" type="text/css" href="/static/modules/approve_center/list/work_list.css">
+<link rel="stylesheet" type="text/css" href="/static/theme/101/style.css">
+
+<script type="text/javascript" src="/inc/js_lang.php"></script>
+<script type="text/javascript" src="/static/js/jquery-1.10.2/jquery.min.js"></script>
+<script type="text/javascript" src="/general/alwaha/static/js/jquery.browser.js"></script>
+<script type="text/javascript" src="/static/js/jquery-1.5.1/jquery-ui.custom.min.js"></script>
+<script type="text/javascript" src="/static/js/jquery-1.5.1/jquery.ui.autocomplete.min.js"></script>
+<script type="text/javascript" src="/static/js/bootstrap/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/static/js/jquery-1.5.1/jqGrid/js/grid.loader.js"></script>
+<script type="text/javascript" src="/module/DatePicker/WdatePicker.js"></script>
+<script type="text/javascript" src="/static/js/module.js"></script>
+<script type="text/javascript" src="/static/js/utility.js"></script>
+<script type="text/javascript" src="/general/alwaha/static/js/jquery.curcss.js"></script>
+<script type="text/javascript" src="./js/list.js?1783627702"></script>
+
+<style>
+    .data-list table {
+        font-size: 12px;
+        /* font-family: "ArialMT"; */
+        color: rgba(74, 80, 86, 0.8);
+    }
+    .ui-jqgrid .ui-jqgrid-bdiv{
+        height: 600px;
+    }
+    .ui-jqgrid .ui-jqgrid-htable {
+        margin-top: -1px;
+    }
+    .ui-jqgrid .ui-jqgrid-hdiv {
+        background-color: rgb(236, 247, 231)!important;
+        border-top: 1px solid #d3d3d3!important;
+    }
+    .page-info-block {
+        margin-right: 0;
+    }
+    .advSearchBtn {
+        right: 0;
+        margin-right: 0;
+    }
+    .btn.pager-selbox-button {
+        margin-right: 0;
+    }
+    .time-range {
+        display: flex!important;
+    }
+    .time-range input {
+        padding-left: 5px;
+    }
+    #gridTable tr.jqgrow:hover {
+        background: #def7ce !important;
+    }
+    #gridTable tr.ui-state-highlight {
+        background: #78dd92!important;
+    }
+    #gridTable tr.ui-state-highlight:hover {
+        background: #78dd92!important;
+    }
+</style>
+
+<script type="text/javascript">
+    var PARENT_WINDOW = window.opener;
+    var FORM_NAME = "form1";
+    var FLOW_ID = PARENT_WINDOW.g_flow_id;
+    var RUN_ID = PARENT_WINDOW.g_run_id;
+    var LIST_CONF = {"list_name":"Employee Name","server_id":"3","db_name":"TD_OA","table_name":"hr_user_info","view_page_URL":"\/general\/alwaha_hr\/personnel_file\/profile_detail.php?hr_user_id={id})","record_key":"id","record_name":"user_name","filter_condition":["'dept_id'='{LOGIN_DEPT_ID}'","'status'='1'","'{LOGIN_USER_ID}'='husamali'"],"filter_condition_set":"( [1] and [2] ) or [3]","default_order":[],"list_db_columns_name":"id,uid,user_id,employee_code,employee_type,user_name,name_in_motherland,gender,nationality,birthday,id_number,dept_id,position,position_arabic,degree,major,school,starting_date,probationary_period,living_area,martial_status,children,security_no,mother_name,bank_account,private_mobile,office_mobile,private_email,official_email,status,attach_id,attach_name,photo,create_user,create_time,update_user,update_time,sort,c_id","list_column":[{"db_column_name":"id","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"uid","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"user_id","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"employee_code","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"employee_type","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"user_name","name":"Employee\u2018s Name","width":"200","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"0"},{"db_column_name":"name_in_motherland","name":"Name in Motherland","width":"200","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"0"},{"db_column_name":"gender","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"nationality","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"birthday","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"id_number","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"dept_id","name":"Dept","width":"200","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"0"},{"db_column_name":"position","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"position_arabic","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"degree","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"major","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"school","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"starting_date","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"probationary_period","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"living_area","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"martial_status","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"children","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"security_no","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"mother_name","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"bank_account","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"private_mobile","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"office_mobile","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"private_email","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"official_email","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"status","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"attach_id","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"attach_name","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"photo","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"create_user","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"create_time","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"update_user","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"update_time","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"sort","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"},{"db_column_name":"c_id","name":"","width":"0","data_type":"","default_sort":"0","is_sortable":"0","is_hide":"1"}],"list_search_fields":[{"db_column_name":"user_name","name":"Employee\u2018s Name","field_type":"1","block_type":"text","set_value":""}]};
+    var CTRL_ID = "DATA_37";
+    var $CONTEXT = jQuery(PARENT_WINDOW.document).find('form[name="' + FORM_NAME + '"]');
+    var $TO_ID = $CONTEXT.find("[name='DATA_37']");
+    var $TO_NAME = $CONTEXT.find('#'+CTRL_ID+'_name');
+    var LIST_ID = 59;
+    var VIEW_PAGE_URL = '/general/alwaha_hr/personnel_file/profile_detail.php?hr_user_id={id})';
+    var LIST_BACKFILL = null;
+    var ALLOW_LINK = true;
+    var FILTER_BYFORM_CTRL = [];
+    var fa_vowd_flag = '0';
+    var pl_budget_execution_flag = '0';
+
+</script>
+
+<div class="list-wrapper" id="list-wrapper">
+    <div class="search_area" id="search_area" >
+        <div class="search_area_simple clearfix">
+            <div class="search_block_span search_area_control_group">
+                    <div class="adv-select-label">Employee‘s Name：</div>
+                    <input type="text" id="user_name" name="user_name" value="" class="search-query"/>
+                </div>        </div>
+        <button id="advSearchBtn" type="button" class="btn btn-primary advSearchBtn">Search</button>
+    </div>
+    <div class="data-operation">
+        <div class="operation-area">
+            <div class="button-operation"></div>
+        </div>
+        <div class="pager_operation">
+            <script type="text/javascript"
+	src="/general/approve_center/include/js/pager.js">
+</script>
+<script type="text/javascript" src="/static/js/bootstrap/paginator/bootstrap.paginator.min.js"></script>
+<script>
+    var pageUnit = " rows";
+</script>
+<div class="pager_operation">
+    <div class="page-info-block">
+        <span class="page-info">Total:	<span id="total_records" class="total_records"></span> Rows,  Page:<span id="current_page" class="current_page"></span>/<span id="total_page" class="total_page"></span></span>
+        </span>
+    </div>
+    <div class="pagination" id="work-pager-block"></div>
+    <div class="page-info-block">
+        <div class="btn-group pager-selbox-div" id="pager-selbox-div">
+            <button style="border:none;padding:0px;"></button>
+            <button class="btn pager-selbox-button dropdown-toggle" id="pager-selbox" title="Page Number" data-toggle="dropdown"></button>
+            <ul class="dropdown-menu pager-selbox-menu">
+            </ul>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+
+    <div class="data-list">
+        <div id="pager" style="display:none;"></div>
+<table id="gridTable"><tr><td></td></tr></table>    </div>
+
+    <table id="sorry" class="MessageBox " style="margin-top: 100px;display: none;" align="center" width="330" cellpadding="0" cellspacing="0">
+        <tbody><tr class="msg">
+            <td class="center no_data">
+                <div class="msg-pattern"></div>
+                <div class="msg-content">
+                    No data record  is available                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
