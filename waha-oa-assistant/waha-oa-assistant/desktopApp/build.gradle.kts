@@ -11,6 +11,7 @@ dependencies {
 
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutinesSwing)
+    implementation(libs.filekit.core)
 
     implementation(libs.compose.uiToolingPreview)
 }
@@ -18,7 +19,6 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.mostafanema.wahaoa.MainKt"
-
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.mostafanema.wahaoa"
