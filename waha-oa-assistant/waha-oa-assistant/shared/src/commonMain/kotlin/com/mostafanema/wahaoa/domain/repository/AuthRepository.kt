@@ -8,4 +8,6 @@ interface AuthRepository {
     suspend fun getCaptcha(): Result<CaptchaImage>
 
     suspend fun login(request: LoginRequest): Result<CookieSession>
+
+    suspend fun isSessionValid(): Boolean
 }
