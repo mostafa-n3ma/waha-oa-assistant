@@ -84,6 +84,8 @@ private class FakeAuthRepository(
         lastLoginRequest = request
         return loginResult
     }
+
+    override suspend fun isSessionValid(): Boolean = true
 }
 
 private class FakeCookieSessionDataSource : CookieSessionDataSource {
