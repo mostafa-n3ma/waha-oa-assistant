@@ -69,6 +69,20 @@ internal class AuthRepositoryImpl(
         check(cookies.isNotEmpty()) { "The OA server did not return an authenticated session." }
         CookieSession(cookies)
     }
+
+    override suspend fun isSessionValid(): Boolean = runCatching {
+        val response = httpClient.get(OaEndpoints.AUTHENTICATED_HOME)
+        if (!response.status.isSuccess()) return@runCatching false
+        val html = response.bodyAsText()
+        !html.isOaLoginPage()
+    }.getOrDefault(false)
 }
+
+private fun String.isOaLoginPage(): Boolean =
+    contains("<title>user not login", ignoreCase = true) ||
+        contains("user not login", ignoreCase = true) ||
+    contains("logincheck.php", ignoreCase = true) ||
+        contains("authimg_waha.php", ignoreCase = true) ||
+        contains("name=\"VERIFICATION\"", ignoreCase = true)
 
 class OaAuthenticationException(message: String) : Exception(message)

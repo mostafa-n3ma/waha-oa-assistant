@@ -5,4 +5,16 @@ internal object OaEndpoints {
     const val CAPTCHA = "$BASE_URL/inc/authimg_waha.php"
     const val LOGIN = "$BASE_URL/logincheck.php"
     const val AUTHENTICATED_HOME = "$BASE_URL/general/index.php?isIE=0&modify_pwd=0"
+    const val APPLICATION_LIST = "$BASE_URL/general/approve_center/list/data/getdata.php"
+    const val TRACKING_LIST =
+        "$BASE_URL/general/approve_center/list/data/tracking/get_tracking_data.php"
+    const val APPLICATION_DETAILS = "$BASE_URL/general/approve_center/list/print.php"
+    const val CREATE_ANNUAL_LEAVE_DRAFT =
+        "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=114&AUTO_NEW=2"
+    const val ANNUAL_LEAVE_BALANCE =
+        "$BASE_URL/general/get_local_staff_remaining_annual_leave_day.ajax.php"
+    const val SAVE_APPLICATION_DRAFT =
+        "$BASE_URL/general/approve_center/list/input_form/input_submit.php"
+    const val RECORD_OPERATION_TIME =
+        "$BASE_URL/general/approve_center/list/data/record_op_time.php"
 }

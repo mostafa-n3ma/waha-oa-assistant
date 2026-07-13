@@ -1,5 +1,7 @@
 package com.mostafanema.wahaoa.data.di
 
+import com.mostafanema.wahaoa.data.database.DATABASE_FILE_NAME
+import com.mostafanema.wahaoa.data.database.createDatabaseBuilder
 import com.mostafanema.wahaoa.data.preferences.PREFERENCES_FILE_NAME
 import com.mostafanema.wahaoa.data.preferences.createPreferencesDataStore
 import io.ktor.client.engine.HttpClientEngine
@@ -11,19 +13,19 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 @OptIn(ExperimentalForeignApi::class)
+private fun documentsDirectory(): String = requireNotNull(
+    NSFileManager.defaultManager.URLForDirectory(
+        directory = NSDocumentDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null,
+    )?.path,
+)
+
 private val iosPlatformModule = module {
-    single {
-        val documentDirectory = requireNotNull(
-            NSFileManager.defaultManager.URLForDirectory(
-                directory = NSDocumentDirectory,
-                inDomain = NSUserDomainMask,
-                appropriateForURL = null,
-                create = true,
-                error = null,
-            )?.path,
-        )
-        createPreferencesDataStore("$documentDirectory/$PREFERENCES_FILE_NAME")
-    }
+    single { createPreferencesDataStore("${documentsDirectory()}/$PREFERENCES_FILE_NAME") }
+    single { createDatabaseBuilder("${documentsDirectory()}/$DATABASE_FILE_NAME") }
     single<HttpClientEngine> { Darwin.create() }
 }
 

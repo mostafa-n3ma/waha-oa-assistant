@@ -1,0 +1,159 @@
+package com.mostafanema.wahaoa.data.repository
+
+import com.mostafanema.wahaoa.domain.datasource.ApplicationLocalDataSource
+import com.mostafanema.wahaoa.domain.datasource.ApplicationRemoteDataSource
+import com.mostafanema.wahaoa.domain.model.ApplicationBucket
+import com.mostafanema.wahaoa.domain.model.ApplicationDetailsState
+import com.mostafanema.wahaoa.domain.model.ApplicationSyncResult
+import com.mostafanema.wahaoa.domain.model.ApplicationSyncProgress
+import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.repository.ApplicationRepository
+import com.mostafanema.wahaoa.util.AppLog
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
+
+internal class ApplicationRepositoryImpl(
+    private val localDataSource: ApplicationLocalDataSource,
+    private val remoteDataSource: ApplicationRemoteDataSource,
+) : ApplicationRepository {
+    override fun observeApplications(): Flow<List<OaApplication>> = localDataSource.observeAll()
+
+    override suspend fun syncApplications(
+        onProgress: (ApplicationSyncProgress) -> Unit,
+    ): Result<ApplicationSyncResult> = runCatching {
+        val removedRows = localDataSource.removeMalformedLegacyRows()
+        if (removedRows > 0) {
+            AppLog.debug("Cache", "Removed $removedRows rows created with the old incorrect RUN_ID mapping")
+        }
+        val repairedNames = localDataSource.repairMissingEmployeeNames()
+        if (repairedNames > 0) {
+            AppLog.debug("Cache", "Recovered $repairedNames employee names from cached form HTML")
+        }
+        val cachedRunIds = localDataSource.getRunIds()
+        AppLog.debug("Sync", "Starting with ${cachedRunIds.size} cached application IDs")
+        val metadata = buildList {
+            ApplicationBucket.entries.forEachIndexed { index, bucket ->
+                onProgress(
+                    ApplicationSyncProgress(
+                        label = "Loading ${bucket.displayName} applications",
+                        completed = index,
+                        total = ApplicationBucket.entries.size,
+                    ),
+                )
+                addAll(fetchPagesUntilCached(bucket, cachedRunIds))
+            }
+        }
+            .distinctBy(OaApplication::runId)
+        val discoveredCount = metadata.count { it.runId !in cachedRunIds }
+        AppLog.debug(
+            "Sync",
+            "Fetched ${metadata.size} list rows; $discoveredCount are new to this device",
+        )
+        onProgress(ApplicationSyncProgress("Saving application list", metadata.size, metadata.size))
+        localDataSource.upsertMetadata(metadata)
+
+        val incomplete = localDataSource.getIncomplete()
+        AppLog.debug("Sync", "${incomplete.size} applications need detail parsing")
+        val limiter = Semaphore(DETAIL_REQUEST_CONCURRENCY)
+        val progressMutex = Mutex()
+        var completedDetails = 0
+        onProgress(ApplicationSyncProgress("Loading application details", 0, incomplete.size))
+        val outcomes = coroutineScope {
+            incomplete.map { application ->
+                async {
+                    limiter.withPermit {
+                        runCatching {
+                            val detailed = remoteDataSource.fetchDetails(application)
+                            localDataSource.upsertDetails(
+                                detailed.copy(detailsState = ApplicationDetailsState.COMPLETE),
+                            )
+                            AppLog.debug(
+                                "Details",
+                                "run=${application.runId}, type=${application.type}, " +
+                                    "periods=${detailed.activityPeriods.size}",
+                            )
+                        }.fold(
+                            onSuccess = {
+                                true
+                            },
+                            onFailure = {
+                                localDataSource.markDetailsFailed(application.runId)
+                                AppLog.error(
+                                    "Details",
+                                    "Failed run=${application.runId}, type=${application.type}",
+                                    it,
+                                )
+                                false
+                            },
+                        ).also {
+                            progressMutex.withLock {
+                                completedDetails++
+                                onProgress(
+                                    ApplicationSyncProgress(
+                                        label = "Loading application details",
+                                        completed = completedDetails,
+                                        total = incomplete.size,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }.awaitAll()
+        }
+
+        ApplicationSyncResult(
+            discoveredCount = discoveredCount,
+            enrichedCount = outcomes.count { it },
+            failedDetailCount = outcomes.count { !it },
+        ).also { result ->
+            AppLog.debug(
+                "Sync",
+                "Finished: new=${result.discoveredCount}, enriched=${result.enrichedCount}, " +
+                    "failed=${result.failedDetailCount}",
+            )
+        }
+    }
+
+    private suspend fun fetchPagesUntilCached(
+        bucket: ApplicationBucket,
+        cachedRunIds: Set<String>,
+    ): List<OaApplication> {
+        val first = remoteDataSource.fetchPage(bucket, page = 1, pageSize = PAGE_SIZE)
+        val firstCachedIndex = first.items.indexOfFirst { it.runId in cachedRunIds }
+        if (first.totalPages <= 1 || firstCachedIndex >= 0) {
+            return first.items.throughIndex(firstCachedIndex)
+        }
+
+        return buildList {
+            addAll(first.items)
+            for (page in 2..first.totalPages) {
+                val next = remoteDataSource.fetchPage(bucket, page, PAGE_SIZE)
+                val cachedIndex = next.items.indexOfFirst { it.runId in cachedRunIds }
+                addAll(next.items.throughIndex(cachedIndex))
+                if (cachedIndex >= 0) break
+            }
+        }
+    }
+
+    private fun List<OaApplication>.throughIndex(index: Int): List<OaApplication> =
+        if (index < 0) this else take(index + 1)
+
+    private companion object {
+        const val PAGE_SIZE = 100
+        const val DETAIL_REQUEST_CONCURRENCY = 5
+    }
+}
+
+private val ApplicationBucket.displayName: String
+    get() = when (this) {
+        ApplicationBucket.TODO -> "Todo"
+        ApplicationBucket.TRACKING -> "Tracking"
+        ApplicationBucket.HAVE_DONE -> "Have Done"
+    }
