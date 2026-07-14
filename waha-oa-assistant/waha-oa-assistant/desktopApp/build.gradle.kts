@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.filekit.core)
 
     implementation(libs.compose.uiToolingPreview)
+    implementation(libs.compose.components.resources)
 }
 
 compose.desktop {
