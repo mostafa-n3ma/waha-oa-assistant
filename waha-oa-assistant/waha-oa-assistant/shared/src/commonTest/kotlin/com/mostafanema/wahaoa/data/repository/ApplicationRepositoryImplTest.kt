@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 class ApplicationRepositoryImplTest {
     @Test
-    fun syncStopsPagingAtCachedRowsAndOnlyEnrichesIncompleteItems() = runTest {
+    fun syncFetchesEveryPageAndOnlyEnrichesIncompleteItems() = runTest {
         val cached = application("10").copy(detailsState = ApplicationDetailsState.COMPLETE)
         val local = FakeLocalDataSource(mutableListOf(cached))
         val remote = FakeRemoteDataSource(
@@ -28,9 +28,26 @@ class ApplicationRepositoryImplTest {
 
         val result = repository.syncApplications().getOrThrow()
 
-        assertEquals(2, result.discoveredCount)
-        assertEquals(listOf(1, 2), remote.requestedPages.distinct())
-        assertEquals(setOf("11", "12"), remote.requestedDetails.toSet())
+        assertEquals(4, result.discoveredCount)
+        assertEquals(listOf(1, 2, 3), remote.requestedPages.distinct())
+        assertEquals(setOf("8", "9", "11", "12"), remote.requestedDetails.toSet())
+        assertEquals(0, result.removedCount)
+    }
+
+    @Test
+    fun syncRemovesCachedApplicationsMissingFromOa() = runTest {
+        val local = FakeLocalDataSource(
+            mutableListOf(
+                application("10").copy(detailsState = ApplicationDetailsState.COMPLETE),
+                application("deleted").copy(detailsState = ApplicationDetailsState.COMPLETE),
+            ),
+        )
+        val remote = FakeRemoteDataSource(pages = mapOf(1 to listOf(application("10"))))
+
+        val result = ApplicationRepositoryImpl(local, remote).syncApplications().getOrThrow()
+
+        assertEquals(1, result.removedCount)
+        assertEquals(setOf("10"), local.getRunIds())
     }
 
     private fun application(runId: String) = OaApplication(
@@ -66,6 +83,15 @@ class ApplicationRepositoryImplTest {
         }
 
         override suspend fun markDetailsFailed(runId: String) = Unit
+        override suspend fun delete(runId: String) {
+            cache.removeAll { it.runId == runId }
+        }
+
+        override suspend fun reconcileRunIds(remoteRunIds: Set<String>): Int {
+            val previousSize = cache.size
+            cache.removeAll { it.runId !in remoteRunIds }
+            return previousSize - cache.size
+        }
     }
 
     private class FakeRemoteDataSource(
@@ -87,5 +113,7 @@ class ApplicationRepositoryImplTest {
             requestedDetails += application.runId
             return application.copy(detailsState = ApplicationDetailsState.COMPLETE)
         }
+
+        override suspend fun deleteDraft(application: OaApplication) = Unit
     }
 }

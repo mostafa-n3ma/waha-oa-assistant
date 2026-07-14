@@ -59,5 +59,8 @@ class ObserveDashboardUseCaseTest {
             onProgress: (ApplicationSyncProgress) -> Unit,
         ): Result<ApplicationSyncResult> =
             Result.success(ApplicationSyncResult(0, 0, 0))
+
+        override suspend fun deleteDraft(application: OaApplication): Result<Unit> =
+            Result.success(Unit)
     }
 }

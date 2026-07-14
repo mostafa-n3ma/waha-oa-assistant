@@ -12,4 +12,6 @@ interface ApplicationLocalDataSource {
     suspend fun upsertMetadata(applications: List<OaApplication>)
     suspend fun upsertDetails(application: OaApplication)
     suspend fun markDetailsFailed(runId: String)
+    suspend fun delete(runId: String)
+    suspend fun reconcileRunIds(remoteRunIds: Set<String>): Int
 }

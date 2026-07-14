@@ -13,6 +13,7 @@ data class ApplicationSyncResult(
     val discoveredCount: Int,
     val enrichedCount: Int,
     val failedDetailCount: Int,
+    val removedCount: Int = 0,
 )
 
 data class ApplicationSyncProgress(

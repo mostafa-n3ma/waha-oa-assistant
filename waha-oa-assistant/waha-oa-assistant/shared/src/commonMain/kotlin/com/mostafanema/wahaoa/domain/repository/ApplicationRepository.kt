@@ -10,4 +10,6 @@ interface ApplicationRepository {
     suspend fun syncApplications(
         onProgress: (ApplicationSyncProgress) -> Unit = {},
     ): Result<ApplicationSyncResult>
+
+    suspend fun deleteDraft(application: OaApplication): Result<Unit>
 }

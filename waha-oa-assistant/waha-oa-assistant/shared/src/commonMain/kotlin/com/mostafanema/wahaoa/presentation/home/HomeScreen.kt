@@ -44,20 +44,28 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HomeRoute(
+    refreshVersion: Long,
     onSessionExpired: () -> Unit,
     onApplicationTypeSelected: (ApplicationType) -> Unit,
     onNewAnnualLeave: () -> Unit,
+    onNewOvertime: () -> Unit,
+    onNewUrgentWork: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.isSessionExpired) {
         if (state.isSessionExpired) onSessionExpired()
     }
+    LaunchedEffect(refreshVersion) {
+        if (refreshVersion > 0L) viewModel.refresh()
+    }
     HomeScreen(
         state = state,
         onRefresh = viewModel::refresh,
         onApplicationTypeSelected = onApplicationTypeSelected,
         onNewAnnualLeave = onNewAnnualLeave,
+        onNewOvertime = onNewOvertime,
+        onNewUrgentWork = onNewUrgentWork,
     )
 }
 
@@ -67,6 +75,8 @@ fun HomeScreen(
     onRefresh: () -> Unit,
     onApplicationTypeSelected: (ApplicationType) -> Unit,
     onNewAnnualLeave: () -> Unit,
+    onNewOvertime: () -> Unit,
+    onNewUrgentWork: () -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -116,9 +126,23 @@ fun HomeScreen(
                 }
             }
 
-            Button(onClick = onNewAnnualLeave) {
-                Icon(Icons.Default.Add, contentDescription = null)
-                Text("New annual leave", modifier = Modifier.padding(start = 8.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 720.dp) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        NewApplicationButton("New annual leave", onNewAnnualLeave)
+                        NewApplicationButton("New overtime", onNewOvertime)
+                        NewApplicationButton("New urgent work", onNewUrgentWork)
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        NewApplicationButton("New annual leave", onNewAnnualLeave, Modifier.fillMaxWidth())
+                        NewApplicationButton("New overtime", onNewOvertime, Modifier.fillMaxWidth())
+                        NewApplicationButton("New urgent work", onNewUrgentWork, Modifier.fillMaxWidth())
+                    }
+                }
             }
 
             Text(
@@ -231,6 +255,18 @@ fun HomeScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NewApplicationButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(onClick = onClick, modifier = modifier) {
+        Icon(Icons.Default.Add, contentDescription = null)
+        Text(label, modifier = Modifier.padding(start = 8.dp))
     }
 }
 

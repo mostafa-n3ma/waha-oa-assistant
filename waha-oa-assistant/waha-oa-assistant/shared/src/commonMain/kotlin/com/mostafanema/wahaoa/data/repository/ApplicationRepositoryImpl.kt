@@ -24,6 +24,12 @@ internal class ApplicationRepositoryImpl(
 ) : ApplicationRepository {
     override fun observeApplications(): Flow<List<OaApplication>> = localDataSource.observeAll()
 
+    override suspend fun deleteDraft(application: OaApplication): Result<Unit> = runCatching {
+        remoteDataSource.deleteDraft(application)
+        localDataSource.delete(application.runId)
+        AppLog.debug("Delete", "Deleted draft run=${application.runId}, flow=${application.flowId}")
+    }
+
     override suspend fun syncApplications(
         onProgress: (ApplicationSyncProgress) -> Unit,
     ): Result<ApplicationSyncResult> = runCatching {
@@ -46,7 +52,7 @@ internal class ApplicationRepositoryImpl(
                         total = ApplicationBucket.entries.size,
                     ),
                 )
-                addAll(fetchPagesUntilCached(bucket, cachedRunIds))
+                addAll(fetchAllPages(bucket))
             }
         }
             .distinctBy(OaApplication::runId)
@@ -57,6 +63,10 @@ internal class ApplicationRepositoryImpl(
         )
         onProgress(ApplicationSyncProgress("Saving application list", metadata.size, metadata.size))
         localDataSource.upsertMetadata(metadata)
+        val removedCount = localDataSource.reconcileRunIds(metadata.mapTo(mutableSetOf(), OaApplication::runId))
+        if (removedCount > 0) {
+            AppLog.debug("Sync", "Removed $removedCount applications no longer present in OA")
+        }
 
         val incomplete = localDataSource.getIncomplete()
         AppLog.debug("Sync", "${incomplete.size} applications need detail parsing")
@@ -112,38 +122,29 @@ internal class ApplicationRepositoryImpl(
             discoveredCount = discoveredCount,
             enrichedCount = outcomes.count { it },
             failedDetailCount = outcomes.count { !it },
+            removedCount = removedCount,
         ).also { result ->
             AppLog.debug(
                 "Sync",
-                "Finished: new=${result.discoveredCount}, enriched=${result.enrichedCount}, " +
-                    "failed=${result.failedDetailCount}",
+                "Finished: new=${result.discoveredCount}, removed=${result.removedCount}, " +
+                    "enriched=${result.enrichedCount}, failed=${result.failedDetailCount}",
             )
         }
     }
 
-    private suspend fun fetchPagesUntilCached(
+    private suspend fun fetchAllPages(
         bucket: ApplicationBucket,
-        cachedRunIds: Set<String>,
     ): List<OaApplication> {
         val first = remoteDataSource.fetchPage(bucket, page = 1, pageSize = PAGE_SIZE)
-        val firstCachedIndex = first.items.indexOfFirst { it.runId in cachedRunIds }
-        if (first.totalPages <= 1 || firstCachedIndex >= 0) {
-            return first.items.throughIndex(firstCachedIndex)
-        }
+        if (first.totalPages <= 1) return first.items
 
         return buildList {
             addAll(first.items)
             for (page in 2..first.totalPages) {
-                val next = remoteDataSource.fetchPage(bucket, page, PAGE_SIZE)
-                val cachedIndex = next.items.indexOfFirst { it.runId in cachedRunIds }
-                addAll(next.items.throughIndex(cachedIndex))
-                if (cachedIndex >= 0) break
+                addAll(remoteDataSource.fetchPage(bucket, page, PAGE_SIZE).items)
             }
         }
     }
-
-    private fun List<OaApplication>.throughIndex(index: Int): List<OaApplication> =
-        if (index < 0) this else take(index + 1)
 
     private companion object {
         const val PAGE_SIZE = 100

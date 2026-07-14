@@ -31,8 +31,10 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.mlkit.document.scanner)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -95,4 +97,8 @@ dependencies {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+compose.resources {
+    publicResClass = true
 }

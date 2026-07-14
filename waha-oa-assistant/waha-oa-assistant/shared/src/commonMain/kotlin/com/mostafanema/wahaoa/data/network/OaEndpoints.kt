@@ -9,10 +9,16 @@ internal object OaEndpoints {
     const val TRACKING_LIST =
         "$BASE_URL/general/approve_center/list/data/tracking/get_tracking_data.php"
     const val APPLICATION_DETAILS = "$BASE_URL/general/approve_center/list/print.php"
+    const val DELETE_APPLICATION_DRAFT = "$BASE_URL/general/approve_center/list/delete.php"
     const val CREATE_ANNUAL_LEAVE_DRAFT =
         "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=114&AUTO_NEW=2"
+    const val CREATE_URGENT_WORK_DRAFT =
+        "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=165&AUTO_NEW=2"
+    const val CREATE_OVERTIME_DRAFT =
+        "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=127&AUTO_NEW=2"
     const val ANNUAL_LEAVE_BALANCE =
         "$BASE_URL/general/get_local_staff_remaining_annual_leave_day.ajax.php"
+    const val OVERTIME_COUNTERS = "$BASE_URL/general/getOvertimeAccumulatedDuration.php"
     const val SAVE_APPLICATION_DRAFT =
         "$BASE_URL/general/approve_center/list/input_form/input_submit.php"
     const val RECORD_OPERATION_TIME =

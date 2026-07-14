@@ -25,6 +25,8 @@ import com.mostafanema.wahaoa.presentation.login.LoginRoute
 import com.mostafanema.wahaoa.presentation.login.LoginScreen
 import com.mostafanema.wahaoa.presentation.login.LoginUiState
 import com.mostafanema.wahaoa.presentation.annualleave.AnnualLeaveRoute
+import com.mostafanema.wahaoa.presentation.overtime.OvertimeRoute
+import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkRoute
 import org.koin.compose.viewmodel.koinViewModel
 
 private val LightColors = lightColorScheme(
@@ -58,6 +60,7 @@ fun App() {
     val viewModel: AppViewModel = koinViewModel()
     val destination by viewModel.destination.collectAsStateWithLifecycle()
     val selectedApplicationType by viewModel.selectedApplicationType.collectAsStateWithLifecycle()
+    val dashboardRefreshVersion by viewModel.dashboardRefreshVersion.collectAsStateWithLifecycle()
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
     ) {
@@ -70,16 +73,31 @@ fun App() {
             }
             AppDestination.LOGIN -> LoginRoute(onLoginSuccess = viewModel::onLoggedIn)
             AppDestination.HOME -> HomeRoute(
+                refreshVersion = dashboardRefreshVersion,
                 onSessionExpired = viewModel::onSessionExpired,
                 onApplicationTypeSelected = viewModel::openApplications,
                 onNewAnnualLeave = viewModel::openAnnualLeave,
+                onNewOvertime = viewModel::openOvertime,
+                onNewUrgentWork = viewModel::openUrgentWork,
             )
             AppDestination.APPLICATIONS -> ApplicationsRoute(
                 type = selectedApplicationType,
                 onBack = viewModel::returnHome,
+                onSessionExpired = viewModel::onSessionExpired,
             )
             AppDestination.ANNUAL_LEAVE -> AnnualLeaveRoute(
                 onBack = viewModel::returnHome,
+                onDraftCreated = viewModel::onDraftCreated,
+                onSessionExpired = viewModel::onSessionExpired,
+            )
+            AppDestination.OVERTIME -> OvertimeRoute(
+                onBack = viewModel::returnHome,
+                onDraftCreated = viewModel::onDraftCreated,
+                onSessionExpired = viewModel::onSessionExpired,
+            )
+            AppDestination.URGENT_WORK -> UrgentWorkRoute(
+                onBack = viewModel::returnHome,
+                onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
             )
         }

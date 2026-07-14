@@ -140,6 +140,36 @@ internal class OaApplicationRemoteDataSource(
         }
     }
 
+    override suspend fun deleteDraft(application: OaApplication) {
+        check(application.bucket == ApplicationBucket.TODO) {
+            "Only applications in To do can be deleted."
+        }
+        val deleteParams = application.deleteDraftParameters(json)
+        val response = httpClient.get(OaEndpoints.DELETE_APPLICATION_DRAFT) {
+            url {
+                parameters.append("RUN_ID_STR", deleteParams.runId)
+                parameters.append("FLOW_ID", deleteParams.flowId)
+                parameters.append("BEGIN_DEPT", deleteParams.beginDepartmentId)
+                parameters.append("PRCS_ID", deleteParams.processId)
+                parameters.append("FLOW_PRCS", deleteParams.flowProcess)
+            }
+            header(HttpHeaders.Accept, "*/*")
+            header("X-Requested-With", "XMLHttpRequest")
+            header(HttpHeaders.Referrer, listReferer(ApplicationBucket.TODO))
+        }
+        check(response.status.isSuccess()) {
+            "Deleting draft ${application.runId} failed with HTTP ${response.status.value}."
+        }
+        val body = response.bodyAsText()
+        if (body.isOaLoginPage()) throw SessionExpiredException()
+        check(!body.isHtmlResponse()) {
+            "OA returned an unexpected page while deleting draft ${application.runId}."
+        }
+        check(body.trim().isEmpty() || body.trim() == application.runId) {
+            "OA did not confirm that draft ${application.runId} was deleted."
+        }
+    }
+
     private fun listUrl(bucket: ApplicationBucket): String = when (bucket) {
         ApplicationBucket.TRACKING ->
             "${OaEndpoints.TRACKING_LIST}?flow_id=$TARGET_FLOW_IDS&flow_status=1&run_name="
@@ -291,6 +321,38 @@ internal class OaApplicationRemoteDataSource(
     }
 }
 
+internal data class DeleteDraftParameters(
+    val runId: String,
+    val flowId: String,
+    val beginDepartmentId: String,
+    val processId: String,
+    val flowProcess: String,
+)
+
+internal fun OaApplication.deleteDraftParameters(json: Json): DeleteDraftParameters {
+    val raw = rawMetadata?.let {
+        runCatching { json.parseToJsonElement(it) as? JsonObject }.getOrNull()
+    }
+    val cells = raw?.get("cell") as? JsonArray
+    val deleteControl = cells
+        ?.firstNotNullOfOrNull { (it as? JsonPrimitive)?.contentOrNull?.takeIf(DELETE_RUN_REGEX::containsMatchIn) }
+        ?: rawMetadata.orEmpty()
+    val captured = DELETE_RUN_REGEX.find(deleteControl)?.groupValues
+    fun field(vararg names: String): String? = raw?.stringValue(*names)
+
+    val departmentId = captured?.getOrNull(3)
+        ?: field("BEGIN_DEPT", "begin_dept", "SPONSOR_DEPT_ID", "sponsor_dept_id")
+        ?: error("The OA draft row does not contain its department ID. Refresh applications and try again.")
+
+    return DeleteDraftParameters(
+        runId = captured?.getOrNull(1) ?: runId,
+        flowId = captured?.getOrNull(2) ?: flowId,
+        beginDepartmentId = departmentId,
+        processId = captured?.getOrNull(4) ?: processId,
+        flowProcess = captured?.getOrNull(5) ?: flowProcess,
+    )
+}
+
 private val ApplicationBucket.displayName: String
     get() = when (this) {
         ApplicationBucket.TODO -> "Todo"
@@ -355,3 +417,10 @@ private fun String.decodeHtml(): String = this
 private fun String.toOaDateOrNull(): LocalDate? = runCatching {
     LocalDate.parse(trim().replace('/', '-'))
 }.getOrNull()
+
+private val DELETE_RUN_REGEX = Regex(
+    "delete_run\\(\\s*['\"]?(\\d+)['\"]?\\s*,\\s*['\"]?(\\d+)['\"]?\\s*," +
+        "\\s*['\"]?(\\d+)['\"]?\\s*,\\s*['\"]?(\\d+)['\"]?\\s*," +
+        "\\s*['\"]?(\\d+)['\"]?\\s*\\)",
+    RegexOption.IGNORE_CASE,
+)

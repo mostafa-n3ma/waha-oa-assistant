@@ -57,6 +57,15 @@ internal interface ApplicationDao {
     @Query("UPDATE applications SET detailsState = 'FAILED' WHERE runId = :runId")
     suspend fun markDetailsFailed(runId: String)
 
+    @Query("DELETE FROM applications WHERE runId = :runId")
+    suspend fun delete(runId: String)
+
+    @Query("DELETE FROM applications WHERE runId NOT IN (:remoteRunIds)")
+    suspend fun deleteMissing(remoteRunIds: Set<String>): Int
+
+    @Query("DELETE FROM applications")
+    suspend fun deleteAll(): Int
+
     @Transaction
     suspend fun replaceDetails(
         application: ApplicationEntity,

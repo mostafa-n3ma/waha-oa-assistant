@@ -45,38 +45,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
-import io.github.vinceglb.filekit.name
-import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.launch
 import com.mostafanema.wahaoa.presentation.components.EmployeePicker
 import com.mostafanema.wahaoa.presentation.components.OaDatePickerField
+import com.mostafanema.wahaoa.presentation.components.rememberPdfDocumentInputLauncher
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AnnualLeaveRoute(
     onBack: () -> Unit,
+    onDraftCreated: () -> Unit,
     onSessionExpired: () -> Unit,
     viewModel: AnnualLeaveViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val picker = rememberFilePickerLauncher(
-        type = FileKitType.File(extensions = listOf("pdf")),
-    ) { file ->
-        if (file != null) {
-            scope.launch { viewModel.selectDocument(file.name, file.readBytes()) }
-        }
-    }
+    val documentInput = rememberPdfDocumentInputLauncher(
+        title = "Annual leave attachment",
+        onDocument = { viewModel.selectDocument(it.fileName, it.bytes) },
+        onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
+    )
     var requestedInitialFile by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.startNewDraft()
         if (!requestedInitialFile) {
             requestedInitialFile = true
-            picker.launch()
+            documentInput.launch()
         }
     }
     LaunchedEffect(state.isSessionExpired) {
@@ -92,7 +88,7 @@ fun AnnualLeaveRoute(
         state.successMessage?.let { message ->
             snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
             viewModel.clearMessages()
-            onBack()
+            onDraftCreated()
         }
     }
 
@@ -100,7 +96,7 @@ fun AnnualLeaveRoute(
         AnnualLeaveScreen(
             state = state,
             onBack = onBack,
-            onChooseFile = picker::launch,
+            onChooseFile = documentInput::launch,
             onEmployeeSelected = viewModel::selectEmployee,
             onStartDateChanged = viewModel::setStartDate,
             onEndDateChanged = viewModel::setEndDate,

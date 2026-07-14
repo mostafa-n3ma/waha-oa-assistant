@@ -76,6 +76,11 @@ internal class RoomApplicationLocalDataSource(
     }
 
     override suspend fun markDetailsFailed(runId: String) = dao.markDetailsFailed(runId)
+
+    override suspend fun delete(runId: String) = dao.delete(runId)
+
+    override suspend fun reconcileRunIds(remoteRunIds: Set<String>): Int =
+        if (remoteRunIds.isEmpty()) dao.deleteAll() else dao.deleteMissing(remoteRunIds)
 }
 
 private fun ApplicationWithPeriods.toDomain(): OaApplication = OaApplication(

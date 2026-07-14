@@ -298,7 +298,7 @@ private fun String.findWorkFormUrl(runId: String): String {
     val candidate = WORK_FORM_REGEX.find(this)?.groupValues?.get(1)
         ?.replace("\\/", "/")
         ?.decodeOaHtml()
-    if (!candidate.isNullOrBlank()) return resolveAnnualLeaveWorkFormUrl(candidate)
+    if (!candidate.isNullOrBlank()) return resolveOaWorkFormUrl(candidate)
 
     val processKeyId = Regex(
         "(?:prcs_key_id|PRCS_KEY_ID)[^0-9]{0,20}(\\d+)",
@@ -310,7 +310,7 @@ private fun String.findWorkFormUrl(runId: String): String {
         "&flow_id=114&prcs_id=1&flow_prcs=1&AUTO_NEW=1"
 }
 
-internal fun resolveAnnualLeaveWorkFormUrl(candidate: String): String {
+internal fun resolveOaWorkFormUrl(candidate: String): String {
     val decoded = candidate.replace("\\/", "/").decodeOaHtml().trim()
     return when {
         decoded.startsWith("http://") || decoded.startsWith("https://") -> decoded

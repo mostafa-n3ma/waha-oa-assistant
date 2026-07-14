@@ -22,15 +22,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationType
@@ -46,9 +57,13 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ApplicationsRoute(
     type: ApplicationType,
     onBack: () -> Unit,
+    onSessionExpired: () -> Unit,
     viewModel: ApplicationsViewModel = koinViewModel(),
 ) {
     val cachedApplications by viewModel.applications.collectAsStateWithLifecycle()
+    val deletingRunId by viewModel.deletingRunId.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pendingDelete by remember { mutableStateOf<OaApplication?>(null) }
     val period = remember {
         Clock.System.now()
             .toLocalDateTime(TimeZone.currentSystemDefault())
@@ -62,14 +77,55 @@ fun ApplicationsRoute(
                     period.overlaps(activity.start, activity.endInclusive)
                 }
             }
-            .sortedByDescending { it.activityPeriods.maxOfOrNull { period -> period.endInclusive } }
+            .newestFirst()
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.deleteEvents.collect { event ->
+            when (event) {
+                is ApplicationDeleteEvent.Success ->
+                    snackbarHostState.showSnackbar("Draft ${event.runId} deleted.")
+                is ApplicationDeleteEvent.Failure ->
+                    snackbarHostState.showSnackbar(event.message)
+                ApplicationDeleteEvent.SessionExpired -> onSessionExpired()
+            }
+        }
     }
     ApplicationsScreen(
         type = type,
         applications = applications,
         periodLabel = "${period.start} - ${period.endInclusive}",
         onBack = onBack,
+        deletingRunId = deletingRunId,
+        onDelete = { pendingDelete = it },
+        snackbarHostState = snackbarHostState,
     )
+
+    pendingDelete?.let { application ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+            title = { Text("Delete draft ${application.runId}?") },
+            text = {
+                Text("This removes the draft and its attachments from OA. This action cannot be undone.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingDelete = null
+                        viewModel.deleteDraft(application)
+                    },
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -78,6 +134,9 @@ fun ApplicationsScreen(
     applications: List<OaApplication>,
     periodLabel: String,
     onBack: () -> Unit,
+    deletingRunId: String? = null,
+    onDelete: (OaApplication) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Box(
         modifier = Modifier
@@ -126,22 +185,80 @@ fun ApplicationsScreen(
                     )
                 }
             } else {
+                val groupedApplications = remember(applications) {
+                    APPLICATION_GROUPS.associateWith { bucket ->
+                        applications.filter { it.bucket == bucket }
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(applications, key = OaApplication::runId) { application ->
-                        ApplicationItem(application)
+                    APPLICATION_GROUPS.forEach { bucket ->
+                        val bucketApplications = groupedApplications[bucket].orEmpty()
+                        item(key = "header-${bucket.name}") {
+                            StatusGroupHeader(bucket, bucketApplications.size)
+                        }
+                        if (bucketApplications.isEmpty()) {
+                            item(key = "empty-${bucket.name}") {
+                                Text(
+                                    text = "No ${bucket.groupLabel().lowercase()} applications",
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        } else {
+                            items(
+                                items = bucketApplications,
+                                key = { application -> "${bucket.name}-${application.runId}" },
+                            ) { application ->
+                                ApplicationItem(
+                                    application = application,
+                                    isDeleting = deletingRunId == application.runId,
+                                    onDelete = { onDelete(application) },
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
 @Composable
-private fun ApplicationItem(application: OaApplication) {
+private fun StatusGroupHeader(bucket: ApplicationBucket, count: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = bucket.groupLabel(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = bucket.groupColor(),
+        )
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ApplicationItem(
+    application: OaApplication,
+    isDeleting: Boolean,
+    onDelete: () -> Unit,
+) {
     val startDate = application.activityPeriods.minOfOrNull { it.start }
     val endDate = application.activityPeriods.maxOfOrNull { it.endInclusive }
 
@@ -185,6 +302,9 @@ private fun ApplicationItem(application: OaApplication) {
                     ApplicationField("Start date", startDate.displayValue(), Modifier.weight(1f))
                     ApplicationField("End date", endDate.displayEndValue(startDate), Modifier.weight(1f))
                     ApplicationField("Status", application.displayStatus(), Modifier.weight(1.5f))
+                    if (application.bucket == ApplicationBucket.TODO) {
+                        DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
+                    }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,8 +332,34 @@ private fun ApplicationItem(application: OaApplication) {
                         ApplicationField("Start date", startDate.displayValue(), Modifier.weight(1f))
                         ApplicationField("End date", endDate.displayEndValue(startDate), Modifier.weight(1f))
                     }
+                    if (application.bucket == ApplicationBucket.TODO) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DeleteDraftButton(
+    isDeleting: Boolean,
+    onDelete: () -> Unit,
+) {
+    IconButton(onClick = onDelete, enabled = !isDeleting) {
+        if (isDeleting) {
+            CircularProgressIndicator(
+                modifier = Modifier.padding(6.dp),
+                strokeWidth = 2.dp,
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Default.DeleteOutline,
+                contentDescription = "Delete draft",
+                tint = MaterialTheme.colorScheme.error,
+            )
         }
     }
 }
@@ -247,6 +393,27 @@ private fun OaApplication.displayStatus(): String = when (bucket) {
     }
     ApplicationBucket.HAVE_DONE -> "Completed"
 }
+
+private fun ApplicationBucket.groupLabel(): String = when (this) {
+    ApplicationBucket.TODO -> "To do"
+    ApplicationBucket.TRACKING -> "In progress"
+    ApplicationBucket.HAVE_DONE -> "Completed"
+}
+
+private fun ApplicationBucket.groupColor(): Color = when (this) {
+    ApplicationBucket.TODO -> Color(0xFFB36B00)
+    ApplicationBucket.TRACKING -> Color(0xFF287395)
+    ApplicationBucket.HAVE_DONE -> Color(0xFF2D7C50)
+}
+
+private val APPLICATION_GROUPS = listOf(
+    ApplicationBucket.TODO,
+    ApplicationBucket.TRACKING,
+    ApplicationBucket.HAVE_DONE,
+)
+
+internal fun List<OaApplication>.newestFirst(): List<OaApplication> =
+    sortedByDescending { it.runId.toLongOrNull() ?: Long.MIN_VALUE }
 
 private fun ApplicationType.displayName(): String = when (this) {
     ApplicationType.LEAVE -> "Annual leave"

@@ -17,4 +17,6 @@ interface ApplicationRemoteDataSource {
     ): ApplicationPage
 
     suspend fun fetchDetails(application: OaApplication): OaApplication
+
+    suspend fun deleteDraft(application: OaApplication)
 }

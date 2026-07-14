@@ -16,6 +16,8 @@ enum class AppDestination {
     HOME,
     APPLICATIONS,
     ANNUAL_LEAVE,
+    OVERTIME,
+    URGENT_WORK,
 }
 
 class AppViewModel(
@@ -26,6 +28,8 @@ class AppViewModel(
     val destination: StateFlow<AppDestination> = _destination.asStateFlow()
     private val _selectedApplicationType = MutableStateFlow(ApplicationType.LEAVE)
     val selectedApplicationType: StateFlow<ApplicationType> = _selectedApplicationType.asStateFlow()
+    private val _dashboardRefreshVersion = MutableStateFlow(0L)
+    val dashboardRefreshVersion: StateFlow<Long> = _dashboardRefreshVersion.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -59,8 +63,21 @@ class AppViewModel(
         _destination.value = AppDestination.HOME
     }
 
+    fun onDraftCreated() {
+        _dashboardRefreshVersion.value++
+        _destination.value = AppDestination.HOME
+    }
+
     fun openAnnualLeave() {
         _destination.value = AppDestination.ANNUAL_LEAVE
+    }
+
+    fun openOvertime() {
+        _destination.value = AppDestination.OVERTIME
+    }
+
+    fun openUrgentWork() {
+        _destination.value = AppDestination.URGENT_WORK
     }
 
 }

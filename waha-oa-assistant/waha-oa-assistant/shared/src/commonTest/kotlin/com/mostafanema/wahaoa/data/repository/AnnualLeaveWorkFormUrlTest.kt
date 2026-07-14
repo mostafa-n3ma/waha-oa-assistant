@@ -8,7 +8,7 @@ class AnnualLeaveWorkFormUrlTest {
     fun resolvesFormRelativeToInputFormDirectory() {
         assertEquals(
             "https://oa.petroalwaha.com/general/approve_center/list/input_form/work_handle.php?run_id=1&flow_id=114",
-            resolveAnnualLeaveWorkFormUrl("work_handle.php?run_id=1&amp;flow_id=114"),
+            resolveOaWorkFormUrl("work_handle.php?run_id=1&amp;flow_id=114"),
         )
     }
 
@@ -16,7 +16,7 @@ class AnnualLeaveWorkFormUrlTest {
     fun resolvesRootRelativeForm() {
         assertEquals(
             "https://oa.petroalwaha.com/general/approve_center/list/input_form/work_handle.php?run_id=1",
-            resolveAnnualLeaveWorkFormUrl(
+            resolveOaWorkFormUrl(
                 "/general/approve_center/list/input_form/work_handle.php?run_id=1",
             ),
         )
@@ -25,6 +25,6 @@ class AnnualLeaveWorkFormUrlTest {
     @Test
     fun keepsAbsoluteFormUrl() {
         val url = "https://oa.petroalwaha.com/general/approve_center/list/input_form/work_handle.php?run_id=1"
-        assertEquals(url, resolveAnnualLeaveWorkFormUrl(url))
+        assertEquals(url, resolveOaWorkFormUrl(url))
     }
 }

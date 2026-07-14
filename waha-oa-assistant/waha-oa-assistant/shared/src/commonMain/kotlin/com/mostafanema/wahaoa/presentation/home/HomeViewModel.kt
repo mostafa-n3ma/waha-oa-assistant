@@ -46,16 +46,18 @@ class HomeViewModel(
                 _uiState.update { it.copy(syncProgress = progress) }
             }.fold(
                 onSuccess = { result ->
+                    val changes = buildList {
+                        if (result.discoveredCount > 0) add("${result.discoveredCount} added")
+                        if (result.removedCount > 0) add("${result.removedCount} removed")
+                        if (result.enrichedCount > 0) add("${result.enrichedCount} details completed")
+                    }
                     _uiState.update {
                         it.copy(
                             isRefreshing = false,
                             syncProgress = null,
-                            refreshMessage = if (result.discoveredCount == 0) {
-                                "No new applications. Completed ${result.enrichedCount} details."
-                            } else {
-                                "Cached ${result.discoveredCount} applications; " +
-                                    "completed ${result.enrichedCount} details."
-                            },
+                            refreshMessage = changes.takeIf { values -> values.isNotEmpty() }
+                                ?.joinToString(prefix = "Applications synced: ", separator = ", ", postfix = ".")
+                                ?: "Applications are up to date.",
                         )
                     }
                 },

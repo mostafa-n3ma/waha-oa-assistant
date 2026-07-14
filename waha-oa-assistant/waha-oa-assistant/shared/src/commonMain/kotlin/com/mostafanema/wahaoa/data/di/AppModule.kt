@@ -13,6 +13,8 @@ import com.mostafanema.wahaoa.data.repository.ApplicationRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AuthRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AnnualLeaveRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.EmployeeRepositoryImpl
+import com.mostafanema.wahaoa.data.repository.OvertimeRepositoryImpl
+import com.mostafanema.wahaoa.data.repository.UrgentWorkRepositoryImpl
 import com.mostafanema.wahaoa.domain.datasource.ApplicationLocalDataSource
 import com.mostafanema.wahaoa.domain.datasource.ApplicationRemoteDataSource
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
@@ -20,6 +22,8 @@ import com.mostafanema.wahaoa.domain.repository.ApplicationRepository
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.repository.AnnualLeaveRepository
 import com.mostafanema.wahaoa.domain.repository.EmployeeRepository
+import com.mostafanema.wahaoa.domain.repository.OvertimeRepository
+import com.mostafanema.wahaoa.domain.repository.UrgentWorkRepository
 import com.mostafanema.wahaoa.domain.usecase.CreateAnnualLeaveDraftUseCase
 import com.mostafanema.wahaoa.domain.usecase.GetAnnualLeaveBalanceUseCase
 import com.mostafanema.wahaoa.domain.usecase.GetEmployeesUseCase
@@ -28,11 +32,18 @@ import com.mostafanema.wahaoa.domain.usecase.ObserveDashboardUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveApplicationsUseCase
 import com.mostafanema.wahaoa.domain.usecase.SyncApplicationsUseCase
 import com.mostafanema.wahaoa.domain.usecase.SaveAnnualLeaveDraftUseCase
+import com.mostafanema.wahaoa.domain.usecase.CreateOvertimeDraftUseCase
+import com.mostafanema.wahaoa.domain.usecase.GetOvertimeCountersUseCase
+import com.mostafanema.wahaoa.domain.usecase.SaveOvertimeDraftUseCase
+import com.mostafanema.wahaoa.domain.usecase.CreateUrgentWorkDraftUseCase
+import com.mostafanema.wahaoa.domain.usecase.DeleteApplicationDraftUseCase
 import com.mostafanema.wahaoa.presentation.AppViewModel
 import com.mostafanema.wahaoa.presentation.home.HomeViewModel
 import com.mostafanema.wahaoa.presentation.applications.ApplicationsViewModel
 import com.mostafanema.wahaoa.presentation.login.LoginViewModel
 import com.mostafanema.wahaoa.presentation.annualleave.AnnualLeaveViewModel
+import com.mostafanema.wahaoa.presentation.overtime.OvertimeViewModel
+import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkViewModel
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.cookies.CookiesStorage
 import kotlinx.serialization.json.Json
@@ -65,6 +76,8 @@ internal val appModule = module {
     single<ApplicationRepository> { ApplicationRepositoryImpl(get(), get()) }
     single<EmployeeRepository> { EmployeeRepositoryImpl(get()) }
     single<AnnualLeaveRepository> { AnnualLeaveRepositoryImpl(get(), get()) }
+    single<OvertimeRepository> { OvertimeRepositoryImpl(get(), get()) }
+    single<UrgentWorkRepository> { UrgentWorkRepositoryImpl(get(), get()) }
     factory { LoginUseCase(get(), get()) }
     factory { ObserveDashboardUseCase(get()) }
     factory { ObserveApplicationsUseCase(get()) }
@@ -73,11 +86,18 @@ internal val appModule = module {
     factory { CreateAnnualLeaveDraftUseCase(get()) }
     factory { GetAnnualLeaveBalanceUseCase(get()) }
     factory { SaveAnnualLeaveDraftUseCase(get()) }
+    factory { CreateOvertimeDraftUseCase(get()) }
+    factory { GetOvertimeCountersUseCase(get()) }
+    factory { SaveOvertimeDraftUseCase(get()) }
+    factory { CreateUrgentWorkDraftUseCase(get()) }
+    factory { DeleteApplicationDraftUseCase(get()) }
     viewModelOf(::AppViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::ApplicationsViewModel)
     viewModelOf(::AnnualLeaveViewModel)
+    viewModelOf(::OvertimeViewModel)
+    viewModelOf(::UrgentWorkViewModel)
 }
 
 internal fun initKoin(platformModule: Module) {
