@@ -79,9 +79,15 @@ internal class OaApplicationRemoteDataSource(
         pageSize: Int,
     ) = run {
         var response = submitApplicationPage(bucket, page, pageSize)
-        repeat(2) { retry ->
-            if (response.status != HttpStatusCode.BadGateway) return@run response
-            delay((retry + 1) * 750L)
+        repeat(MAX_LIST_ATTEMPTS - 1) { retry ->
+            if (response.status !in TRANSIENT_LIST_STATUSES) return@run response
+            val delayMillis = INITIAL_RETRY_DELAY_MILLIS * (1L shl retry)
+            AppLog.debug(
+                "List",
+                "${bucket.displayName} page $page returned HTTP ${response.status.value}; " +
+                    "retrying in ${delayMillis}ms (${retry + 2}/$MAX_LIST_ATTEMPTS)",
+            )
+            delay(delayMillis)
             response = submitApplicationPage(bucket, page, pageSize)
         }
         response
@@ -206,6 +212,7 @@ internal class OaApplicationRemoteDataSource(
             ?: operationIds?.getOrNull(3)
             ?: cells?.stringAt(2)
             ?: return null
+        val flowStatus = field("FLOW_STATUS", "flow_status") ?: cells?.stringAt(7)?.cleanText()
 
         return OaApplication(
             runId = runId.cleanText(),
@@ -224,12 +231,12 @@ internal class OaApplicationRemoteDataSource(
                 field("FLOW_PRCS", "flow_prcs")
                     ?: operationIds?.getOrNull(5)
                 ).orEmpty().cleanText().ifBlank { "1" },
-            bucket = bucket,
+            bucket = normalizeLifecycleBucket(bucket, flowStatus),
             workName = (
                 field("WORK_NAME", "work_name", "RUN_NAME", "run_name")
                     ?: cells?.stringAt(6)
                 ).orEmpty().cleanText(),
-            flowStatus = field("FLOW_STATUS", "flow_status") ?: cells?.stringAt(7)?.cleanText(),
+            flowStatus = flowStatus,
             sponsor = field("SPONSOR", "sponsor", "BEGIN_USER_NAME")
                 ?: cells?.stringAt(8)?.cleanText(),
             sponsorDepartment = field("SPONSOR_DEPT", "sponsor_dept", "BEGIN_DEPT_NAME")
@@ -282,28 +289,16 @@ internal class OaApplicationRemoteDataSource(
     }
 
     private fun parseUrgentWork(application: OaApplication, html: String): OaApplication {
-        val fallbackYear = application.completedTime?.take(4)?.toIntOrNull()
-            ?: WORK_NAME_YEAR_REGEX.find(application.workName)?.groupValues?.get(1)?.toIntOrNull()
-        val periods = URGENT_PDF_DATE_REGEX.findAll(html).mapNotNull { match ->
-            val day = match.groupValues[1].toIntOrNull() ?: return@mapNotNull null
-            val month = match.groupValues[2].toIntOrNull() ?: return@mapNotNull null
-            val capturedYear = match.groupValues[3].toIntOrNull()
-            val year = when {
-                capturedYear == null -> fallbackYear
-                capturedYear < 100 -> 2000 + capturedYear
-                else -> capturedYear
-            } ?: return@mapNotNull null
-            runCatching { ApplicationActivityPeriod(LocalDate(year, month, day)) }.getOrNull()
-        }.distinct().toList()
-
         return application.copy(
-            activityPeriods = periods,
+            activityPeriods = urgentWorkActivityPeriods(application, html),
             attachmentFileNames = html.attachmentFileNames(),
             rawDetails = html,
         )
     }
 
     private companion object {
+        const val MAX_LIST_ATTEMPTS = 5
+        const val INITIAL_RETRY_DELAY_MILLIS = 500L
         const val TARGET_FLOW_IDS =
             "26,27,29,30,40,41,60,91,113,114,115,126,127,128,129,130,131,132," +
                 "136,133,137,165,169,175,"
@@ -313,12 +308,68 @@ internal class OaApplicationRemoteDataSource(
             RegexOption.IGNORE_CASE,
         )
         val OVERTIME_DATE_REGEX = Regex("\\d{4}/\\d{1,2}/\\d{1,2}")
-        val WORK_NAME_YEAR_REGEX = Regex("(\\d{4})/\\d{1,2}/\\d{1,2}")
-        val URGENT_PDF_DATE_REGEX = Regex(
-            "(?:^|\\D)(\\d{1,2})[.\\-/](\\d{1,2})(?:[.\\-/](\\d{2,4}))?[^<>\"']{0,30}\\.pdf",
-            RegexOption.IGNORE_CASE,
+        val TRANSIENT_LIST_STATUSES = setOf(
+            HttpStatusCode.BadGateway,
+            HttpStatusCode.ServiceUnavailable,
+            HttpStatusCode.GatewayTimeout,
         )
     }
+}
+
+internal fun urgentWorkActivityPeriods(
+    application: OaApplication,
+    html: String,
+): List<ApplicationActivityPeriod> {
+    val fallbackDate = application.completedTime.orEmpty().firstOaDateOrNull()
+        ?: application.workName.firstOaDateOrNull()
+    val fallbackYear = fallbackDate?.year
+    val attachmentPeriods = URGENT_PDF_DATE_REGEX.findAll(html).mapNotNull { match ->
+        val day = match.groupValues[1].toIntOrNull() ?: return@mapNotNull null
+        val month = match.groupValues[2].toIntOrNull() ?: return@mapNotNull null
+        val capturedYear = match.groupValues[3].toIntOrNull()
+        val year = when {
+            capturedYear == null -> fallbackYear
+            capturedYear < 100 -> 2000 + capturedYear
+            else -> capturedYear
+        } ?: return@mapNotNull null
+        runCatching { ApplicationActivityPeriod(LocalDate(year, month, day)) }.getOrNull()
+    }.distinct().toList()
+
+    return attachmentPeriods.ifEmpty {
+        fallbackDate?.let { listOf(ApplicationActivityPeriod(it)) }.orEmpty()
+    }
+}
+
+private val URGENT_PDF_DATE_REGEX = Regex(
+    "(?:^|\\D)(\\d{1,2})[.\\-/](\\d{1,2})(?:[.\\-/](\\d{2,4}))?[^<>\"']{0,30}\\.pdf",
+    RegexOption.IGNORE_CASE,
+)
+
+private val OA_FULL_DATE_REGEX = Regex("(\\d{4})[./-](\\d{1,2})[./-](\\d{1,2})")
+
+private fun String.firstOaDateOrNull(): LocalDate? {
+    val groups = OA_FULL_DATE_REGEX.find(this)?.groupValues ?: return null
+    return runCatching {
+        LocalDate.parse(
+            "${groups[1]}-${groups[2].padStart(2, '0')}-${groups[3].padStart(2, '0')}",
+        )
+    }.getOrNull()
+}
+
+internal fun normalizeLifecycleBucket(
+    sourceBucket: ApplicationBucket,
+    flowStatus: String?,
+): ApplicationBucket = when {
+    flowStatus.isFinishedFlowStatus() -> ApplicationBucket.HAVE_DONE
+    sourceBucket == ApplicationBucket.TODO -> ApplicationBucket.TODO
+    else -> ApplicationBucket.TRACKING
+}
+
+private fun String?.isFinishedFlowStatus(): Boolean {
+    val normalized = this?.trim()?.lowercase().orEmpty()
+    return normalized == "finished" ||
+        normalized == "completed" ||
+        normalized == "complete"
 }
 
 internal data class DeleteDraftParameters(

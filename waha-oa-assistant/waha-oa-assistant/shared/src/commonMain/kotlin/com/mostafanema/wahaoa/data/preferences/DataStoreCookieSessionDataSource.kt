@@ -15,9 +15,16 @@ internal class DataStoreCookieSessionDataSource(
     private val json: Json,
 ) : CookieSessionDataSource {
     override suspend fun getSession(): CookieSession? {
-        val encodedCookies = dataStore.data.first()[SESSION_COOKIES] ?: return null
+        val preferences = dataStore.data.first()
+        val encodedCookies = preferences[SESSION_COOKIES] ?: return null
         return runCatching {
-            CookieSession(json.decodeFromString<Map<String, String>>(encodedCookies))
+            val cookies = json.decodeFromString<Map<String, String>>(encodedCookies)
+            CookieSession(
+                cookies = cookies,
+                username = preferences[SESSION_USERNAME]
+                    ?: cookies["OA_USER_ID"]
+                    ?: cookies["USER_NAME_COOKIE"],
+            )
         }.getOrNull()
     }
 
@@ -25,16 +32,19 @@ internal class DataStoreCookieSessionDataSource(
         val encodedCookies = json.encodeToString(session.cookies)
         dataStore.edit { preferences ->
             preferences[SESSION_COOKIES] = encodedCookies
+            session.username?.let { preferences[SESSION_USERNAME] = it }
         }
     }
 
     override suspend fun clearSession() {
         dataStore.edit { preferences ->
             preferences.remove(SESSION_COOKIES)
+            preferences.remove(SESSION_USERNAME)
         }
     }
 
     private companion object {
         val SESSION_COOKIES = stringPreferencesKey("authenticated_cookie_session")
+        val SESSION_USERNAME = stringPreferencesKey("authenticated_username")
     }
 }

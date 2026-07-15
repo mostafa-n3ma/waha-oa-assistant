@@ -33,10 +33,17 @@ internal class RoomApplicationLocalDataSource(
         return repaired
     }
 
-    override suspend fun getRunIds(): Set<String> = dao.getRunIds().toSet()
+    override suspend fun resetUrgentDetailsMissingPeriods(): Int =
+        dao.resetUrgentDetailsMissingPeriods()
 
-    override suspend fun getIncomplete(): List<OaApplication> =
-        dao.getIncomplete().map(ApplicationWithPeriods::toDomain)
+    override suspend fun assignUnownedApplications(accountUsername: String): Int =
+        dao.assignUnownedApplications(accountUsername)
+
+    override suspend fun getRunIds(accountUsername: String): Set<String> =
+        dao.getRunIds(accountUsername).toSet()
+
+    override suspend fun getIncomplete(accountUsername: String): List<OaApplication> =
+        dao.getIncomplete(accountUsername).map(ApplicationWithPeriods::toDomain)
 
     override suspend fun upsertMetadata(applications: List<OaApplication>) {
         if (applications.isEmpty()) return
@@ -79,8 +86,18 @@ internal class RoomApplicationLocalDataSource(
 
     override suspend fun delete(runId: String) = dao.delete(runId)
 
-    override suspend fun reconcileRunIds(remoteRunIds: Set<String>): Int =
-        if (remoteRunIds.isEmpty()) dao.deleteAll() else dao.deleteMissing(remoteRunIds)
+    override suspend fun reconcileRunIds(
+        accountUsername: String,
+        remoteRunIds: Set<String>,
+    ): Int = if (remoteRunIds.isEmpty()) {
+        dao.deleteForAccount(accountUsername)
+    } else {
+        dao.deleteMissing(accountUsername, remoteRunIds)
+    }
+
+    override suspend fun clear() {
+        dao.deleteAll()
+    }
 }
 
 private fun ApplicationWithPeriods.toDomain(): OaApplication = OaApplication(
@@ -94,6 +111,7 @@ private fun ApplicationWithPeriods.toDomain(): OaApplication = OaApplication(
     workName = application.workName,
     flowStatus = application.flowStatus,
     sponsor = application.sponsor,
+    sourceAccountUsername = application.sourceAccountUsername,
     sponsorDepartment = application.sponsorDepartment,
     workStep = application.workStep,
     completedTime = application.completedTime,
@@ -127,6 +145,7 @@ private fun OaApplication.toEntity() = ApplicationEntity(
     workName = workName,
     flowStatus = flowStatus,
     sponsor = sponsor,
+    sourceAccountUsername = sourceAccountUsername,
     sponsorDepartment = sponsorDepartment,
     workStep = workStep,
     completedTime = completedTime,

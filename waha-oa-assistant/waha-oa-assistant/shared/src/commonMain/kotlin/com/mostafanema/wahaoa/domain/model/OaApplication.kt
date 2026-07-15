@@ -43,6 +43,7 @@ data class OaApplication(
     val workName: String,
     val flowStatus: String? = null,
     val sponsor: String? = null,
+    val sourceAccountUsername: String? = null,
     val sponsorDepartment: String? = null,
     val workStep: String? = null,
     val completedTime: String? = null,

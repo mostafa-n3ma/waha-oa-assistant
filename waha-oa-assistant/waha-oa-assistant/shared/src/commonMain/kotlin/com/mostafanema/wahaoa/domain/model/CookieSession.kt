@@ -1,7 +1,11 @@
 package com.mostafanema.wahaoa.domain.model
 
-class CookieSession(cookies: Map<String, String>) {
+class CookieSession(
+    cookies: Map<String, String>,
+    username: String? = null,
+) {
     val cookies: Map<String, String> = cookies.toMap()
+    val username: String? = username?.trim()?.takeIf(String::isNotBlank)
 
     init {
         require(this.cookies.isNotEmpty()) { "A cookie session cannot be empty." }
@@ -9,5 +13,5 @@ class CookieSession(cookies: Map<String, String>) {
     }
 
     override fun toString(): String =
-        "CookieSession(cookieNames=${cookies.keys.sorted()})"
+        "CookieSession(username=$username, cookieNames=${cookies.keys.sorted()})"
 }

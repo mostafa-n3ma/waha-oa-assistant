@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.presentation.login
 
 import com.mostafanema.wahaoa.domain.model.CaptchaImage
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 
 data class LoginUiState(
     val username: String = "",
@@ -11,6 +12,8 @@ data class LoginUiState(
     val isLoggingIn: Boolean = false,
     val isLoggedIn: Boolean = false,
     val errorMessage: String? = null,
+    val savedAccounts: List<SavedAccount> = emptyList(),
+    val fillSavedPassword: Boolean = true,
 ) {
     val canSubmit: Boolean
         get() = username.isNotBlank() &&

@@ -23,8 +23,14 @@ internal interface ApplicationDao {
     @Query("SELECT * FROM applications ORDER BY completedTime DESC, runId DESC")
     fun observeAll(): Flow<List<ApplicationWithPeriods>>
 
-    @Query("SELECT runId FROM applications")
-    suspend fun getRunIds(): List<String>
+    @Query("SELECT runId FROM applications WHERE sourceAccountUsername = :accountUsername")
+    suspend fun getRunIds(accountUsername: String): List<String>
+
+    @Query(
+        "UPDATE applications SET sourceAccountUsername = :accountUsername " +
+            "WHERE sourceAccountUsername IS NULL",
+    )
+    suspend fun assignUnownedApplications(accountUsername: String): Int
 
     @Query("DELETE FROM applications WHERE runId = processKeyId")
     suspend fun removeMalformedLegacyRows(): Int
@@ -35,9 +41,26 @@ internal interface ApplicationDao {
     @Query("UPDATE applications SET employeeName = :employeeName WHERE runId = :runId")
     suspend fun updateEmployeeName(runId: String, employeeName: String)
 
+    @Query(
+        """
+        UPDATE applications
+        SET detailsState = 'METADATA_ONLY'
+        WHERE type = 'URGENT_WORK'
+          AND detailsState = 'COMPLETE'
+          AND NOT EXISTS (
+              SELECT 1 FROM application_activity_periods periods
+              WHERE periods.runId = applications.runId
+          )
+        """,
+    )
+    suspend fun resetUrgentDetailsMissingPeriods(): Int
+
     @Transaction
-    @Query("SELECT * FROM applications WHERE detailsState != 'COMPLETE'")
-    suspend fun getIncomplete(): List<ApplicationWithPeriods>
+    @Query(
+        "SELECT * FROM applications WHERE detailsState != 'COMPLETE' " +
+            "AND sourceAccountUsername = :accountUsername",
+    )
+    suspend fun getIncomplete(accountUsername: String): List<ApplicationWithPeriods>
 
     @Query("SELECT * FROM applications WHERE runId IN (:runIds)")
     suspend fun getApplications(runIds: List<String>): List<ApplicationEntity>
@@ -60,8 +83,14 @@ internal interface ApplicationDao {
     @Query("DELETE FROM applications WHERE runId = :runId")
     suspend fun delete(runId: String)
 
-    @Query("DELETE FROM applications WHERE runId NOT IN (:remoteRunIds)")
-    suspend fun deleteMissing(remoteRunIds: Set<String>): Int
+    @Query(
+        "DELETE FROM applications WHERE sourceAccountUsername = :accountUsername " +
+            "AND runId NOT IN (:remoteRunIds)",
+    )
+    suspend fun deleteMissing(accountUsername: String, remoteRunIds: Set<String>): Int
+
+    @Query("DELETE FROM applications WHERE sourceAccountUsername = :accountUsername")
+    suspend fun deleteForAccount(accountUsername: String): Int
 
     @Query("DELETE FROM applications")
     suspend fun deleteAll(): Int

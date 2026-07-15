@@ -67,7 +67,7 @@ internal class AuthRepositoryImpl(
             .get(Url(OaEndpoints.AUTHENTICATED_HOME))
             .associate { cookie -> cookie.name to cookie.value }
         check(cookies.isNotEmpty()) { "The OA server did not return an authenticated session." }
-        CookieSession(cookies)
+        CookieSession(cookies = cookies, username = request.username)
     }
 
     override suspend fun isSessionValid(): Boolean = runCatching {

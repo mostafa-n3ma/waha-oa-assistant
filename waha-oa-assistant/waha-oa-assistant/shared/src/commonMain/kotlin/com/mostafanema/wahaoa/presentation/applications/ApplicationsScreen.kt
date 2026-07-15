@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationType
 import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -56,11 +57,13 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ApplicationsRoute(
     type: ApplicationType,
+    activeUsername: String?,
     onBack: () -> Unit,
     onSessionExpired: () -> Unit,
     viewModel: ApplicationsViewModel = koinViewModel(),
 ) {
     val cachedApplications by viewModel.applications.collectAsStateWithLifecycle()
+    val savedAccounts by viewModel.savedAccounts.collectAsStateWithLifecycle()
     val deletingRunId by viewModel.deletingRunId.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingDelete by remember { mutableStateOf<OaApplication?>(null) }
@@ -94,6 +97,8 @@ fun ApplicationsRoute(
     ApplicationsScreen(
         type = type,
         applications = applications,
+        savedAccounts = savedAccounts,
+        activeUsername = activeUsername,
         periodLabel = "${period.start} - ${period.endInclusive}",
         onBack = onBack,
         deletingRunId = deletingRunId,
@@ -132,6 +137,8 @@ fun ApplicationsRoute(
 fun ApplicationsScreen(
     type: ApplicationType,
     applications: List<OaApplication>,
+    savedAccounts: List<SavedAccount>,
+    activeUsername: String?,
     periodLabel: String,
     onBack: () -> Unit,
     deletingRunId: String? = null,
@@ -216,6 +223,17 @@ fun ApplicationsScreen(
                             ) { application ->
                                 ApplicationItem(
                                     application = application,
+                                    account = savedAccounts.firstOrNull {
+                                        it.username.equals(
+                                            application.sourceAccountUsername,
+                                            ignoreCase = true,
+                                        )
+                                    },
+                                    canDelete = application.sourceAccountUsername == null ||
+                                        application.sourceAccountUsername.equals(
+                                            activeUsername,
+                                            ignoreCase = true,
+                                        ),
                                     isDeleting = deletingRunId == application.runId,
                                     onDelete = { onDelete(application) },
                                 )
@@ -256,6 +274,8 @@ private fun StatusGroupHeader(bucket: ApplicationBucket, count: Int) {
 @Composable
 private fun ApplicationItem(
     application: OaApplication,
+    account: SavedAccount?,
+    canDelete: Boolean,
     isDeleting: Boolean,
     onDelete: () -> Unit,
 ) {
@@ -276,6 +296,7 @@ private fun ApplicationItem(
                     verticalAlignment = Alignment.Top,
                 ) {
                     ApplicationField("ID", application.runId, Modifier.weight(0.7f))
+                    AccountBadge(application, account)
                     if (application.type == ApplicationType.URGENT_WORK) {
                         ApplicationField(
                             "Confirmation file",
@@ -302,7 +323,7 @@ private fun ApplicationItem(
                     ApplicationField("Start date", startDate.displayValue(), Modifier.weight(1f))
                     ApplicationField("End date", endDate.displayEndValue(startDate), Modifier.weight(1f))
                     ApplicationField("Status", application.displayStatus(), Modifier.weight(1.5f))
-                    if (application.bucket == ApplicationBucket.TODO) {
+                    if (application.bucket == ApplicationBucket.TODO && canDelete) {
                         DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
                     }
                 }
@@ -315,6 +336,7 @@ private fun ApplicationItem(
                         ApplicationField("ID", application.runId, Modifier.weight(1f))
                         ApplicationField("Status", application.displayStatus(), Modifier.weight(1.4f))
                     }
+                    AccountBadge(application, account)
                     if (application.type == ApplicationType.URGENT_WORK) {
                         ApplicationField("Confirmation file", application.confirmationFileName())
                         ApplicationField("Annex file", application.annexFileName())
@@ -332,7 +354,7 @@ private fun ApplicationItem(
                         ApplicationField("Start date", startDate.displayValue(), Modifier.weight(1f))
                         ApplicationField("End date", endDate.displayEndValue(startDate), Modifier.weight(1f))
                     }
-                    if (application.bucket == ApplicationBucket.TODO) {
+                    if (application.bucket == ApplicationBucket.TODO && canDelete) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
                         }
@@ -340,6 +362,42 @@ private fun ApplicationItem(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccountBadge(
+    application: OaApplication,
+    account: SavedAccount?,
+) {
+    val accountName = application.sourceAccountUsername
+    val label = application.sponsor
+        ?.trim()
+        ?.substringBefore(' ')
+        ?.substringBefore('.')
+        ?.takeIf(String::isNotBlank)
+        ?: accountName?.substringBefore('.')?.replaceFirstChar { it.uppercase() }
+        ?: "Unknown"
+    val background = account?.badgeColor
+        ?.takeIf { it != 0 }
+        ?.let(::Color)
+        ?: MaterialTheme.colorScheme.surfaceVariant
+    val foreground = if (account?.badgeColor != null && account.badgeColor != 0) {
+        Color.White
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = background,
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            color = foreground,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 

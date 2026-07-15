@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.data.network
 
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
+import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
 import io.ktor.client.plugins.cookies.CookiesStorage
 import io.ktor.http.Cookie
@@ -10,8 +11,8 @@ import kotlinx.coroutines.sync.withLock
 
 internal class SessionCookiesStorage(
     private val sessionDataSource: CookieSessionDataSource,
-) : CookiesStorage {
-    private val delegate = AcceptAllCookiesStorage()
+) : CookiesStorage, RuntimeCookieStore {
+    private var delegate = AcceptAllCookiesStorage()
     private val restoreMutex = Mutex()
     private var isRestored = false
 
@@ -27,6 +28,14 @@ internal class SessionCookiesStorage(
 
     override fun close() {
         delegate.close()
+    }
+
+    override suspend fun clearRuntimeCookies() {
+        restoreMutex.withLock {
+            delegate.close()
+            delegate = AcceptAllCookiesStorage()
+            isRestored = true
+        }
     }
 
     private suspend fun restoreIfNeeded() {

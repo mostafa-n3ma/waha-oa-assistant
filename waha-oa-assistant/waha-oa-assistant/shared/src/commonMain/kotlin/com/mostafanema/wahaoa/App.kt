@@ -61,6 +61,8 @@ fun App() {
     val destination by viewModel.destination.collectAsStateWithLifecycle()
     val selectedApplicationType by viewModel.selectedApplicationType.collectAsStateWithLifecycle()
     val dashboardRefreshVersion by viewModel.dashboardRefreshVersion.collectAsStateWithLifecycle()
+    val activeUsername by viewModel.activeUsername.collectAsStateWithLifecycle()
+    val prefillSavedAccount by viewModel.prefillSavedAccount.collectAsStateWithLifecycle()
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
     ) {
@@ -71,10 +73,16 @@ fun App() {
             ) {
                 CircularProgressIndicator()
             }
-            AppDestination.LOGIN -> LoginRoute(onLoginSuccess = viewModel::onLoggedIn)
+            AppDestination.LOGIN -> LoginRoute(
+                prefillSavedAccount = prefillSavedAccount,
+                onLoginSuccess = viewModel::onLoggedIn,
+            )
             AppDestination.HOME -> HomeRoute(
                 refreshVersion = dashboardRefreshVersion,
+                activeUsername = activeUsername,
                 onSessionExpired = viewModel::onSessionExpired,
+                onSwitchAccount = viewModel::switchAccount,
+                onSignOut = viewModel::signOut,
                 onApplicationTypeSelected = viewModel::openApplications,
                 onNewAnnualLeave = viewModel::openAnnualLeave,
                 onNewOvertime = viewModel::openOvertime,
@@ -82,6 +90,7 @@ fun App() {
             )
             AppDestination.APPLICATIONS -> ApplicationsRoute(
                 type = selectedApplicationType,
+                activeUsername = activeUsername,
                 onBack = viewModel::returnHome,
                 onSessionExpired = viewModel::onSessionExpired,
             )
@@ -113,6 +122,8 @@ private fun LoginPreview() {
             onUsernameChanged = {},
             onPasswordChanged = {},
             onVerificationCodeChanged = {},
+            onSavedAccountSelected = {},
+            onFillSavedPasswordChanged = {},
             onRefreshCaptcha = {},
             onLogin = {},
         )

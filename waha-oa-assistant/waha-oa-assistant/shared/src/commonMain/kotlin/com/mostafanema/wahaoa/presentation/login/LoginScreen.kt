@@ -24,9 +24,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,23 +51,30 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LoginRoute(
-    onLoginSuccess: () -> Unit,
+    prefillSavedAccount: Boolean,
+    onLoginSuccess: (String) -> Unit,
     viewModel: LoginViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(prefillSavedAccount) {
+        viewModel.prepareForLogin(prefillSavedAccount)
+    }
     LaunchedEffect(state.isLoggedIn) {
-        if (state.isLoggedIn) onLoginSuccess()
+        if (state.isLoggedIn) onLoginSuccess(state.username.trim())
     }
     LoginScreen(
         state = state,
         onUsernameChanged = viewModel::onUsernameChanged,
         onPasswordChanged = viewModel::onPasswordChanged,
         onVerificationCodeChanged = viewModel::onVerificationCodeChanged,
+        onSavedAccountSelected = viewModel::onSavedAccountSelected,
+        onFillSavedPasswordChanged = viewModel::onFillSavedPasswordChanged,
         onRefreshCaptcha = viewModel::refreshCaptcha,
         onLogin = viewModel::login,
     )
@@ -75,10 +86,13 @@ fun LoginScreen(
     onUsernameChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
     onVerificationCodeChanged: (String) -> Unit,
+    onSavedAccountSelected: (SavedAccount) -> Unit,
+    onFillSavedPasswordChanged: (Boolean) -> Unit,
     onRefreshCaptcha: () -> Unit,
     onLogin: () -> Unit,
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
+    var accountsExpanded by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -106,6 +120,53 @@ fun LoginScreen(
             )
 
             Spacer(Modifier.height(4.dp))
+
+            if (state.savedAccounts.isNotEmpty()) {
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { accountsExpanded = true },
+                        enabled = !state.isLoggingIn,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(6.dp),
+                    ) {
+                        Text(
+                            text = state.username.takeIf(String::isNotBlank)
+                                ?: "Choose a recent account",
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text("\u25BE")
+                    }
+                    DropdownMenu(
+                        expanded = accountsExpanded,
+                        onDismissRequest = { accountsExpanded = false },
+                    ) {
+                        state.savedAccounts.forEach { account ->
+                            DropdownMenuItem(
+                                text = { Text(account.username) },
+                                onClick = {
+                                    accountsExpanded = false
+                                    onSavedAccountSelected(account)
+                                },
+                            )
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Fill saved password",
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Switch(
+                        checked = state.fillSavedPassword,
+                        onCheckedChange = onFillSavedPasswordChanged,
+                        enabled = !state.isLoggingIn,
+                    )
+                }
+            }
 
             OutlinedTextField(
                 value = state.username,

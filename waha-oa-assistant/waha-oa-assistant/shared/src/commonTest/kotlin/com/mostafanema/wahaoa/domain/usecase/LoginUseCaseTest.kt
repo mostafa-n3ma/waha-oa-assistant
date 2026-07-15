@@ -4,7 +4,11 @@ import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.model.CaptchaImage
 import com.mostafanema.wahaoa.domain.model.CookieSession
 import com.mostafanema.wahaoa.domain.model.LoginRequest
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
+import com.mostafanema.wahaoa.domain.repository.SavedAccountRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -19,7 +23,7 @@ class LoginUseCaseTest {
     fun captchaIsLoadedFromRepository() = runTest {
         val captcha = CaptchaImage(byteArrayOf(1, 2, 3))
         val repository = FakeAuthRepository(captchaResult = Result.success(captcha))
-        val useCase = LoginUseCase(repository, FakeCookieSessionDataSource())
+        val useCase = LoginUseCase(repository, FakeCookieSessionDataSource(), FakeSavedAccountRepository())
 
         val result = useCase.getCaptcha()
 
@@ -32,7 +36,8 @@ class LoginUseCaseTest {
         val session = CookieSession(mapOf("PHPSESSID" to "session-value"))
         val repository = FakeAuthRepository(loginResult = Result.success(session))
         val sessionDataSource = FakeCookieSessionDataSource()
-        val useCase = LoginUseCase(repository, sessionDataSource)
+        val accountRepository = FakeSavedAccountRepository()
+        val useCase = LoginUseCase(repository, sessionDataSource, accountRepository)
 
         val result = useCase(
             username = " mostafa.n3ma ",
@@ -40,8 +45,10 @@ class LoginUseCaseTest {
             verificationCode = " 45hw ",
         )
 
-        assertSame(session, result.getOrThrow())
-        assertSame(session, sessionDataSource.session)
+        assertEquals("mostafa.n3ma", result.getOrThrow().username)
+        assertEquals("mostafa.n3ma", sessionDataSource.session?.username)
+        assertEquals("mostafa.n3ma", accountRepository.savedAccount?.username)
+        assertEquals("password", accountRepository.savedAccount?.password)
         assertEquals("mostafa.n3ma", repository.lastLoginRequest?.username)
         assertEquals("45hw", repository.lastLoginRequest?.verificationCode)
     }
@@ -52,7 +59,7 @@ class LoginUseCaseTest {
             loginResult = Result.failure(IllegalStateException("Invalid CAPTCHA")),
         )
         val sessionDataSource = FakeCookieSessionDataSource()
-        val useCase = LoginUseCase(repository, sessionDataSource)
+        val useCase = LoginUseCase(repository, sessionDataSource, FakeSavedAccountRepository())
 
         val result = useCase("user", "password", "wrong")
 
@@ -63,12 +70,22 @@ class LoginUseCaseTest {
     @Test
     fun blankInputFailsBeforeCallingRepository() = runTest {
         val repository = FakeAuthRepository()
-        val useCase = LoginUseCase(repository, FakeCookieSessionDataSource())
+        val useCase = LoginUseCase(repository, FakeCookieSessionDataSource(), FakeSavedAccountRepository())
 
         val result = useCase("", "password", "code")
 
         assertIs<IllegalArgumentException>(result.exceptionOrNull())
         assertNull(repository.lastLoginRequest)
+    }
+}
+
+private class FakeSavedAccountRepository : SavedAccountRepository {
+    var savedAccount: SavedAccount? = null
+
+    override fun observeAccounts(): Flow<List<SavedAccount>> = flowOf(emptyList())
+
+    override suspend fun saveAccount(account: SavedAccount) {
+        savedAccount = account
     }
 }
 

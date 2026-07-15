@@ -3,6 +3,7 @@ package com.mostafanema.wahaoa.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
+import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.model.ApplicationType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ enum class AppDestination {
 class AppViewModel(
     private val sessionDataSource: CookieSessionDataSource,
     private val authRepository: AuthRepository,
+    private val runtimeCookieStore: RuntimeCookieStore,
 ) : ViewModel() {
     private val _destination = MutableStateFlow(AppDestination.LOADING)
     val destination: StateFlow<AppDestination> = _destination.asStateFlow()
@@ -30,28 +32,44 @@ class AppViewModel(
     val selectedApplicationType: StateFlow<ApplicationType> = _selectedApplicationType.asStateFlow()
     private val _dashboardRefreshVersion = MutableStateFlow(0L)
     val dashboardRefreshVersion: StateFlow<Long> = _dashboardRefreshVersion.asStateFlow()
+    private val _activeUsername = MutableStateFlow<String?>(null)
+    val activeUsername: StateFlow<String?> = _activeUsername.asStateFlow()
+    private val _prefillSavedAccount = MutableStateFlow(true)
+    val prefillSavedAccount: StateFlow<Boolean> = _prefillSavedAccount.asStateFlow()
 
     init {
         viewModelScope.launch {
-            val hasSavedSession = !sessionDataSource.getSession()?.cookies.isNullOrEmpty()
+            val session = sessionDataSource.getSession()
+            val hasSavedSession = !session?.cookies.isNullOrEmpty()
             _destination.value = if (!hasSavedSession || !authRepository.isSessionValid()) {
-                if (hasSavedSession) sessionDataSource.clearSession()
+                if (hasSavedSession) {
+                    sessionDataSource.clearSession()
+                    runtimeCookieStore.clearRuntimeCookies()
+                }
                 AppDestination.LOGIN
             } else {
+                _activeUsername.value = session.username
                 AppDestination.HOME
             }
         }
     }
 
-    fun onLoggedIn() {
+    fun onLoggedIn(username: String) {
+        _activeUsername.value = username
+        _dashboardRefreshVersion.value++
         _destination.value = AppDestination.HOME
     }
 
     fun onSessionExpired() {
-        viewModelScope.launch {
-            sessionDataSource.clearSession()
-            _destination.value = AppDestination.LOGIN
-        }
+        endSession(prefillSavedAccount = true)
+    }
+
+    fun switchAccount() {
+        endSession(prefillSavedAccount = true)
+    }
+
+    fun signOut() {
+        endSession(prefillSavedAccount = false)
     }
 
     fun openApplications(type: ApplicationType) {
@@ -80,4 +98,14 @@ class AppViewModel(
         _destination.value = AppDestination.URGENT_WORK
     }
 
+    private fun endSession(prefillSavedAccount: Boolean) {
+        viewModelScope.launch {
+            _destination.value = AppDestination.LOADING
+            sessionDataSource.clearSession()
+            runtimeCookieStore.clearRuntimeCookies()
+            _activeUsername.value = null
+            _prefillSavedAccount.value = prefillSavedAccount
+            _destination.value = AppDestination.LOGIN
+        }
+    }
 }

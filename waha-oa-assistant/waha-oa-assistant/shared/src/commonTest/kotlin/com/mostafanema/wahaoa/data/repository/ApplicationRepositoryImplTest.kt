@@ -1,11 +1,13 @@
 package com.mostafanema.wahaoa.data.repository
 
 import com.mostafanema.wahaoa.domain.datasource.ApplicationLocalDataSource
+import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.datasource.ApplicationPage
 import com.mostafanema.wahaoa.domain.datasource.ApplicationRemoteDataSource
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationDetailsState
 import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.model.CookieSession
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -24,7 +26,7 @@ class ApplicationRepositoryImplTest {
                 3 to listOf(application("8")),
             ),
         )
-        val repository = ApplicationRepositoryImpl(local, remote)
+        val repository = ApplicationRepositoryImpl(local, remote, FakeCookieSessionDataSource())
 
         val result = repository.syncApplications().getOrThrow()
 
@@ -44,10 +46,49 @@ class ApplicationRepositoryImplTest {
         )
         val remote = FakeRemoteDataSource(pages = mapOf(1 to listOf(application("10"))))
 
-        val result = ApplicationRepositoryImpl(local, remote).syncApplications().getOrThrow()
+        val result = ApplicationRepositoryImpl(
+            local,
+            remote,
+            FakeCookieSessionDataSource(),
+        ).syncApplications().getOrThrow()
 
         assertEquals(1, result.removedCount)
-        assertEquals(setOf("10"), local.getRunIds())
+        assertEquals(setOf("10"), local.getRunIds("test.account"))
+    }
+
+    @Test
+    fun completedRowWinsWhenOaAlsoReturnsTheRunInAnEarlierBucket() {
+        val run = application("165001").copy(flowId = "165")
+
+        val selected = listOf(
+            run.copy(bucket = ApplicationBucket.TRACKING),
+            run.copy(bucket = ApplicationBucket.HAVE_DONE),
+            run.copy(bucket = ApplicationBucket.TODO),
+        ).preferMostAdvancedBucket().single()
+
+        assertEquals(ApplicationBucket.HAVE_DONE, selected.bucket)
+    }
+
+    @Test
+    fun syncKeepsApplicationsCachedByAnotherAccount() = runTest {
+        val teammate = application("teammate-run").copy(
+            sourceAccountUsername = "team.account",
+            detailsState = ApplicationDetailsState.COMPLETE,
+        )
+        val staleCurrent = application("stale-current").copy(
+            sourceAccountUsername = "test.account",
+            detailsState = ApplicationDetailsState.COMPLETE,
+        )
+        val local = FakeLocalDataSource(mutableListOf(teammate, staleCurrent))
+        val remote = FakeRemoteDataSource(pages = mapOf(1 to listOf(application("current-run"))))
+
+        ApplicationRepositoryImpl(
+            local,
+            remote,
+            FakeCookieSessionDataSource(),
+        ).syncApplications().getOrThrow()
+
+        assertEquals(setOf("teammate-run", "current-run"), local.allRunIds())
     }
 
     private fun application(runId: String) = OaApplication(
@@ -66,14 +107,42 @@ class ApplicationRepositoryImplTest {
         override fun observeAll(): Flow<List<OaApplication>> = flowOf(cache)
         override suspend fun removeMalformedLegacyRows(): Int = 0
         override suspend fun repairMissingEmployeeNames(): Int = 0
-        override suspend fun getRunIds(): Set<String> = cache.mapTo(mutableSetOf(), OaApplication::runId)
-        override suspend fun getIncomplete(): List<OaApplication> =
-            cache.filter { it.detailsState != ApplicationDetailsState.COMPLETE }
+        override suspend fun resetUrgentDetailsMissingPeriods(): Int = 0
+        override suspend fun assignUnownedApplications(accountUsername: String): Int {
+            var assigned = 0
+            cache.indices.forEach { index ->
+                if (cache[index].sourceAccountUsername == null) {
+                    cache[index] = cache[index].copy(sourceAccountUsername = accountUsername)
+                    assigned++
+                }
+            }
+            return assigned
+        }
+        override suspend fun getRunIds(accountUsername: String): Set<String> =
+            cache.filter { it.sourceAccountUsername == accountUsername }
+                .mapTo(mutableSetOf(), OaApplication::runId)
+        override suspend fun getIncomplete(accountUsername: String): List<OaApplication> =
+            cache.filter {
+                it.sourceAccountUsername == accountUsername &&
+                    it.detailsState != ApplicationDetailsState.COMPLETE
+            }
 
         override suspend fun upsertMetadata(applications: List<OaApplication>) {
             applications.forEach { incoming ->
                 val index = cache.indexOfFirst { it.runId == incoming.runId }
-                if (index < 0) cache += incoming
+                if (index < 0) {
+                    cache += incoming
+                } else {
+                    val existing = cache[index]
+                    cache[index] = if (existing.detailsState == ApplicationDetailsState.COMPLETE) {
+                        existing.copy(
+                            bucket = incoming.bucket,
+                            sourceAccountUsername = incoming.sourceAccountUsername,
+                        )
+                    } else {
+                        incoming
+                    }
+                }
             }
         }
 
@@ -87,11 +156,32 @@ class ApplicationRepositoryImplTest {
             cache.removeAll { it.runId == runId }
         }
 
-        override suspend fun reconcileRunIds(remoteRunIds: Set<String>): Int {
+        override suspend fun reconcileRunIds(
+            accountUsername: String,
+            remoteRunIds: Set<String>,
+        ): Int {
             val previousSize = cache.size
-            cache.removeAll { it.runId !in remoteRunIds }
+            cache.removeAll {
+                it.sourceAccountUsername == accountUsername && it.runId !in remoteRunIds
+            }
             return previousSize - cache.size
         }
+
+        override suspend fun clear() {
+            cache.clear()
+        }
+
+        fun allRunIds(): Set<String> = cache.mapTo(mutableSetOf(), OaApplication::runId)
+    }
+
+    private class FakeCookieSessionDataSource : CookieSessionDataSource {
+        override suspend fun getSession(): CookieSession = CookieSession(
+            cookies = mapOf("PHPSESSID" to "test"),
+            username = "test.account",
+        )
+
+        override suspend fun saveSession(session: CookieSession) = Unit
+        override suspend fun clearSession() = Unit
     }
 
     private class FakeRemoteDataSource(

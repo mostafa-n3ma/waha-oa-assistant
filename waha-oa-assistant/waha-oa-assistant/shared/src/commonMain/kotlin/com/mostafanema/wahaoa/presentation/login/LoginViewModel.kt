@@ -2,7 +2,9 @@ package com.mostafanema.wahaoa.presentation.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 import com.mostafanema.wahaoa.domain.usecase.LoginUseCase
+import com.mostafanema.wahaoa.domain.usecase.ObserveSavedAccountsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,11 +13,51 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
+    observeSavedAccountsUseCase: ObserveSavedAccountsUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
+    private var prefillRecentAccount = true
+
     init {
+        viewModelScope.launch {
+            observeSavedAccountsUseCase().collect { accounts ->
+                _uiState.update { state ->
+                    val recent = accounts.firstOrNull()
+                    val shouldPrefill = prefillRecentAccount && state.username.isBlank()
+                    state.copy(
+                        savedAccounts = accounts,
+                        username = if (shouldPrefill) recent?.username.orEmpty() else state.username,
+                        password = if (shouldPrefill && state.fillSavedPassword) {
+                            recent?.password.orEmpty()
+                        } else {
+                            state.password
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    fun prepareForLogin(prefillSavedAccount: Boolean) {
+        prefillRecentAccount = prefillSavedAccount
+        val recent = _uiState.value.savedAccounts.firstOrNull()
+        _uiState.update { state ->
+            state.copy(
+                username = if (prefillSavedAccount) recent?.username.orEmpty() else "",
+                password = if (prefillSavedAccount && state.fillSavedPassword) {
+                    recent?.password.orEmpty()
+                } else {
+                    ""
+                },
+                verificationCode = "",
+                captchaImage = null,
+                isLoggingIn = false,
+                isLoggedIn = false,
+                errorMessage = null,
+            )
+        }
         refreshCaptcha()
     }
 
@@ -29,6 +71,32 @@ class LoginViewModel(
 
     fun onVerificationCodeChanged(value: String) {
         _uiState.update { it.copy(verificationCode = value, errorMessage = null) }
+    }
+
+    fun onSavedAccountSelected(account: SavedAccount) {
+        prefillRecentAccount = false
+        _uiState.update {
+            it.copy(
+                username = account.username,
+                password = if (it.fillSavedPassword) account.password else "",
+                verificationCode = "",
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun onFillSavedPasswordChanged(enabled: Boolean) {
+        _uiState.update { state ->
+            val savedPassword = state.savedAccounts
+                .firstOrNull { it.username.equals(state.username, ignoreCase = true) }
+                ?.password
+                .orEmpty()
+            state.copy(
+                fillSavedPassword = enabled,
+                password = if (enabled) savedPassword else "",
+                errorMessage = null,
+            )
+        }
     }
 
     fun refreshCaptcha() {

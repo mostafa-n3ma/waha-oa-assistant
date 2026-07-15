@@ -17,6 +17,7 @@ internal data class ApplicationEntity(
     val workName: String,
     val flowStatus: String?,
     val sponsor: String?,
+    val sourceAccountUsername: String?,
     val sponsorDepartment: String?,
     val workStep: String?,
     val completedTime: String?,

@@ -4,19 +4,27 @@ import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import androidx.room.migration.Migration
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.Dispatchers
 
 internal const val DATABASE_FILE_NAME = "waha_oa.db"
 
 @Database(
-    entities = [ApplicationEntity::class, ApplicationActivityPeriodEntity::class],
-    version = 1,
+    entities = [
+        ApplicationEntity::class,
+        ApplicationActivityPeriodEntity::class,
+        SavedAccountEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 @ConstructedBy(WahaDatabaseConstructor::class)
 internal abstract class WahaDatabase : RoomDatabase() {
     abstract fun applicationDao(): ApplicationDao
+    abstract fun savedAccountDao(): SavedAccountDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")
@@ -27,6 +35,24 @@ internal expect object WahaDatabaseConstructor : RoomDatabaseConstructor<WahaDat
 internal fun buildWahaDatabase(
     builder: RoomDatabase.Builder<WahaDatabase>,
 ): WahaDatabase = builder
+    .addMigrations(MIGRATION_1_2)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.Default)
     .build()
+
+internal val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS saved_accounts (
+                username TEXT NOT NULL,
+                password TEXT NOT NULL,
+                lastUsedAt INTEGER NOT NULL,
+                badgeColor INTEGER NOT NULL,
+                PRIMARY KEY(username)
+            )
+            """.trimIndent(),
+        )
+        connection.execSQL("ALTER TABLE applications ADD COLUMN sourceAccountUsername TEXT")
+    }
+}

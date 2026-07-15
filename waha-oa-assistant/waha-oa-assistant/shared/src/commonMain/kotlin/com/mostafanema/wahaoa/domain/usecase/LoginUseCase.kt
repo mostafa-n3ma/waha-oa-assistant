@@ -4,11 +4,15 @@ import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.model.CaptchaImage
 import com.mostafanema.wahaoa.domain.model.CookieSession
 import com.mostafanema.wahaoa.domain.model.LoginRequest
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
+import com.mostafanema.wahaoa.domain.repository.SavedAccountRepository
+import kotlin.time.Clock
 
 class LoginUseCase(
     private val authRepository: AuthRepository,
     private val cookieSessionDataSource: CookieSessionDataSource,
+    private val savedAccountRepository: SavedAccountRepository,
 ) {
     suspend fun getCaptcha(): Result<CaptchaImage> = authRepository.getCaptcha()
 
@@ -27,8 +31,19 @@ class LoginUseCase(
         return authRepository.login(request).fold(
             onSuccess = { session ->
                 runCatching {
-                    cookieSessionDataSource.saveSession(session)
-                    session
+                    val authenticatedSession = CookieSession(
+                        cookies = session.cookies,
+                        username = request.username,
+                    )
+                    cookieSessionDataSource.saveSession(authenticatedSession)
+                    savedAccountRepository.saveAccount(
+                        SavedAccount(
+                            username = request.username,
+                            password = request.password,
+                            lastUsedAt = Clock.System.now().toEpochMilliseconds(),
+                        ),
+                    )
+                    authenticatedSession
                 }
             },
             onFailure = { error -> Result.failure(error) },

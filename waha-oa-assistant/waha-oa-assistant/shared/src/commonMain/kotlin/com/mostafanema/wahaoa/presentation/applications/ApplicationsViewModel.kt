@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mostafanema.wahaoa.domain.model.SessionExpiredException
 import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.model.SavedAccount
 import com.mostafanema.wahaoa.domain.usecase.DeleteApplicationDraftUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveApplicationsUseCase
+import com.mostafanema.wahaoa.domain.usecase.ObserveSavedAccountsUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -24,9 +26,17 @@ sealed interface ApplicationDeleteEvent {
 
 class ApplicationsViewModel(
     observeApplications: ObserveApplicationsUseCase,
+    observeSavedAccounts: ObserveSavedAccountsUseCase,
     private val deleteApplicationDraft: DeleteApplicationDraftUseCase,
 ) : ViewModel() {
     val applications: StateFlow<List<OaApplication>> = observeApplications()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList(),
+        )
+
+    val savedAccounts: StateFlow<List<SavedAccount>> = observeSavedAccounts()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

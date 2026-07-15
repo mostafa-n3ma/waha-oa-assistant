@@ -14,15 +14,18 @@ import com.mostafanema.wahaoa.data.repository.AuthRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AnnualLeaveRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.EmployeeRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.OvertimeRepositoryImpl
+import com.mostafanema.wahaoa.data.repository.SavedAccountRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.UrgentWorkRepositoryImpl
 import com.mostafanema.wahaoa.domain.datasource.ApplicationLocalDataSource
 import com.mostafanema.wahaoa.domain.datasource.ApplicationRemoteDataSource
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
+import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.repository.ApplicationRepository
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.repository.AnnualLeaveRepository
 import com.mostafanema.wahaoa.domain.repository.EmployeeRepository
 import com.mostafanema.wahaoa.domain.repository.OvertimeRepository
+import com.mostafanema.wahaoa.domain.repository.SavedAccountRepository
 import com.mostafanema.wahaoa.domain.repository.UrgentWorkRepository
 import com.mostafanema.wahaoa.domain.usecase.CreateAnnualLeaveDraftUseCase
 import com.mostafanema.wahaoa.domain.usecase.GetAnnualLeaveBalanceUseCase
@@ -30,6 +33,7 @@ import com.mostafanema.wahaoa.domain.usecase.GetEmployeesUseCase
 import com.mostafanema.wahaoa.domain.usecase.LoginUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveDashboardUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveApplicationsUseCase
+import com.mostafanema.wahaoa.domain.usecase.ObserveSavedAccountsUseCase
 import com.mostafanema.wahaoa.domain.usecase.SyncApplicationsUseCase
 import com.mostafanema.wahaoa.domain.usecase.SaveAnnualLeaveDraftUseCase
 import com.mostafanema.wahaoa.domain.usecase.CreateOvertimeDraftUseCase
@@ -66,19 +70,24 @@ internal val appModule = module {
             json = get(),
         )
     }
-    single<CookiesStorage> { SessionCookiesStorage(get()) }
+    single { SessionCookiesStorage(get()) }
+    single<CookiesStorage> { get<SessionCookiesStorage>() }
+    single<RuntimeCookieStore> { get<SessionCookiesStorage>() }
     single { createOaHttpClient(get<HttpClientEngine>(), get(), get()) }
     single<WahaDatabase> { buildWahaDatabase(get()) }
     single { get<WahaDatabase>().applicationDao() }
+    single { get<WahaDatabase>().savedAccountDao() }
     single<ApplicationLocalDataSource> { RoomApplicationLocalDataSource(get()) }
     single<ApplicationRemoteDataSource> { OaApplicationRemoteDataSource(get(), get()) }
     single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
-    single<ApplicationRepository> { ApplicationRepositoryImpl(get(), get()) }
+    single<ApplicationRepository> { ApplicationRepositoryImpl(get(), get(), get()) }
     single<EmployeeRepository> { EmployeeRepositoryImpl(get()) }
     single<AnnualLeaveRepository> { AnnualLeaveRepositoryImpl(get(), get()) }
     single<OvertimeRepository> { OvertimeRepositoryImpl(get(), get()) }
     single<UrgentWorkRepository> { UrgentWorkRepositoryImpl(get(), get()) }
-    factory { LoginUseCase(get(), get()) }
+    single<SavedAccountRepository> { SavedAccountRepositoryImpl(get()) }
+    factory { LoginUseCase(get(), get(), get()) }
+    factory { ObserveSavedAccountsUseCase(get()) }
     factory { ObserveDashboardUseCase(get()) }
     factory { ObserveApplicationsUseCase(get()) }
     factory { SyncApplicationsUseCase(get()) }

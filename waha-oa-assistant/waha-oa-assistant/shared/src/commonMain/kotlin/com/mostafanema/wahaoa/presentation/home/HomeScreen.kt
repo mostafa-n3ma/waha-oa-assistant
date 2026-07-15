@@ -18,6 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,10 +29,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,7 +51,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun HomeRoute(
     refreshVersion: Long,
+    activeUsername: String?,
     onSessionExpired: () -> Unit,
+    onSwitchAccount: () -> Unit,
+    onSignOut: () -> Unit,
     onApplicationTypeSelected: (ApplicationType) -> Unit,
     onNewAnnualLeave: () -> Unit,
     onNewOvertime: () -> Unit,
@@ -61,7 +70,10 @@ fun HomeRoute(
     }
     HomeScreen(
         state = state,
+        activeUsername = activeUsername,
         onRefresh = viewModel::refresh,
+        onSwitchAccount = onSwitchAccount,
+        onSignOut = onSignOut,
         onApplicationTypeSelected = onApplicationTypeSelected,
         onNewAnnualLeave = onNewAnnualLeave,
         onNewOvertime = onNewOvertime,
@@ -72,12 +84,16 @@ fun HomeRoute(
 @Composable
 fun HomeScreen(
     state: HomeUiState,
+    activeUsername: String?,
     onRefresh: () -> Unit,
+    onSwitchAccount: () -> Unit,
+    onSignOut: () -> Unit,
     onApplicationTypeSelected: (ApplicationType) -> Unit,
     onNewAnnualLeave: () -> Unit,
     onNewOvertime: () -> Unit,
     onNewUrgentWork: () -> Unit,
 ) {
+    var accountMenuExpanded by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -109,19 +125,61 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                IconButton(onClick = onRefresh, enabled = !state.isRefreshing) {
-                    if (state.isRefreshing) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh applications",
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onRefresh, enabled = !state.isRefreshing) {
+                        if (state.isRefreshing) {
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.primary,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Refresh applications",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    Box {
+                        IconButton(onClick = { accountMenuExpanded = true }) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = "Account options",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = accountMenuExpanded,
+                            onDismissRequest = { accountMenuExpanded = false },
+                        ) {
+                            activeUsername?.let { username ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text("Signed in as", style = MaterialTheme.typography.labelSmall)
+                                            Text(username, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    },
+                                    onClick = {},
+                                    enabled = false,
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Switch account") },
+                                onClick = {
+                                    accountMenuExpanded = false
+                                    onSwitchAccount()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Sign out") },
+                                onClick = {
+                                    accountMenuExpanded = false
+                                    onSignOut()
+                                },
+                            )
+                        }
                     }
                 }
             }

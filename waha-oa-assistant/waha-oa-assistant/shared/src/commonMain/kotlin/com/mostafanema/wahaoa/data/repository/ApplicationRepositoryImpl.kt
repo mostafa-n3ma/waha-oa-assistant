@@ -2,6 +2,7 @@ package com.mostafanema.wahaoa.data.repository
 
 import com.mostafanema.wahaoa.domain.datasource.ApplicationLocalDataSource
 import com.mostafanema.wahaoa.domain.datasource.ApplicationRemoteDataSource
+import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationDetailsState
 import com.mostafanema.wahaoa.domain.model.ApplicationSyncResult
@@ -21,6 +22,7 @@ import kotlinx.coroutines.sync.withPermit
 internal class ApplicationRepositoryImpl(
     private val localDataSource: ApplicationLocalDataSource,
     private val remoteDataSource: ApplicationRemoteDataSource,
+    private val sessionDataSource: CookieSessionDataSource,
 ) : ApplicationRepository {
     override fun observeApplications(): Flow<List<OaApplication>> = localDataSource.observeAll()
 
@@ -33,6 +35,9 @@ internal class ApplicationRepositoryImpl(
     override suspend fun syncApplications(
         onProgress: (ApplicationSyncProgress) -> Unit,
     ): Result<ApplicationSyncResult> = runCatching {
+        val accountUsername = sessionDataSource.getSession()?.username
+            ?: error("The active OA session does not identify its account. Sign in again.")
+        localDataSource.assignUnownedApplications(accountUsername)
         val removedRows = localDataSource.removeMalformedLegacyRows()
         if (removedRows > 0) {
             AppLog.debug("Cache", "Removed $removedRows rows created with the old incorrect RUN_ID mapping")
@@ -41,8 +46,11 @@ internal class ApplicationRepositoryImpl(
         if (repairedNames > 0) {
             AppLog.debug("Cache", "Recovered $repairedNames employee names from cached form HTML")
         }
-        val cachedRunIds = localDataSource.getRunIds()
-        AppLog.debug("Sync", "Starting with ${cachedRunIds.size} cached application IDs")
+        val cachedRunIds = localDataSource.getRunIds(accountUsername)
+        AppLog.debug(
+            "Sync",
+            "Starting $accountUsername with ${cachedRunIds.size} cached application IDs",
+        )
         val metadata = buildList {
             ApplicationBucket.entries.forEachIndexed { index, bucket ->
                 onProgress(
@@ -55,7 +63,8 @@ internal class ApplicationRepositoryImpl(
                 addAll(fetchAllPages(bucket))
             }
         }
-            .distinctBy(OaApplication::runId)
+            .preferMostAdvancedBucket()
+            .map { it.copy(sourceAccountUsername = accountUsername) }
         val discoveredCount = metadata.count { it.runId !in cachedRunIds }
         AppLog.debug(
             "Sync",
@@ -63,12 +72,22 @@ internal class ApplicationRepositoryImpl(
         )
         onProgress(ApplicationSyncProgress("Saving application list", metadata.size, metadata.size))
         localDataSource.upsertMetadata(metadata)
-        val removedCount = localDataSource.reconcileRunIds(metadata.mapTo(mutableSetOf(), OaApplication::runId))
+        val urgentRowsReset = localDataSource.resetUrgentDetailsMissingPeriods()
+        if (urgentRowsReset > 0) {
+            AppLog.debug(
+                "Cache",
+                "Queued $urgentRowsReset urgent applications with missing dates for repair",
+            )
+        }
+        val removedCount = localDataSource.reconcileRunIds(
+            accountUsername = accountUsername,
+            remoteRunIds = metadata.mapTo(mutableSetOf(), OaApplication::runId),
+        )
         if (removedCount > 0) {
             AppLog.debug("Sync", "Removed $removedCount applications no longer present in OA")
         }
 
-        val incomplete = localDataSource.getIncomplete()
+        val incomplete = localDataSource.getIncomplete(accountUsername)
         AppLog.debug("Sync", "${incomplete.size} applications need detail parsing")
         val limiter = Semaphore(DETAIL_REQUEST_CONCURRENCY)
         val progressMutex = Mutex()
@@ -151,6 +170,18 @@ internal class ApplicationRepositoryImpl(
         const val DETAIL_REQUEST_CONCURRENCY = 5
     }
 }
+
+internal fun List<OaApplication>.preferMostAdvancedBucket(): List<OaApplication> =
+    groupBy(OaApplication::runId).values.map { matchingRows ->
+        matchingRows.maxBy { it.bucket.lifecyclePriority }
+    }
+
+private val ApplicationBucket.lifecyclePriority: Int
+    get() = when (this) {
+        ApplicationBucket.TODO -> 0
+        ApplicationBucket.TRACKING -> 1
+        ApplicationBucket.HAVE_DONE -> 2
+    }
 
 private val ApplicationBucket.displayName: String
     get() = when (this) {
