@@ -64,10 +64,6 @@ class AppViewModel(
         endSession(prefillSavedAccount = true)
     }
 
-    fun switchAccount() {
-        endSession(prefillSavedAccount = true)
-    }
-
     fun signOut() {
         endSession(prefillSavedAccount = false)
     }

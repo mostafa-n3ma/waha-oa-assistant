@@ -1,6 +1,5 @@
 package com.mostafanema.wahaoa
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,30 +27,23 @@ import com.mostafanema.wahaoa.presentation.overtime.OvertimeRoute
 import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkRoute
 import org.koin.compose.viewmodel.koinViewModel
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF246B45),
-    onPrimary = Color.White,
-    secondary = Color(0xFF3E6472),
-    tertiary = Color(0xFF8A5A23),
-    background = Color(0xFFF7F8F5),
-    onBackground = Color(0xFF171A18),
-    surface = Color.White,
-    onSurface = Color(0xFF171A18),
-    surfaceVariant = Color(0xFFE7EBE6),
-    onSurfaceVariant = Color(0xFF454A46),
-)
-
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF83D3A4),
-    onPrimary = Color(0xFF082A18),
+    primary = Color(0xFF3F9B68),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF245C3D),
+    onPrimaryContainer = Color.White,
     secondary = Color(0xFFA5CDDC),
+    onSecondary = Color.White,
     tertiary = Color(0xFFF1BC7B),
+    onTertiary = Color.White,
     background = Color(0xFF111512),
-    onBackground = Color(0xFFF1F4F1),
+    onBackground = Color.White,
     surface = Color(0xFF171C18),
-    onSurface = Color(0xFFF1F4F1),
+    onSurface = Color.White,
     surfaceVariant = Color(0xFF303630),
-    onSurfaceVariant = Color(0xFFC5CBC6),
+    onSurfaceVariant = Color.White,
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color.White,
 )
 
 @Composable
@@ -64,7 +55,7 @@ fun App() {
     val activeUsername by viewModel.activeUsername.collectAsStateWithLifecycle()
     val prefillSavedAccount by viewModel.prefillSavedAccount.collectAsStateWithLifecycle()
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = DarkColors,
     ) {
         when (destination) {
             AppDestination.LOADING -> Box(
@@ -81,7 +72,6 @@ fun App() {
                 refreshVersion = dashboardRefreshVersion,
                 activeUsername = activeUsername,
                 onSessionExpired = viewModel::onSessionExpired,
-                onSwitchAccount = viewModel::switchAccount,
                 onSignOut = viewModel::signOut,
                 onApplicationTypeSelected = viewModel::openApplications,
                 onNewAnnualLeave = viewModel::openAnnualLeave,
@@ -116,7 +106,7 @@ fun App() {
 @Preview
 @Composable
 private fun LoginPreview() {
-    MaterialTheme(colorScheme = LightColors) {
+    MaterialTheme(colorScheme = DarkColors) {
         LoginScreen(
             state = LoginUiState(),
             onUsernameChanged = {},

@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mostafanema.wahaoa.util.DatePeriod
@@ -53,7 +54,6 @@ fun HomeRoute(
     refreshVersion: Long,
     activeUsername: String?,
     onSessionExpired: () -> Unit,
-    onSwitchAccount: () -> Unit,
     onSignOut: () -> Unit,
     onApplicationTypeSelected: (ApplicationType) -> Unit,
     onNewAnnualLeave: () -> Unit,
@@ -72,7 +72,6 @@ fun HomeRoute(
         state = state,
         activeUsername = activeUsername,
         onRefresh = viewModel::refresh,
-        onSwitchAccount = onSwitchAccount,
         onSignOut = onSignOut,
         onApplicationTypeSelected = onApplicationTypeSelected,
         onNewAnnualLeave = onNewAnnualLeave,
@@ -86,7 +85,6 @@ fun HomeScreen(
     state: HomeUiState,
     activeUsername: String?,
     onRefresh: () -> Unit,
-    onSwitchAccount: () -> Unit,
     onSignOut: () -> Unit,
     onApplicationTypeSelected: (ApplicationType) -> Unit,
     onNewAnnualLeave: () -> Unit,
@@ -107,25 +105,18 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth().widthIn(max = 920.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         text = "Dashboard",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    Text(
-                        text = state.summary.period.displayLabel(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onRefresh, enabled = !state.isRefreshing) {
                         if (state.isRefreshing) {
                             CircularProgressIndicator(
@@ -141,44 +132,61 @@ fun HomeScreen(
                             )
                         }
                     }
-                    Box {
-                        IconButton(onClick = { accountMenuExpanded = true }) {
-                            Icon(
-                                imageVector = Icons.Default.AccountCircle,
-                                contentDescription = "Account options",
-                                tint = MaterialTheme.colorScheme.primary,
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = state.summary.period.displayLabel(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        activeUsername?.let { username ->
+                            Text(
+                                text = username,
+                                modifier = Modifier.widthIn(max = 190.dp),
+                                color = MaterialTheme.colorScheme.onBackground,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        DropdownMenu(
-                            expanded = accountMenuExpanded,
-                            onDismissRequest = { accountMenuExpanded = false },
-                        ) {
-                            activeUsername?.let { username ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Column {
-                                            Text("Signed in as", style = MaterialTheme.typography.labelSmall)
-                                            Text(username, fontWeight = FontWeight.SemiBold)
-                                        }
-                                    },
-                                    onClick = {},
-                                    enabled = false,
+                        Box {
+                            IconButton(onClick = { accountMenuExpanded = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.AccountCircle,
+                                    contentDescription = "Account options",
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            DropdownMenuItem(
-                                text = { Text("Switch account") },
-                                onClick = {
-                                    accountMenuExpanded = false
-                                    onSwitchAccount()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Sign out") },
-                                onClick = {
-                                    accountMenuExpanded = false
-                                    onSignOut()
-                                },
-                            )
+                            DropdownMenu(
+                                expanded = accountMenuExpanded,
+                                onDismissRequest = { accountMenuExpanded = false },
+                            ) {
+                                activeUsername?.let { username ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column {
+                                                Text("Signed in as", style = MaterialTheme.typography.labelSmall)
+                                                Text(username, fontWeight = FontWeight.SemiBold)
+                                            }
+                                        },
+                                        onClick = {},
+                                        enabled = false,
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("Sign out") },
+                                    onClick = {
+                                        accountMenuExpanded = false
+                                        onSignOut()
+                                    },
+                                )
+                            }
                         }
                     }
                 }

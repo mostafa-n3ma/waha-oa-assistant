@@ -47,6 +47,7 @@ import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationType
 import com.mostafanema.wahaoa.domain.model.OaApplication
 import com.mostafanema.wahaoa.domain.model.SavedAccount
+import com.mostafanema.wahaoa.util.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -75,11 +76,7 @@ fun ApplicationsRoute(
     }
     val applications = remember(cachedApplications, type, period) {
         cachedApplications
-            .filter { application ->
-                application.type == type && application.activityPeriods.any { activity ->
-                    period.overlaps(activity.start, activity.endInclusive)
-                }
-            }
+            .filter { application -> application.isVisibleFor(type, period) }
             .newestFirst()
     }
 
@@ -457,6 +454,15 @@ private fun ApplicationBucket.groupLabel(): String = when (this) {
     ApplicationBucket.TRACKING -> "In progress"
     ApplicationBucket.HAVE_DONE -> "Completed"
 }
+
+internal fun OaApplication.isVisibleFor(
+    selectedType: ApplicationType,
+    period: DatePeriod,
+): Boolean = type == selectedType && (
+    bucket == ApplicationBucket.TODO || activityPeriods.any { activity ->
+        period.overlaps(activity.start, activity.endInclusive)
+    }
+)
 
 private fun ApplicationBucket.groupColor(): Color = when (this) {
     ApplicationBucket.TODO -> Color(0xFFB36B00)
