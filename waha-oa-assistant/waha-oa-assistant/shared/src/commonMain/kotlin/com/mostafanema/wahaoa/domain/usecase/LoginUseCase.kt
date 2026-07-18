@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.domain.usecase
 
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
+import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.model.CaptchaImage
 import com.mostafanema.wahaoa.domain.model.CookieSession
 import com.mostafanema.wahaoa.domain.model.LoginRequest
@@ -13,8 +14,15 @@ class LoginUseCase(
     private val authRepository: AuthRepository,
     private val cookieSessionDataSource: CookieSessionDataSource,
     private val savedAccountRepository: SavedAccountRepository,
+    private val runtimeCookieStore: RuntimeCookieStore,
 ) {
-    suspend fun getCaptcha(): Result<CaptchaImage> = authRepository.getCaptcha()
+    suspend fun getCaptcha(): Result<CaptchaImage> = runCatching {
+        // A CAPTCHA belongs to the server-side session that requested it. Always
+        // start a fresh session so switching OA accounts cannot reuse old cookies.
+        cookieSessionDataSource.clearSession()
+        runtimeCookieStore.clearRuntimeCookies()
+        authRepository.getCaptcha().getOrThrow()
+    }
 
     suspend operator fun invoke(
         username: String,

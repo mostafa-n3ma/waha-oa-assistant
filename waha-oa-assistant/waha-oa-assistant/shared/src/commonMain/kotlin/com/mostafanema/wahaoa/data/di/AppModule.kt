@@ -92,7 +92,7 @@ internal val appModule = module {
     single<OvertimeRepository> { OvertimeRepositoryImpl(get(), get()) }
     single<UrgentWorkRepository> { UrgentWorkRepositoryImpl(get(), get()) }
     single<SavedAccountRepository> { SavedAccountRepositoryImpl(get()) }
-    factory { LoginUseCase(get(), get(), get()) }
+    factory { LoginUseCase(get(), get(), get(), get()) }
     factory { ObserveSavedAccountsUseCase(get()) }
     factory { ObserveDashboardUseCase(get()) }
     factory { ObserveApplicationsUseCase(get()) }

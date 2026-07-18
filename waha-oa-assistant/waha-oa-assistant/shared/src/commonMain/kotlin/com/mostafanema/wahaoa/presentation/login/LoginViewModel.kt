@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
@@ -137,11 +138,19 @@ class LoginViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoggingIn = true, errorMessage = null) }
 
-            loginUseCase(
-                username = state.username,
-                password = state.password,
-                verificationCode = state.verificationCode,
-            ).fold(
+            val result = runCatching {
+                withTimeout(40_000) {
+                    loginUseCase(
+                        username = state.username,
+                        password = state.password,
+                        verificationCode = state.verificationCode,
+                    )
+                }
+            }.fold(
+                onSuccess = { it },
+                onFailure = { Result.failure(it) },
+            )
+            result.fold(
                 onSuccess = {
                     _uiState.update {
                         it.copy(

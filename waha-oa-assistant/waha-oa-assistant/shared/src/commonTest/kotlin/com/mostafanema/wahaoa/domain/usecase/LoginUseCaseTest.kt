@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.domain.usecase
 
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
+import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.model.CaptchaImage
 import com.mostafanema.wahaoa.domain.model.CookieSession
 import com.mostafanema.wahaoa.domain.model.LoginRequest
@@ -23,7 +24,12 @@ class LoginUseCaseTest {
     fun captchaIsLoadedFromRepository() = runTest {
         val captcha = CaptchaImage(byteArrayOf(1, 2, 3))
         val repository = FakeAuthRepository(captchaResult = Result.success(captcha))
-        val useCase = LoginUseCase(repository, FakeCookieSessionDataSource(), FakeSavedAccountRepository())
+        val useCase = LoginUseCase(
+            repository,
+            FakeCookieSessionDataSource(),
+            FakeSavedAccountRepository(),
+            FakeRuntimeCookieStore(),
+        )
 
         val result = useCase.getCaptcha()
 
@@ -37,7 +43,7 @@ class LoginUseCaseTest {
         val repository = FakeAuthRepository(loginResult = Result.success(session))
         val sessionDataSource = FakeCookieSessionDataSource()
         val accountRepository = FakeSavedAccountRepository()
-        val useCase = LoginUseCase(repository, sessionDataSource, accountRepository)
+        val useCase = LoginUseCase(repository, sessionDataSource, accountRepository, FakeRuntimeCookieStore())
 
         val result = useCase(
             username = " mostafa.n3ma ",
@@ -59,7 +65,12 @@ class LoginUseCaseTest {
             loginResult = Result.failure(IllegalStateException("Invalid CAPTCHA")),
         )
         val sessionDataSource = FakeCookieSessionDataSource()
-        val useCase = LoginUseCase(repository, sessionDataSource, FakeSavedAccountRepository())
+        val useCase = LoginUseCase(
+            repository,
+            sessionDataSource,
+            FakeSavedAccountRepository(),
+            FakeRuntimeCookieStore(),
+        )
 
         val result = useCase("user", "password", "wrong")
 
@@ -70,13 +81,22 @@ class LoginUseCaseTest {
     @Test
     fun blankInputFailsBeforeCallingRepository() = runTest {
         val repository = FakeAuthRepository()
-        val useCase = LoginUseCase(repository, FakeCookieSessionDataSource(), FakeSavedAccountRepository())
+        val useCase = LoginUseCase(
+            repository,
+            FakeCookieSessionDataSource(),
+            FakeSavedAccountRepository(),
+            FakeRuntimeCookieStore(),
+        )
 
         val result = useCase("", "password", "code")
 
         assertIs<IllegalArgumentException>(result.exceptionOrNull())
         assertNull(repository.lastLoginRequest)
     }
+}
+
+private class FakeRuntimeCookieStore : RuntimeCookieStore {
+    override suspend fun clearRuntimeCookies() = Unit
 }
 
 private class FakeSavedAccountRepository : SavedAccountRepository {
