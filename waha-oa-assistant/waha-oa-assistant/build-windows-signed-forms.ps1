@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $repository = $PSScriptRoot
 $dotnet = Join-Path $env:LOCALAPPDATA "Microsoft\dotnet\dotnet.exe"
 $javaHome = Join-Path $env:LOCALAPPDATA "AmazonCorretto\jdk21.0.11_10"
-$packageResources = Join-Path $repository "tools\windows-signed-capture-agent\package-resources\capture-engine"
+$packageResources = Join-Path $repository "tools\windows-signed-capture-agent\package-resources\windows\capture-engine"
 $externalBuildRoot = Join-Path $env:LOCALAPPDATA "WahaOaBuild"
 
 if (-not (Test-Path -LiteralPath $dotnet)) {

@@ -22,6 +22,7 @@ class WindowsSignedCaptureCoordinator {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _state = MutableStateFlow<CaptureProgress?>(null)
     val state = _state.asStateFlow()
+    private var pendingCaptureFolder: File? = null
 
     fun capture(application: OaApplication) {
         if (application.flowId == "165") {
@@ -64,32 +65,64 @@ class WindowsSignedCaptureCoordinator {
             message("There are no completed leave or overtime forms to capture.")
             return
         }
-        val folder = JFileChooser().apply {
+        val folder = pendingCaptureFolder ?: JFileChooser().apply {
             dialogTitle = "Choose signed PDF export folder"
             fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
         }.let { if (it.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) it.selectedFile else null } ?: return
+        pendingCaptureFolder = folder
 
         scope.launch {
             try {
+                val session = GlobalContext.get().get<CookieSessionDataSource>().getSession()
+                    ?: error("Sign in before capturing forms.")
+                val activeUsername = session.username?.takeIf(String::isNotBlank)
+                    ?: error("The signed-in account could not be identified. Sign in again.")
+                val currentAccountForms = capturable.filter { application ->
+                    application.sourceAccountUsername.isNullOrBlank() ||
+                        application.sourceAccountUsername.equals(activeUsername, ignoreCase = true)
+                }
+                val remainingAccounts = capturable
+                    .mapNotNull { it.sourceAccountUsername?.takeIf(String::isNotBlank) }
+                    .filterNot { it.equals(activeUsername, ignoreCase = true) }
+                    .distinctBy { it.lowercase() }
+                if (currentAccountForms.isEmpty()) {
+                    error(
+                        "No forms belong to $activeUsername. Sign out and log in as " +
+                            "${remainingAccounts.firstOrNull() ?: "the form creator"}.",
+                    )
+                }
                 folder.mkdirs()
-                capturable.forEachIndexed { index, application ->
+                currentAccountForms.forEachIndexed { index, application ->
                     val itemNumber = index + 1
-                    val session = requireSession(application)
                     val output = File(folder, safeName(application) + ".pdf")
                     if (!output.exists()) {
                         runEngine(application, session.cookies, output) { stage, itemFraction ->
-                            val overall = (index + (itemFraction ?: 0f)) / capturable.size.toFloat()
-                            _state.value = CaptureProgress("$itemNumber/${capturable.size} • $stage", overall)
+                            val overall = (index + (itemFraction ?: 0f)) / currentAccountForms.size.toFloat()
+                            _state.value = CaptureProgress(
+                                "$activeUsername: $itemNumber/${currentAccountForms.size} • $stage",
+                                overall,
+                            )
                         }
                     } else {
                         _state.value = CaptureProgress(
-                            "$itemNumber/${capturable.size} • Existing PDF skipped",
-                            itemNumber / capturable.size.toFloat(),
+                            "$activeUsername: $itemNumber/${currentAccountForms.size} • Existing PDF skipped",
+                            itemNumber / currentAccountForms.size.toFloat(),
                         )
                     }
                     if (index % 5 == 4) Thread.sleep(1_000)
                 }
-                message("Capture all completed. Existing PDFs were skipped.\n${folder.absolutePath}")
+                val nextAccount = remainingAccounts.firstOrNull()
+                if (nextAccount == null) {
+                    pendingCaptureFolder = null
+                    message("Capture all completed. Existing PDFs were skipped.\n${folder.absolutePath}")
+                } else {
+                    message(
+                        "Capture for $activeUsername is complete.\n\n" +
+                            "Sign out, log in as $nextAccount, then click Capture All again. " +
+                            "The same folder will be reused and existing PDFs will be skipped.\n\n" +
+                            folder.absolutePath,
+                    )
+                }
             } catch (error: Throwable) {
                 message(error.message ?: "Capture all stopped.", error = true)
             } finally {
