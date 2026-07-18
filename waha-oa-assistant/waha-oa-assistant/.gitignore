@@ -17,3 +17,13 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# Local build and capture artifacts
+**/bin/
+**/obj/
+**/publish/
+**/captures/
+**/build-gradle*.log
+
+# Superseded WinForms prototype (the Kotlin desktop module is the supported UI)
+tools/waha-signed-forms/

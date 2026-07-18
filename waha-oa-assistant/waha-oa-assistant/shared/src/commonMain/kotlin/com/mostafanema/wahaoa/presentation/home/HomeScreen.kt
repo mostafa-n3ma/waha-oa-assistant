@@ -68,6 +68,7 @@ fun HomeRoute(
     onNewUrgentWork: () -> Unit,
     onCheckOvertimeAbility: () -> Unit,
     onExportTimesheetEvents: () -> Unit,
+    readOnlySignedForms: Boolean = false,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,6 +89,7 @@ fun HomeRoute(
         onNewUrgentWork = onNewUrgentWork,
         onCheckOvertimeAbility = onCheckOvertimeAbility,
         onExportTimesheetEvents = onExportTimesheetEvents,
+        readOnlySignedForms = readOnlySignedForms,
     )
 }
 
@@ -103,6 +105,7 @@ fun HomeScreen(
     onNewUrgentWork: () -> Unit,
     onCheckOvertimeAbility: () -> Unit,
     onExportTimesheetEvents: () -> Unit,
+    readOnlySignedForms: Boolean = false,
 ) {
     var accountMenuExpanded by remember { mutableStateOf(false) }
     var quickActionsExpanded by remember { mutableStateOf(false) }
@@ -224,7 +227,7 @@ fun HomeScreen(
                     )
                 }
 
-                Box {
+                if (!readOnlySignedForms) Box {
                     TextButton(onClick = { quickActionsExpanded = true }) {
                         Text("Quick actions")
                         Icon(
@@ -258,7 +261,7 @@ fun HomeScreen(
                     }
                 }
 
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (!readOnlySignedForms) BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth >= 720.dp) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         NewApplicationButton("New annual leave", onNewAnnualLeave)

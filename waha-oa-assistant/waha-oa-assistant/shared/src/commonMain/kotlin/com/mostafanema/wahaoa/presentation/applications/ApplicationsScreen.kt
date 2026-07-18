@@ -25,12 +25,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +63,11 @@ fun ApplicationsRoute(
     activeUsername: String?,
     onBack: () -> Unit,
     onSessionExpired: () -> Unit,
+    readOnlySignedForms: Boolean = false,
+    onCaptureApplication: (OaApplication) -> Unit = {},
+    onCaptureAll: (List<OaApplication>) -> Unit = {},
+    captureStatus: String? = null,
+    captureProgress: Float? = null,
     viewModel: ApplicationsViewModel = koinViewModel(),
 ) {
     val cachedApplications by viewModel.applications.collectAsStateWithLifecycle()
@@ -74,9 +81,10 @@ fun ApplicationsRoute(
             .date
             .toTimesheetPeriod()
     }
-    val applications = remember(cachedApplications, type, period) {
+    val applications = remember(cachedApplications, type, period, readOnlySignedForms) {
         cachedApplications
             .filter { application -> application.isVisibleFor(type, period) }
+            .filter { application -> !readOnlySignedForms || application.bucket == ApplicationBucket.HAVE_DONE }
             .newestFirst()
     }
 
@@ -101,6 +109,11 @@ fun ApplicationsRoute(
         deletingRunId = deletingRunId,
         onDelete = { pendingDelete = it },
         snackbarHostState = snackbarHostState,
+        readOnlySignedForms = readOnlySignedForms,
+        onCaptureApplication = onCaptureApplication,
+        onCaptureAll = { onCaptureAll(applications) },
+        captureStatus = captureStatus,
+        captureProgress = captureProgress,
     )
 
     pendingDelete?.let { application ->
@@ -141,6 +154,11 @@ fun ApplicationsScreen(
     deletingRunId: String? = null,
     onDelete: (OaApplication) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    readOnlySignedForms: Boolean = false,
+    onCaptureApplication: (OaApplication) -> Unit = {},
+    onCaptureAll: () -> Unit = {},
+    captureStatus: String? = null,
+    captureProgress: Float? = null,
 ) {
     Box(
         modifier = Modifier
@@ -179,6 +197,35 @@ fun ApplicationsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (readOnlySignedForms && type != ApplicationType.URGENT_WORK) {
+                    Button(onClick = onCaptureAll, enabled = applications.isNotEmpty() && captureStatus == null) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Text("Capture all", modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+
+            captureStatus?.let { status ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (captureProgress == null) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        } else {
+                            LinearProgressIndicator(
+                                progress = { captureProgress.coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
             }
 
             if (applications.isEmpty()) {
@@ -199,7 +246,7 @@ fun ApplicationsScreen(
                     contentPadding = PaddingValues(bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    APPLICATION_GROUPS.forEach { bucket ->
+                    APPLICATION_GROUPS.filter { !readOnlySignedForms || it == ApplicationBucket.HAVE_DONE }.forEach { bucket ->
                         val bucketApplications = groupedApplications[bucket].orEmpty()
                         item(key = "header-${bucket.name}") {
                             StatusGroupHeader(bucket, bucketApplications.size)
@@ -233,6 +280,9 @@ fun ApplicationsScreen(
                                         ),
                                     isDeleting = deletingRunId == application.runId,
                                     onDelete = { onDelete(application) },
+                                    showCapture = readOnlySignedForms && type != ApplicationType.URGENT_WORK,
+                                    captureEnabled = captureStatus == null,
+                                    onCapture = { onCaptureApplication(application) },
                                 )
                             }
                         }
@@ -275,6 +325,9 @@ private fun ApplicationItem(
     canDelete: Boolean,
     isDeleting: Boolean,
     onDelete: () -> Unit,
+    showCapture: Boolean = false,
+    captureEnabled: Boolean = true,
+    onCapture: () -> Unit = {},
 ) {
     val startDate = application.activityPeriods.minOfOrNull { it.start }
     val endDate = application.activityPeriods.maxOfOrNull { it.endInclusive }
@@ -323,6 +376,7 @@ private fun ApplicationItem(
                     if (application.bucket == ApplicationBucket.TODO && canDelete) {
                         DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
                     }
+                    if (showCapture) CaptureButton(onCapture, captureEnabled)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -356,9 +410,20 @@ private fun ApplicationItem(
                             DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
                         }
                     }
+                    if (showCapture) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        CaptureButton(onCapture, captureEnabled)
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CaptureButton(onCapture: () -> Unit, enabled: Boolean) {
+    Button(onClick = onCapture, enabled = enabled) {
+        Icon(Icons.Default.Download, contentDescription = null)
+        Text("Capture PDF", modifier = Modifier.padding(start = 6.dp))
     }
 }
 

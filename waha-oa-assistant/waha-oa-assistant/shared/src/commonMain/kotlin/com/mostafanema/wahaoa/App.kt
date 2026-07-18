@@ -27,6 +27,7 @@ import com.mostafanema.wahaoa.presentation.eventexport.EventExportRoute
 import com.mostafanema.wahaoa.presentation.overtime.OvertimeRoute
 import com.mostafanema.wahaoa.presentation.overtimeability.OvertimeAbilityRoute
 import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkRoute
+import com.mostafanema.wahaoa.domain.model.OaApplication
 import org.koin.compose.viewmodel.koinViewModel
 
 private val DarkColors = darkColorScheme(
@@ -48,8 +49,16 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color.White,
 )
 
+enum class AppMode { FULL, SIGNED_FORMS }
+
 @Composable
-fun App() {
+fun App(
+    mode: AppMode = AppMode.FULL,
+    onCaptureApplication: (OaApplication) -> Unit = {},
+    onCaptureAll: (List<OaApplication>) -> Unit = {},
+    captureStatus: String? = null,
+    captureProgress: Float? = null,
+) {
     val viewModel: AppViewModel = koinViewModel()
     val destination by viewModel.destination.collectAsStateWithLifecycle()
     val selectedApplicationType by viewModel.selectedApplicationType.collectAsStateWithLifecycle()
@@ -81,12 +90,18 @@ fun App() {
                 onNewUrgentWork = viewModel::openUrgentWork,
                 onCheckOvertimeAbility = viewModel::openOvertimeAbility,
                 onExportTimesheetEvents = viewModel::openEventExport,
+                readOnlySignedForms = mode == AppMode.SIGNED_FORMS,
             )
             AppDestination.APPLICATIONS -> ApplicationsRoute(
                 type = selectedApplicationType,
                 activeUsername = activeUsername,
                 onBack = viewModel::returnHome,
                 onSessionExpired = viewModel::onSessionExpired,
+                readOnlySignedForms = mode == AppMode.SIGNED_FORMS,
+                onCaptureApplication = onCaptureApplication,
+                onCaptureAll = onCaptureAll,
+                captureStatus = captureStatus,
+                captureProgress = captureProgress,
             )
             AppDestination.ANNUAL_LEAVE -> AnnualLeaveRoute(
                 onBack = viewModel::returnHome,

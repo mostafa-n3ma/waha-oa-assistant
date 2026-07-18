@@ -34,4 +34,5 @@ plugins {
 
 include(":androidApp")
 include(":desktopApp")
+include(":signedFormsDesktopApp")
 include(":shared")

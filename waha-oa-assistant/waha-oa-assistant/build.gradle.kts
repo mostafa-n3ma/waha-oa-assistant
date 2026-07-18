@@ -12,3 +12,11 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
 }
+
+// Windows/OneDrive can lock KSP and Room generated files mid-build. CI and local
+// builds may opt into a non-synced output root without changing source locations.
+providers.environmentVariable("WAHA_BUILD_ROOT").orNull?.let { externalRoot ->
+    subprojects {
+        layout.buildDirectory.set(file("$externalRoot/${project.name}"))
+    }
+}
