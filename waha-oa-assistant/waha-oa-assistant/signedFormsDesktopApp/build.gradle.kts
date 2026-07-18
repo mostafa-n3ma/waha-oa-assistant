@@ -23,6 +23,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi)
             packageName = "WahaSignedForms"
             packageVersion = "1.0.0"
+            windows.iconFile.set(project.file("src/main/resources/waha_app_icon.ico"))
             modules("jdk.unsupported")
             appResourcesRootDir.set(
                 rootProject.layout.projectDirectory.dir(
