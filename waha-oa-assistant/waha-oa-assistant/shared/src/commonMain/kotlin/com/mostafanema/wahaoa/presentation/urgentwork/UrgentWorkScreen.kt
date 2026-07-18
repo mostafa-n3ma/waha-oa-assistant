@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +33,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import com.mostafanema.wahaoa.presentation.components.rememberPdfDocumentInputLauncher
+import com.mostafanema.wahaoa.presentation.components.EmployeePicker
+import com.mostafanema.wahaoa.presentation.components.OaDatePickerField
+import com.mostafanema.wahaoa.presentation.components.PdfDocumentSource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -59,17 +64,30 @@ fun UrgentWorkRoute(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var requestAnnex by remember { mutableStateOf(false) }
-    var requestedInitialConfirmation by remember { mutableStateOf(false) }
+    var showDocumentDetails by remember { mutableStateOf(false) }
+    var pendingDocument by remember {
+        mutableStateOf(RequestedUrgentDocument.CONFIRMATION)
+    }
 
     val annexInput = rememberPdfDocumentInputLauncher(
         title = "Annex / work order",
-        onDocument = { viewModel.selectAnnex(it.fileName, it.bytes) },
+        onDocument = {
+            viewModel.selectAnnex(
+                fileName = it.fileName,
+                bytes = it.bytes,
+                isScanned = it.source == PdfDocumentSource.SCANNER,
+            )
+        },
         onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
     )
     val confirmationInput = rememberPdfDocumentInputLauncher(
         title = "Urgent-work confirmation",
         onDocument = {
-            viewModel.selectConfirmation(it.fileName, it.bytes)
+            viewModel.selectConfirmation(
+                fileName = it.fileName,
+                bytes = it.bytes,
+                isScanned = it.source == PdfDocumentSource.SCANNER,
+            )
             requestAnnex = true
         },
         onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
@@ -77,10 +95,8 @@ fun UrgentWorkRoute(
 
     LaunchedEffect(Unit) {
         viewModel.startNewDraft()
-        if (!requestedInitialConfirmation) {
-            requestedInitialConfirmation = true
-            confirmationInput.launch()
-        }
+        pendingDocument = RequestedUrgentDocument.CONFIRMATION
+        showDocumentDetails = true
     }
     LaunchedEffect(requestAnnex) {
         if (requestAnnex) {
@@ -109,8 +125,14 @@ fun UrgentWorkRoute(
         UrgentWorkScreen(
             state = state,
             onBack = onBack,
-            onChooseConfirmation = confirmationInput::launch,
-            onChooseAnnex = annexInput::launch,
+            onChooseConfirmation = {
+                pendingDocument = RequestedUrgentDocument.CONFIRMATION
+                if (state.hasDocumentDetails) confirmationInput.launch() else showDocumentDetails = true
+            },
+            onChooseAnnex = {
+                pendingDocument = RequestedUrgentDocument.WORK_ORDER
+                if (state.hasDocumentDetails) annexInput.launch() else showDocumentDetails = true
+            },
             onRetry = viewModel::createDraft,
         )
         SnackbarHost(
@@ -118,6 +140,49 @@ fun UrgentWorkRoute(
             modifier = Modifier.align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(16.dp),
+        )
+    }
+
+    if (showDocumentDetails) {
+        AlertDialog(
+            onDismissRequest = { showDocumentDetails = false },
+            title = { Text("Urgent-work document details") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text("Choose the employee and urgent-work date used in both scanned filenames.")
+                    EmployeePicker(
+                        employees = state.employees,
+                        selectedEmployee = state.selectedEmployee,
+                        isLoading = state.isLoadingEmployees,
+                        onEmployeeSelected = viewModel::selectEmployee,
+                    )
+                    OaDatePickerField(
+                        label = "Urgent-work date",
+                        value = state.urgentDateText,
+                        onDateSelected = viewModel::setUrgentDate,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDocumentDetails = false
+                        when (pendingDocument) {
+                            RequestedUrgentDocument.CONFIRMATION -> confirmationInput.launch()
+                            RequestedUrgentDocument.WORK_ORDER -> annexInput.launch()
+                        }
+                    },
+                    enabled = state.hasDocumentDetails,
+                ) {
+                    Text("Continue")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDocumentDetails = false }) {
+                    Text("Cancel")
+                }
+            },
         )
     }
 }
@@ -153,6 +218,14 @@ private fun UrgentWorkScreen(
                 )
             }
 
+            state.selectedEmployee?.let { employee ->
+                Text(
+                    text = "${employee.name}  |  ${state.urgentDateText}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
             DocumentStep(
                 step = "1",
                 label = "Confirmation PDF",
@@ -182,6 +255,11 @@ private fun UrgentWorkScreen(
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+private enum class RequestedUrgentDocument {
+    CONFIRMATION,
+    WORK_ORDER,
 }
 
 @Composable

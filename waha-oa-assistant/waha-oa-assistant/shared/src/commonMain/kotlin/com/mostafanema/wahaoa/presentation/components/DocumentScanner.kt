@@ -5,7 +5,13 @@ import androidx.compose.runtime.Composable
 data class SelectedPdfDocument(
     val fileName: String,
     val bytes: ByteArray,
+    val source: PdfDocumentSource = PdfDocumentSource.FILE,
 )
+
+enum class PdfDocumentSource {
+    FILE,
+    SCANNER,
+}
 
 sealed interface DocumentScanResult {
     data class Success(val document: SelectedPdfDocument) : DocumentScanResult

@@ -46,7 +46,9 @@ fun rememberPdfDocumentInputLauncher(
     }
     val scanner = rememberDocumentScannerLauncher { result ->
         when (result) {
-            is DocumentScanResult.Success -> onDocument(result.document)
+            is DocumentScanResult.Success -> onDocument(
+                result.document.copy(source = PdfDocumentSource.SCANNER),
+            )
             is DocumentScanResult.Failure -> onError(result.message)
             DocumentScanResult.Cancelled -> Unit
         }
