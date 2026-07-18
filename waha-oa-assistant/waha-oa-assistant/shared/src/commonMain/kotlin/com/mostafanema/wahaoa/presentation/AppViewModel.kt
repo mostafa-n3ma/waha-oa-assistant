@@ -18,6 +18,8 @@ enum class AppDestination {
     APPLICATIONS,
     ANNUAL_LEAVE,
     OVERTIME,
+    OVERTIME_ABILITY,
+    EVENT_EXPORT,
     URGENT_WORK,
 }
 
@@ -88,6 +90,14 @@ class AppViewModel(
 
     fun openOvertime() {
         _destination.value = AppDestination.OVERTIME
+    }
+
+    fun openOvertimeAbility() {
+        _destination.value = AppDestination.OVERTIME_ABILITY
+    }
+
+    fun openEventExport() {
+        _destination.value = AppDestination.EVENT_EXPORT
     }
 
     fun openUrgentWork() {

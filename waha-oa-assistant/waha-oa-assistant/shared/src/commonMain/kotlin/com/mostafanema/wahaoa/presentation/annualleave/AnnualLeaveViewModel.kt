@@ -183,7 +183,7 @@ class AnnualLeaveViewModel(
         if (_uiState.value.durationDays == null) return
         _uiState.update { it.copy(isCheckingBalance = true, errorMessage = null) }
         viewModelScope.launch {
-            getBalance(draft, employee.id)
+            getBalance(employee.id, draft.runId)
                 .onSuccess { balance ->
                     _uiState.update { it.copy(balance = balance, isCheckingBalance = false) }
                 }

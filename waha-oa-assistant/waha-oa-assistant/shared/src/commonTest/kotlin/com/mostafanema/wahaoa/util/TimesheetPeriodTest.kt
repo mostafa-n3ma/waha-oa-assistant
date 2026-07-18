@@ -44,4 +44,20 @@ class TimesheetPeriodTest {
         assertTrue(period.overlaps(LocalDate(2026, 6, 1), LocalDate(2026, 8, 1)))
         assertFalse(period.overlaps(LocalDate(2026, 7, 26)))
     }
+
+    @Test
+    fun twoPeriodWindowIncludesCurrentAndPreviousCompanyPeriods() {
+        assertEquals(
+            DatePeriod(LocalDate(2026, 5, 26), LocalDate(2026, 7, 25)),
+            LocalDate(2026, 7, 18).toTwoTimesheetPeriodsWindow(),
+        )
+    }
+
+    @Test
+    fun twoPeriodWindowHandlesYearBoundary() {
+        assertEquals(
+            DatePeriod(LocalDate(2025, 11, 26), LocalDate(2026, 1, 25)),
+            LocalDate(2026, 1, 10).toTwoTimesheetPeriodsWindow(),
+        )
+    }
 }

@@ -1,0 +1,160 @@
+package com.mostafanema.wahaoa.domain.usecase
+
+import com.mostafanema.wahaoa.domain.model.ApplicationActivityPeriod
+import com.mostafanema.wahaoa.domain.model.ApplicationBucket
+import com.mostafanema.wahaoa.domain.model.ApplicationType
+import com.mostafanema.wahaoa.domain.model.BiometricEmployee
+import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.model.TimesheetEventType
+import com.mostafanema.wahaoa.domain.repository.BiometricEmployeeRepository
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class GenerateTimesheetEventsCsvUseCaseTest {
+    private val employees = listOf(
+        BiometricEmployee("1081", "Takeed Khier Allah O"),
+        BiometricEmployee("1488", "Hassan Hasson Hasan"),
+    )
+    private val useCase = GenerateTimesheetEventsCsvUseCase(
+        object : BiometricEmployeeRepository {
+            override suspend fun getEmployees(): List<BiometricEmployee> = employees
+        },
+    )
+
+    @Test
+    fun exportsAnnualLeaveUsingTruncatedBiometricName() = runTest {
+        val export = useCase(
+            listOf(
+                application(
+                    runId = "205001",
+                    type = ApplicationType.LEAVE,
+                    employeeName = "Takeed Khier Allah Obaid",
+                    rawDetails = "<input name=\"DATA_7\" value=\"Annual Leave\">",
+                    date = LocalDate(2026, 6, 8),
+                    endDate = LocalDate(2026, 6, 11),
+                ),
+            ),
+            referenceDate = LocalDate(2026, 7, 18),
+        )
+
+        assertEquals(1, export.events.size)
+        assertEquals("1081", export.events.single().employeeId)
+        assertEquals(TimesheetEventType.ANNUAL_LEAVE, export.events.single().type)
+        assertEquals(4, export.events.single().durationDays)
+        assertTrue(
+            export.csv.contains(
+                ",1081,Takeed Khier Allah O,ANNUAL_LEAVE,6/8/2026,6/11/2026," +
+                    "4,FALSE,FALSE,FALSE,205001",
+            ),
+        )
+        assertTrue(
+            export.csv.startsWith(
+                "LOGID,EMPLOYE_ID,EMPLOYE_NAME,EVENT_TYPE,START_DATE,END_DATE," +
+                    "DURATION,SENT,APPROVED,DOWNLOADED,NOTE",
+            ),
+        )
+    }
+
+    @Test
+    fun urgentEmployeeCanBeRecoveredFromAttachmentFileName() = runTest {
+        val export = useCase(
+            listOf(
+                application(
+                    runId = "205002",
+                    type = ApplicationType.URGENT_WORK,
+                    employeeName = null,
+                    rawDetails = "",
+                    date = LocalDate(2026, 6, 21),
+                    attachmentFileNames = listOf("Hassan Hasson Urgent Confirmation 21.6.pdf"),
+                ),
+            ),
+            referenceDate = LocalDate(2026, 7, 18),
+        )
+
+        assertEquals("1488", export.events.single().employeeId)
+        assertEquals(TimesheetEventType.URGENT_PLAN, export.events.single().type)
+    }
+
+    @Test
+    fun todoDraftsAreNotExported() = runTest {
+        val draft = application(
+            runId = "205003",
+            type = ApplicationType.OVERTIME,
+            employeeName = "Takeed Khier Allah Obaid",
+            rawDetails = "",
+            date = LocalDate(2026, 6, 20),
+        ).copy(bucket = ApplicationBucket.TODO)
+
+        assertTrue(
+            useCase(listOf(draft), referenceDate = LocalDate(2026, 7, 18)).events.isEmpty(),
+        )
+    }
+
+    @Test
+    fun exportsOnlyEventsOverlappingCurrentAndPreviousPeriods() = runTest {
+        val oldEvent = application(
+            runId = "204000",
+            type = ApplicationType.OVERTIME,
+            employeeName = "Takeed Khier Allah Obaid",
+            rawDetails = "",
+            date = LocalDate(2026, 5, 25),
+        )
+        val previousPeriodEvent = application(
+            runId = "205000",
+            type = ApplicationType.OVERTIME,
+            employeeName = "Takeed Khier Allah Obaid",
+            rawDetails = "",
+            date = LocalDate(2026, 5, 26),
+        )
+        val crossingLeave = application(
+            runId = "205100",
+            type = ApplicationType.LEAVE,
+            employeeName = "Takeed Khier Allah Obaid",
+            rawDetails = "<input name=\"DATA_7\" value=\"Annual Leave\">",
+            date = LocalDate(2026, 6, 24),
+            endDate = LocalDate(2026, 6, 28),
+        )
+        val nextPeriodEvent = application(
+            runId = "206000",
+            type = ApplicationType.OVERTIME,
+            employeeName = "Takeed Khier Allah Obaid",
+            rawDetails = "",
+            date = LocalDate(2026, 7, 26),
+        )
+
+        val export = useCase(
+            listOf(oldEvent, previousPeriodEvent, crossingLeave, nextPeriodEvent),
+            referenceDate = LocalDate(2026, 7, 18),
+        )
+
+        assertEquals(listOf("205000", "205100"), export.events.map { it.sourceApplicationId })
+        assertEquals(LocalDate(2026, 5, 26), export.periodStart)
+        assertEquals(LocalDate(2026, 7, 25), export.periodEnd)
+    }
+
+    private fun application(
+        runId: String,
+        type: ApplicationType,
+        employeeName: String?,
+        rawDetails: String,
+        date: LocalDate,
+        endDate: LocalDate = date,
+        attachmentFileNames: List<String> = emptyList(),
+    ) = OaApplication(
+        runId = runId,
+        processKeyId = "1",
+        flowId = type.flowId,
+        processId = "1",
+        flowProcess = "1",
+        type = type,
+        bucket = ApplicationBucket.HAVE_DONE,
+        workName = type.name,
+        employeeName = employeeName,
+        activityPeriods = listOf(ApplicationActivityPeriod(date, endDate)),
+        attachmentFileNames = attachmentFileNames,
+        rawDetails = rawDetails,
+    )
+}

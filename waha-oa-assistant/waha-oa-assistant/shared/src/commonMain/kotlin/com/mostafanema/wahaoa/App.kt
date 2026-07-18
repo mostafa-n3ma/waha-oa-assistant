@@ -23,7 +23,9 @@ import com.mostafanema.wahaoa.presentation.login.LoginRoute
 import com.mostafanema.wahaoa.presentation.login.LoginScreen
 import com.mostafanema.wahaoa.presentation.login.LoginUiState
 import com.mostafanema.wahaoa.presentation.annualleave.AnnualLeaveRoute
+import com.mostafanema.wahaoa.presentation.eventexport.EventExportRoute
 import com.mostafanema.wahaoa.presentation.overtime.OvertimeRoute
+import com.mostafanema.wahaoa.presentation.overtimeability.OvertimeAbilityRoute
 import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkRoute
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -77,6 +79,8 @@ fun App() {
                 onNewAnnualLeave = viewModel::openAnnualLeave,
                 onNewOvertime = viewModel::openOvertime,
                 onNewUrgentWork = viewModel::openUrgentWork,
+                onCheckOvertimeAbility = viewModel::openOvertimeAbility,
+                onExportTimesheetEvents = viewModel::openEventExport,
             )
             AppDestination.APPLICATIONS -> ApplicationsRoute(
                 type = selectedApplicationType,
@@ -93,6 +97,13 @@ fun App() {
                 onBack = viewModel::returnHome,
                 onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
+            )
+            AppDestination.OVERTIME_ABILITY -> OvertimeAbilityRoute(
+                onBack = viewModel::returnHome,
+                onSessionExpired = viewModel::onSessionExpired,
+            )
+            AppDestination.EVENT_EXPORT -> EventExportRoute(
+                onBack = viewModel::returnHome,
             )
             AppDestination.URGENT_WORK -> UrgentWorkRoute(
                 onBack = viewModel::returnHome,

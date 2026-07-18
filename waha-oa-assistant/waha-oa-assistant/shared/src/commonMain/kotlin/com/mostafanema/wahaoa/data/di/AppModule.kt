@@ -11,6 +11,7 @@ import com.mostafanema.wahaoa.data.network.createOaHttpClient
 import com.mostafanema.wahaoa.data.preferences.DataStoreCookieSessionDataSource
 import com.mostafanema.wahaoa.data.repository.ApplicationRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AuthRepositoryImpl
+import com.mostafanema.wahaoa.data.repository.BiometricEmployeeRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AnnualLeaveRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.EmployeeRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.OvertimeRepositoryImpl
@@ -22,6 +23,7 @@ import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.repository.ApplicationRepository
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
+import com.mostafanema.wahaoa.domain.repository.BiometricEmployeeRepository
 import com.mostafanema.wahaoa.domain.repository.AnnualLeaveRepository
 import com.mostafanema.wahaoa.domain.repository.EmployeeRepository
 import com.mostafanema.wahaoa.domain.repository.OvertimeRepository
@@ -30,6 +32,7 @@ import com.mostafanema.wahaoa.domain.repository.UrgentWorkRepository
 import com.mostafanema.wahaoa.domain.usecase.CreateAnnualLeaveDraftUseCase
 import com.mostafanema.wahaoa.domain.usecase.GetAnnualLeaveBalanceUseCase
 import com.mostafanema.wahaoa.domain.usecase.GetEmployeesUseCase
+import com.mostafanema.wahaoa.domain.usecase.GenerateTimesheetEventsCsvUseCase
 import com.mostafanema.wahaoa.domain.usecase.LoginUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveDashboardUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveApplicationsUseCase
@@ -43,10 +46,12 @@ import com.mostafanema.wahaoa.domain.usecase.CreateUrgentWorkDraftUseCase
 import com.mostafanema.wahaoa.domain.usecase.DeleteApplicationDraftUseCase
 import com.mostafanema.wahaoa.presentation.AppViewModel
 import com.mostafanema.wahaoa.presentation.home.HomeViewModel
+import com.mostafanema.wahaoa.presentation.eventexport.EventExportViewModel
 import com.mostafanema.wahaoa.presentation.applications.ApplicationsViewModel
 import com.mostafanema.wahaoa.presentation.login.LoginViewModel
 import com.mostafanema.wahaoa.presentation.annualleave.AnnualLeaveViewModel
 import com.mostafanema.wahaoa.presentation.overtime.OvertimeViewModel
+import com.mostafanema.wahaoa.presentation.overtimeability.OvertimeAbilityViewModel
 import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkViewModel
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.cookies.CookiesStorage
@@ -80,6 +85,7 @@ internal val appModule = module {
     single<ApplicationLocalDataSource> { RoomApplicationLocalDataSource(get()) }
     single<ApplicationRemoteDataSource> { OaApplicationRemoteDataSource(get(), get()) }
     single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
+    single<BiometricEmployeeRepository> { BiometricEmployeeRepositoryImpl(get()) }
     single<ApplicationRepository> { ApplicationRepositoryImpl(get(), get(), get()) }
     single<EmployeeRepository> { EmployeeRepositoryImpl(get()) }
     single<AnnualLeaveRepository> { AnnualLeaveRepositoryImpl(get(), get()) }
@@ -92,6 +98,7 @@ internal val appModule = module {
     factory { ObserveApplicationsUseCase(get()) }
     factory { SyncApplicationsUseCase(get()) }
     factory { GetEmployeesUseCase(get()) }
+    factory { GenerateTimesheetEventsCsvUseCase(get()) }
     factory { CreateAnnualLeaveDraftUseCase(get()) }
     factory { GetAnnualLeaveBalanceUseCase(get()) }
     factory { SaveAnnualLeaveDraftUseCase(get()) }
@@ -103,9 +110,11 @@ internal val appModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::EventExportViewModel)
     viewModelOf(::ApplicationsViewModel)
     viewModelOf(::AnnualLeaveViewModel)
     viewModelOf(::OvertimeViewModel)
+    viewModelOf(::OvertimeAbilityViewModel)
     viewModelOf(::UrgentWorkViewModel)
 }
 

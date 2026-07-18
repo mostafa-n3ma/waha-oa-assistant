@@ -35,6 +35,17 @@ fun LocalDate.toTimesheetPeriod(): DatePeriod {
     )
 }
 
+/** Returns the current company period together with the immediately previous period. */
+fun LocalDate.toTwoTimesheetPeriodsWindow(): DatePeriod {
+    val current = toTimesheetPeriod()
+    val currentStartMonth = current.start.month.ordinal + 1
+    val previousStartMonth = previousMonth(current.start.year, currentStartMonth)
+    return DatePeriod(
+        start = LocalDate(previousStartMonth.first, previousStartMonth.second, 26),
+        endInclusive = current.endInclusive,
+    )
+}
+
 private fun previousMonth(year: Int, month: Int): Pair<Int, Int> =
     if (month == 1) year - 1 to 12 else year to month - 1
 

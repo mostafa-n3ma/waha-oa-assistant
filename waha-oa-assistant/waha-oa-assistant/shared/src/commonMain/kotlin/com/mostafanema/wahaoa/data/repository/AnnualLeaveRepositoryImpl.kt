@@ -97,14 +97,14 @@ internal class AnnualLeaveRepositoryImpl(
     }
 
     override suspend fun getBalance(
-        draft: AnnualLeaveDraft,
         employeeId: String,
+        runId: String?,
     ): Result<AnnualLeaveBalance> = runCatching {
         val response = httpClient.submitForm(
             url = OaEndpoints.ANNUAL_LEAVE_BALANCE,
             formParameters = Parameters.build {
                 append("employees_name_id", employeeId)
-                append("run_id", draft.runId)
+                append("run_id", runId.orEmpty())
             },
         )
         check(response.status.isSuccess()) {

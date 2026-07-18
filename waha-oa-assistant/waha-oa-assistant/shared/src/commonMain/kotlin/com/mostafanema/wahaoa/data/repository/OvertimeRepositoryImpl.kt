@@ -99,15 +99,15 @@ internal class OvertimeRepositoryImpl(
     }
 
     override suspend fun getCounters(
-        draft: OvertimeDraft,
         employeeId: String,
+        runId: String?,
     ): Result<OvertimeCounters> = runCatching {
         val response = httpClient.submitForm(
             url = OaEndpoints.OVERTIME_COUNTERS,
             formParameters = Parameters.build {
                 append("employees_name_id", employeeId)
                 append("flow_id", FLOW_ID)
-                append("run_id", draft.runId)
+                append("run_id", runId.orEmpty())
             },
         )
         check(response.status.isSuccess()) {

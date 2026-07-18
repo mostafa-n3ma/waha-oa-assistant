@@ -8,7 +8,10 @@ import com.mostafanema.wahaoa.domain.model.OvertimeDraftInput
 interface OvertimeRepository {
     suspend fun createDraft(document: DraftDocument): Result<OvertimeDraft>
 
-    suspend fun getCounters(draft: OvertimeDraft, employeeId: String): Result<OvertimeCounters>
+    suspend fun getCounters(
+        employeeId: String,
+        runId: String? = null,
+    ): Result<OvertimeCounters>
 
     suspend fun saveDraft(input: OvertimeDraftInput): Result<Unit>
 }

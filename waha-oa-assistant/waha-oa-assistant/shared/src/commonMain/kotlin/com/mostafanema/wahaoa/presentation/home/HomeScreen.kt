@@ -26,11 +26,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +49,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mostafanema.wahaoa.util.DatePeriod
 import com.mostafanema.wahaoa.domain.model.ApplicationType
+import com.mostafanema.wahaoa.presentation.eventexport.isEventCsvExportSupported
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -59,6 +66,8 @@ fun HomeRoute(
     onNewAnnualLeave: () -> Unit,
     onNewOvertime: () -> Unit,
     onNewUrgentWork: () -> Unit,
+    onCheckOvertimeAbility: () -> Unit,
+    onExportTimesheetEvents: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,6 +86,8 @@ fun HomeRoute(
         onNewAnnualLeave = onNewAnnualLeave,
         onNewOvertime = onNewOvertime,
         onNewUrgentWork = onNewUrgentWork,
+        onCheckOvertimeAbility = onCheckOvertimeAbility,
+        onExportTimesheetEvents = onExportTimesheetEvents,
     )
 }
 
@@ -90,107 +101,162 @@ fun HomeScreen(
     onNewAnnualLeave: () -> Unit,
     onNewOvertime: () -> Unit,
     onNewUrgentWork: () -> Unit,
+    onCheckOvertimeAbility: () -> Unit,
+    onExportTimesheetEvents: () -> Unit,
 ) {
     var accountMenuExpanded by remember { mutableStateOf(false) }
-    Box(
+    var quickActionsExpanded by remember { mutableStateOf(false) }
+    val today = remember {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    }
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        contentAlignment = Alignment.TopCenter,
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().widthIn(max = 920.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 2.dp,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    TextButton(
+                        onClick = { accountMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AccountCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = activeUsername ?: "Account",
+                            modifier = Modifier.weight(1f).padding(start = 10.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = accountMenuExpanded,
+                        onDismissRequest = { accountMenuExpanded = false },
+                    ) {
+                        activeUsername?.let { username ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text("Signed in as", style = MaterialTheme.typography.labelSmall)
+                                        Text(username, fontWeight = FontWeight.SemiBold)
+                                    }
+                                },
+                                onClick = {},
+                                enabled = false,
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Sign out") },
+                            onClick = {
+                                accountMenuExpanded = false
+                                onSignOut()
+                            },
+                        )
+                    }
+                }
+                IconButton(onClick = onRefresh, enabled = !state.isRefreshing) {
+                    if (state.isRefreshing) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Refresh applications",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 920.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
                         text = "Dashboard",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    IconButton(onClick = onRefresh, enabled = !state.isRefreshing) {
-                        if (state.isRefreshing) {
-                            CircularProgressIndicator(
-                                color = MaterialTheme.colorScheme.primary,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Refresh applications",
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                    Text(
+                        text = "Today: ${today.longLabel()}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = "Current timesheet period",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
                     Text(
                         text = state.summary.period.displayLabel(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        activeUsername?.let { username ->
-                            Text(
-                                text = username,
-                                modifier = Modifier.widthIn(max = 190.dp),
-                                color = MaterialTheme.colorScheme.onBackground,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                }
+
+                Box {
+                    TextButton(onClick = { quickActionsExpanded = true }) {
+                        Text("Quick actions")
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = quickActionsExpanded,
+                        onDismissRequest = { quickActionsExpanded = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Check employee balances") },
+                            onClick = {
+                                quickActionsExpanded = false
+                                onCheckOvertimeAbility()
+                            },
+                        )
+                        if (isEventCsvExportSupported()) {
+                            DropdownMenuItem(
+                                text = { Text("Export timesheet events") },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Download, contentDescription = null)
+                                },
+                                onClick = {
+                                    quickActionsExpanded = false
+                                    onExportTimesheetEvents()
+                                },
                             )
-                        }
-                        Box {
-                            IconButton(onClick = { accountMenuExpanded = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.AccountCircle,
-                                    contentDescription = "Account options",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = accountMenuExpanded,
-                                onDismissRequest = { accountMenuExpanded = false },
-                            ) {
-                                activeUsername?.let { username ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Column {
-                                                Text("Signed in as", style = MaterialTheme.typography.labelSmall)
-                                                Text(username, fontWeight = FontWeight.SemiBold)
-                                            }
-                                        },
-                                        onClick = {},
-                                        enabled = false,
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = { Text("Sign out") },
-                                    onClick = {
-                                        accountMenuExpanded = false
-                                        onSignOut()
-                                    },
-                                )
-                            }
                         }
                     }
                 }
-            }
 
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth >= 720.dp) {
@@ -210,13 +276,6 @@ fun HomeScreen(
                     }
                 }
             }
-
-            Text(
-                text = "This timesheet period",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
 
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val wide = maxWidth >= 640.dp
@@ -323,6 +382,7 @@ fun HomeScreen(
         }
     }
 }
+}
 
 @Composable
 private fun NewApplicationButton(
@@ -387,6 +447,8 @@ private fun DatePeriod.displayLabel(): String =
     "${start.shortLabel()} - ${endInclusive.shortLabel()}"
 
 private fun LocalDate.shortLabel(): String = "${MONTHS[month.ordinal]} $day, $year"
+
+private fun LocalDate.longLabel(): String = "${MONTHS[month.ordinal]} $day, $year"
 
 private val MONTHS = listOf(
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",

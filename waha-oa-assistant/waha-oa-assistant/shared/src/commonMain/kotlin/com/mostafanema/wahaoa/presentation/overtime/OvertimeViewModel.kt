@@ -182,7 +182,7 @@ class OvertimeViewModel(
         val employee = _uiState.value.selectedEmployee ?: return
         _uiState.update { it.copy(isCheckingCounters = true, errorMessage = null) }
         viewModelScope.launch {
-            getCounters(draft, employee.id)
+            getCounters(employee.id, draft.runId)
                 .onSuccess { counters ->
                     _uiState.update { it.copy(counters = counters, isCheckingCounters = false) }
                 }
