@@ -166,10 +166,18 @@ class WindowsSignedCaptureCoordinator {
 
     private fun findFile(environmentName: String, vararg relativePaths: String): File {
         System.getenv(environmentName)?.let(::File)?.takeIf(File::isFile)?.let { return it }
-        var directory: File? = File(System.getProperty("user.dir")).absoluteFile
-        while (directory != null) {
-            relativePaths.map { File(directory, it) }.firstOrNull(File::isFile)?.let { return it }
-            directory = directory.parentFile
+        val searchRoots = buildList {
+            System.getProperty("compose.application.resources.dir")
+                ?.takeIf(String::isNotBlank)
+                ?.let { add(File(it).absoluteFile) }
+            add(File(System.getProperty("user.dir")).absoluteFile)
+        }
+        for (root in searchRoots) {
+            var directory: File? = root
+            while (directory != null) {
+                relativePaths.map { File(directory, it) }.firstOrNull(File::isFile)?.let { return it }
+                directory = directory.parentFile
+            }
         }
         error("Windows capture component not found. Build WindowsSignedCaptureAgent first.")
     }

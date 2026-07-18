@@ -27,3 +27,4 @@ node_modules/
 
 # Superseded WinForms prototype (the Kotlin desktop module is the supported UI)
 tools/waha-signed-forms/
+tools/windows-signed-capture-agent/package-resources/

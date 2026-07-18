@@ -24,6 +24,11 @@ compose.desktop {
             packageName = "WahaSignedForms"
             packageVersion = "1.0.0"
             modules("jdk.unsupported")
+            appResourcesRootDir.set(
+                rootProject.layout.projectDirectory.dir(
+                    "tools/windows-signed-capture-agent/package-resources",
+                ),
+            )
         }
     }
 }
