@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.IE;
 
@@ -34,17 +35,14 @@ internal static class Program
             WaitForDocument(driver);
             RejectLoginPage(driver);
 
+            Console.WriteLine("Waiting for the matching OA TODO row…");
+            var todoControl = WaitForMatchingTodoControl(driver, job, TimeSpan.FromMinutes(2));
             var handlesBefore = driver.WindowHandles.ToHashSet();
-            ((IJavaScriptExecutor)driver).ExecuteScript(
-                "view_work('', arguments[0], arguments[1], arguments[2], arguments[3], arguments[4]);",
-                job.RunId,
-                job.ProcessKeyId,
-                job.FlowId,
-                job.ProcessId,
-                job.FlowProcess);
+            todoControl.Click();
             SwitchToWorkWindow(driver, handlesBefore);
             WaitForDocument(driver);
             RejectLoginPage(driver);
+            RejectReadOnlyPage(driver);
             WaitForMatchingApplication(driver, job);
             WaitForActiveX(driver);
             Console.WriteLine("ActiveX is ready and the OA form identifiers match. Applying signature…");
@@ -75,6 +73,44 @@ internal static class Program
             Console.Error.WriteLine($"Submission stopped: {error.Message}");
             return 1;
         }
+    }
+
+    private static IWebElement WaitForMatchingTodoControl(IWebDriver driver, Job job, TimeSpan timeout)
+    {
+        var until = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < until)
+        {
+            try
+            {
+                var matches = driver.FindElements(By.XPath(
+                        "//*[@onclick and contains(translate(@onclick,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'VIEW_WORK')]") )
+                    .Where(element => element.Displayed && element.Enabled)
+                    .Where(element => TodoHandlerMatches(element.GetAttribute("onclick"), job))
+                    .ToList();
+                if (matches.Count > 1)
+                    throw new InvalidOperationException("OA exposed multiple TODO controls for the selected application; refusing to guess.");
+                if (matches.Count == 1) return matches[0];
+            }
+            catch (StaleElementReferenceException) { }
+            Thread.Sleep(500);
+        }
+        throw new TimeoutException(
+            "The selected application was not found in the signed-in account's live OA TODO list. Refresh the app and verify the account owner.");
+    }
+
+    private static bool TodoHandlerMatches(string? handler, Job job)
+    {
+        if (string.IsNullOrWhiteSpace(handler)) return false;
+        var match = Regex.Match(
+            handler,
+            @"view_work\([^,]*,\s*['""]?(\d+)['""]?,\s*['""]?(\d*)['""]?,\s*['""]?(\d+)['""]?,\s*['""]?(\d+)['""]?,\s*['""]?(\d+)['""]?",
+            RegexOptions.IgnoreCase);
+        return match.Success &&
+               match.Groups[1].Value == job.RunId &&
+               match.Groups[2].Value == job.ProcessKeyId &&
+               match.Groups[3].Value == job.FlowId &&
+               match.Groups[4].Value == job.ProcessId &&
+               match.Groups[5].Value == job.FlowProcess;
     }
 
     private static void WaitForMatchingApplication(IWebDriver driver, Job job)
@@ -217,6 +253,14 @@ internal static class Program
         if (driver.Url.Contains("login", StringComparison.OrdinalIgnoreCase) ||
             driver.PageSource.Contains("name=\"VERIFICATION\"", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The OA cookie session expired. Sign in again in the desktop app.");
+    }
+
+    private static void RejectReadOnlyPage(IWebDriver driver)
+    {
+        var path = new Uri(driver.Url).AbsolutePath;
+        if (path.EndsWith("/print.php", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "OA opened the read-only print form instead of the editable TODO workflow. Nothing was clicked.");
     }
 
     private static void AcceptAlertIfPresent(IWebDriver driver)
