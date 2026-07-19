@@ -30,31 +30,23 @@ internal static class Program
             driver.Manage().Timeouts().PageLoad = TimeSpan.FromMinutes(3);
             driver.Manage().Window.Maximize();
             AddProtectedCookies(driver, job.CookieFile);
-            driver.Navigate().GoToUrl(job.EditableFormUrl);
+            driver.Navigate().GoToUrl(job.WorkflowPageUrl);
             WaitForDocument(driver);
             RejectLoginPage(driver);
             RejectReadOnlyPage(driver);
+            SwitchToWorkFormFrame(driver, TimeSpan.FromMinutes(2));
             WaitForMatchingApplication(driver, job);
             WaitForActiveX(driver);
+            driver.SwitchTo().DefaultContent();
             Console.WriteLine("ActiveX is ready and the OA form identifiers match. Applying signature…");
 
-            var submit = FindSingleVisible(driver, By.XPath(
-                "//*[@onclick and contains(translate(@onclick,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'LV_SUBMIT')]"));
+            var submit = FindSingleVisible(driver, By.CssSelector("#onekey_next"));
             if (submit is null)
-            {
-                submit = FindSingleVisible(driver, By.XPath(
-                    "//input[(@type='button' or @type='submit') and " +
-                    "contains(translate(@value,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SUBMIT')] | " +
-                    "//button[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SUBMIT')]"));
-            }
-            if (submit is null) throw new InvalidOperationException("OA did not expose one unambiguous form Submit control.");
+                throw new InvalidOperationException("OA did not expose the confirmed workflow Submit control #onekey_next.");
             submit.Click();
             AcceptAlertIfPresent(driver);
 
             Console.WriteLine("Signed form saved. Waiting for the OA workflow-turn confirmation…");
-            var turnSubmit = WaitForTurnSubmit(driver, TimeSpan.FromMinutes(2));
-            turnSubmit.Click();
-            AcceptAlertIfPresent(driver);
             WaitForSubmissionResult(driver, job.RunId, TimeSpan.FromMinutes(2));
             Console.WriteLine($"Submitted: OA application {job.RunId}");
             return 0;
@@ -64,6 +56,27 @@ internal static class Program
             Console.Error.WriteLine($"Submission stopped: {error.Message}");
             return 1;
         }
+    }
+
+    private static void SwitchToWorkFormFrame(IWebDriver driver, TimeSpan timeout)
+    {
+        var until = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < until)
+        {
+            driver.SwitchTo().DefaultContent();
+            var workForm = driver.FindElements(By.CssSelector("iframe,frame")).FirstOrDefault(frame =>
+                string.Equals(frame.GetAttribute("id"), "work_form_data", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(frame.GetAttribute("name"), "work_form_data", StringComparison.OrdinalIgnoreCase) ||
+                (frame.GetAttribute("src") ?? "").Contains("work_handle.php", StringComparison.OrdinalIgnoreCase));
+            if (workForm is not null)
+            {
+                driver.SwitchTo().Frame(workForm);
+                WaitForDocument(driver, TimeSpan.FromSeconds(30));
+                return;
+            }
+            Thread.Sleep(500);
+        }
+        throw new TimeoutException("OA workflow page did not expose its work_form_data iframe.");
     }
 
     private static void WaitForMatchingApplication(IWebDriver driver, Job job)
@@ -121,30 +134,6 @@ internal static class Program
         throw new TimeoutException("DWebSignSeal ActiveX was not ready before the timeout.");
     }
 
-    private static IWebElement WaitForTurnSubmit(IWebDriver driver, TimeSpan timeout)
-    {
-        var until = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < until)
-        {
-            AcceptAlertIfPresent(driver);
-            foreach (var handle in driver.WindowHandles.Reverse())
-            {
-                try
-                {
-                    driver.SwitchTo().Window(handle);
-                    WaitForDocument(driver, TimeSpan.FromSeconds(10));
-                    var button = FindSingleVisible(driver, By.XPath(
-                        "//form[contains(translate(@action,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'turn_submit.php')]" +
-                        "//*[self::input or self::button][@type='submit' or contains(translate(@value,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SUBMIT')]"));
-                    if (button is not null) return button;
-                }
-                catch (WebDriverException) { }
-            }
-            Thread.Sleep(500);
-        }
-        throw new TimeoutException("OA did not expose one unambiguous workflow-turn Submit control. Nothing further was clicked.");
-    }
-
     private static void WaitForSubmissionResult(IWebDriver driver, string runId, TimeSpan timeout)
     {
         var until = DateTime.UtcNow + timeout;
@@ -158,6 +147,9 @@ internal static class Program
                     text.Contains("submitted", StringComparison.OrdinalIgnoreCase) ||
                     text.Contains("successfully", StringComparison.OrdinalIgnoreCase)) return;
                 if (!driver.PageSource.Contains(runId, StringComparison.Ordinal)) return;
+                var submitStillAvailable = driver.FindElements(By.CssSelector("#onekey_next"))
+                    .Any(element => element.Displayed && element.Enabled);
+                if (!submitStillAvailable) return;
             }
             catch (NoSuchWindowException) { return; }
             catch (WebDriverException) { }
@@ -246,10 +238,11 @@ internal static class Program
         string ProcessId,
         string FlowProcess)
     {
-        public string EditableFormUrl =>
-            "https://oa.petroalwaha.com/general/approve_center/list/input_form/work_handle.php" +
-            $"?actionType=handle&menu_flag=&run_id={RunId}&prcs_key_id={ProcessKeyId}" +
-            $"&flow_id={FlowId}&prcs_id={ProcessId}&flow_prcs={FlowProcess}&AUTO_NEW=1";
+        public string WorkflowPageUrl =>
+            "https://oa.petroalwaha.com/general/approve_center/list/input_form/" +
+            $"?MENU_FLAG=&RUN_ID={RunId}&FLOW_ID={FlowId}&PRCS_ID={ProcessId}" +
+            $"&FLOW_PRCS={FlowProcess}&AUTO_NEW=2&PRCS_KEY_ID=&AUTOMATIC_FLAG=1" +
+            "&from=affairs&AUTO_NEW=1&from=affairs";
 
         public static Job Parse(string[] args)
         {
