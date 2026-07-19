@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.IE;
 
@@ -8,7 +7,7 @@ namespace WahaOaSubmitAgent;
 
 internal static class Program
 {
-    private static readonly Uri TodoUrl = new("https://oa.petroalwaha.com/general/approve_center/list/todo.php");
+    private static readonly Uri CookieBootstrapUrl = new("https://oa.petroalwaha.com/favicon.ico");
 
     [STAThread]
     private static int Main(string[] args)
@@ -25,21 +24,13 @@ internal static class Program
                 IgnoreZoomLevel = true,
                 IntroduceInstabilityByIgnoringProtectedModeSettings = true,
                 EnsureCleanSession = false,
-                InitialBrowserUrl = "https://oa.petroalwaha.com/",
+                InitialBrowserUrl = CookieBootstrapUrl.AbsoluteUri,
             };
             using var driver = new InternetExplorerDriver(service, options, TimeSpan.FromMinutes(3));
             driver.Manage().Timeouts().PageLoad = TimeSpan.FromMinutes(3);
             driver.Manage().Window.Maximize();
             AddProtectedCookies(driver, job.CookieFile);
-            driver.Navigate().GoToUrl(TodoUrl);
-            WaitForDocument(driver);
-            RejectLoginPage(driver);
-
-            Console.WriteLine("Waiting for the matching OA TODO row…");
-            var todoControl = WaitForMatchingTodoControl(driver, job, TimeSpan.FromMinutes(2));
-            var handlesBefore = driver.WindowHandles.ToHashSet();
-            todoControl.Click();
-            SwitchToWorkWindow(driver, handlesBefore);
+            driver.Navigate().GoToUrl(job.EditableFormUrl);
             WaitForDocument(driver);
             RejectLoginPage(driver);
             RejectReadOnlyPage(driver);
@@ -73,44 +64,6 @@ internal static class Program
             Console.Error.WriteLine($"Submission stopped: {error.Message}");
             return 1;
         }
-    }
-
-    private static IWebElement WaitForMatchingTodoControl(IWebDriver driver, Job job, TimeSpan timeout)
-    {
-        var until = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < until)
-        {
-            try
-            {
-                var matches = driver.FindElements(By.XPath(
-                        "//*[@onclick and contains(translate(@onclick,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'VIEW_WORK')]") )
-                    .Where(element => element.Displayed && element.Enabled)
-                    .Where(element => TodoHandlerMatches(element.GetAttribute("onclick"), job))
-                    .ToList();
-                if (matches.Count > 1)
-                    throw new InvalidOperationException("OA exposed multiple TODO controls for the selected application; refusing to guess.");
-                if (matches.Count == 1) return matches[0];
-            }
-            catch (StaleElementReferenceException) { }
-            Thread.Sleep(500);
-        }
-        throw new TimeoutException(
-            "The selected application was not found in the signed-in account's live OA TODO list. Refresh the app and verify the account owner.");
-    }
-
-    private static bool TodoHandlerMatches(string? handler, Job job)
-    {
-        if (string.IsNullOrWhiteSpace(handler)) return false;
-        var match = Regex.Match(
-            handler,
-            @"view_work\([^,]*,\s*['""]?(\d+)['""]?,\s*['""]?(\d*)['""]?,\s*['""]?(\d+)['""]?,\s*['""]?(\d+)['""]?,\s*['""]?(\d+)['""]?",
-            RegexOptions.IgnoreCase);
-        return match.Success &&
-               match.Groups[1].Value == job.RunId &&
-               match.Groups[2].Value == job.ProcessKeyId &&
-               match.Groups[3].Value == job.FlowId &&
-               match.Groups[4].Value == job.ProcessId &&
-               match.Groups[5].Value == job.FlowProcess;
     }
 
     private static void WaitForMatchingApplication(IWebDriver driver, Job job)
@@ -220,19 +173,6 @@ internal static class Program
         return matches.SingleOrDefault();
     }
 
-    private static void SwitchToWorkWindow(IWebDriver driver, HashSet<string> handlesBefore)
-    {
-        var until = DateTime.UtcNow.AddSeconds(20);
-        while (DateTime.UtcNow < until)
-        {
-            var created = driver.WindowHandles.FirstOrDefault(handle => !handlesBefore.Contains(handle));
-            if (created is not null) { driver.SwitchTo().Window(created); return; }
-            if (!new Uri(driver.Url).AbsolutePath.EndsWith("todo.php", StringComparison.OrdinalIgnoreCase)) return;
-            Thread.Sleep(250);
-        }
-        throw new TimeoutException("OA view_work did not open the editable application window.");
-    }
-
     private static void WaitForDocument(IWebDriver driver, TimeSpan? timeout = null)
     {
         var until = DateTime.UtcNow + (timeout ?? TimeSpan.FromMinutes(3));
@@ -306,6 +246,11 @@ internal static class Program
         string ProcessId,
         string FlowProcess)
     {
+        public string EditableFormUrl =>
+            "https://oa.petroalwaha.com/general/approve_center/list/input_form/work_handle.php" +
+            $"?actionType=handle&menu_flag=&run_id={RunId}&prcs_key_id={ProcessKeyId}" +
+            $"&flow_id={FlowId}&prcs_id={ProcessId}&flow_prcs={FlowProcess}&AUTO_NEW=1";
+
         public static Job Parse(string[] args)
         {
             var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
