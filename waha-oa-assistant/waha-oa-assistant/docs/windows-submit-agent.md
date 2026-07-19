@@ -39,6 +39,61 @@ The component produces an opaque signature value stored in a form field such as
 `DATA_20`. That value must not be forged, copied between applications, or
 generated outside the authenticated signing component.
 
+## Opening a specific editable application
+
+The application ID shown by Waha is `RUN_ID`, but it is not the only workflow
+identifier needed. The application-list response already provides and the local
+database already stores:
+
+- `RUN_ID` (`OaApplication.runId`)
+- `FLOW_ID` (`OaApplication.flowId`)
+- `PRCS_ID` (`OaApplication.processId`, normally `1` for a prepared draft)
+- `FLOW_PRCS` (`OaApplication.flowProcess`, normally `1`)
+- `PRCS_KEY_ID` (`OaApplication.processKeyId`)
+
+The page that owns the workflow toolbar and the real `Submit` button is:
+
+```text
+GET https://oa.petroalwaha.com/general/approve_center/list/input_form/?MENU_FLAG=&RUN_ID=<RUN_ID>&FLOW_ID=<FLOW_ID>&PRCS_ID=<PRCS_ID>&FLOW_PRCS=<FLOW_PRCS>&AUTO_NEW=2&PRCS_KEY_ID=&AUTOMATIC_FLAG=1&from=affairs&AUTO_NEW=1&from=affairs
+```
+
+This outer page loads the editable form as its `work_form_data` iframe. The
+iframe URL is:
+
+```text
+GET https://oa.petroalwaha.com/general/approve_center/list/input_form/work_handle.php?actionType=handle&menu_flag=&run_id=<RUN_ID>&prcs_key_id=<PRCS_KEY_ID>&flow_id=<FLOW_ID>&prcs_id=<PRCS_ID>&flow_prcs=<FLOW_PRCS>&AUTO_NEW=1&getdata_search=&=&contact_id=0&general_director_assistant_is_read=&op_id=&op_time=
+```
+
+Opening `work_handle.php` by itself shows the editable fields but not the outer
+workflow toolbar. The Windows agent must navigate to the first URL when it needs
+the genuine Submit button.
+
+Authentication is not passed as a query parameter. The agent must first place
+the active Waha cookie session into the same IE Mode browser profile, or perform
+the normal CAPTCHA login in that profile, and then navigate to the outer URL.
+At minimum, the valid `PHPSESSID` and the related OA session cookies must be sent
+to `oa.petroalwaha.com`.
+
+Observed overtime example:
+
+```text
+RUN_ID=205709
+FLOW_ID=127
+PRCS_ID=1
+FLOW_PRCS=1
+PRCS_KEY_ID=27291295
+```
+
+The corresponding outer page contained
+`INPUT#onekey_next.btn.btn-primary.btn-large` with value `Submit`. Its click
+handler calls `checkIsIE()`, records `op_id`/`op_time`, sets
+`action_flag=NEXT_WORK`, and enters the signing/turn sequence described below.
+
+The app parses these identifiers from each list row in
+`OaApplicationRemoteDataSource.toApplication()` and persists them in the Room
+application cache. The Windows submit request should therefore send the complete
+identifier set instead of only `RUN_ID`.
+
 ## Observed submission sequence
 
 The captured JavaScript performs approximately this sequence:
