@@ -22,6 +22,21 @@ New-Item -ItemType Directory -Force -Path $packageResources | Out-Null
     -o $packageResources
 if ($LASTEXITCODE -ne 0) { throw "Capture engine publish failed." }
 
+& $dotnet publish `
+    (Join-Path $repository "tools\windows-submit-agent\WahaOaSubmitAgent.csproj") `
+    -c Release `
+    -r win-x86 `
+    --self-contained true `
+    -o $packageResources
+if ($LASTEXITCODE -ne 0) { throw "Submit engine publish failed." }
+
+$ieDriver = Join-Path $repository `
+    "tools\windows-signed-capture-agent\bin\Release\net8.0-windows\win-x86\IEDriverServer.exe"
+if (-not (Test-Path -LiteralPath $ieDriver)) {
+    throw "IEDriverServer.exe was not produced at $ieDriver"
+}
+Copy-Item -LiteralPath $ieDriver -Destination $packageResources -Force
+
 $env:JAVA_HOME = $javaHome
 $env:PATH = "$javaHome\bin;$env:PATH"
 $env:WAHA_BUILD_ROOT = $externalBuildRoot

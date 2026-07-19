@@ -9,10 +9,16 @@ plugins {
 dependencies {
     implementation(projects.shared)
     implementation(compose.desktop.currentOs)
+    implementation(libs.compose.material3)
+    implementation(compose.materialIconsExtended)
+    implementation(libs.androidx.lifecycle.viewmodelCompose)
+    implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.kotlinx.coroutinesSwing)
     implementation(libs.compose.components.resources)
     implementation(libs.filekit.core)
     implementation(libs.koin.core)
+    implementation(libs.koin.compose)
+    implementation(libs.koin.compose.viewmodel)
     implementation(libs.kotlinx.datetime)
 }
 

@@ -69,6 +69,7 @@ fun HomeRoute(
     onCheckOvertimeAbility: () -> Unit,
     onExportTimesheetEvents: () -> Unit,
     readOnlySignedForms: Boolean = false,
+    onOpenSignedFormsTodo: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -90,6 +91,7 @@ fun HomeRoute(
         onCheckOvertimeAbility = onCheckOvertimeAbility,
         onExportTimesheetEvents = onExportTimesheetEvents,
         readOnlySignedForms = readOnlySignedForms,
+        onOpenSignedFormsTodo = onOpenSignedFormsTodo,
     )
 }
 
@@ -106,6 +108,7 @@ fun HomeScreen(
     onCheckOvertimeAbility: () -> Unit,
     onExportTimesheetEvents: () -> Unit,
     readOnlySignedForms: Boolean = false,
+    onOpenSignedFormsTodo: () -> Unit = {},
 ) {
     var accountMenuExpanded by remember { mutableStateOf(false) }
     var quickActionsExpanded by remember { mutableStateOf(false) }
@@ -336,6 +339,15 @@ fun HomeScreen(
                 }
             }
 
+            if (readOnlySignedForms) {
+                SummaryMetric(
+                    label = "HR applications to submit",
+                    count = null,
+                    accent = MetricAmber,
+                    onClick = onOpenSignedFormsTodo,
+                )
+            }
+
             state.syncProgress?.let { progress ->
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -402,7 +414,7 @@ private fun NewApplicationButton(
 @Composable
 private fun SummaryMetric(
     label: String,
-    count: Int,
+    count: Int?,
     accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -424,12 +436,14 @@ private fun SummaryMetric(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = accent,
-            )
+            count?.let {
+                Text(
+                    text = it.toString(),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accent,
+                )
+            }
         }
     }
 }

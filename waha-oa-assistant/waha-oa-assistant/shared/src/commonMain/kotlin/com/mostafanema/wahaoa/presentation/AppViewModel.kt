@@ -21,6 +21,7 @@ enum class AppDestination {
     OVERTIME_ABILITY,
     EVENT_EXPORT,
     URGENT_WORK,
+    SIGNED_FORMS_TODO,
 }
 
 class AppViewModel(
@@ -102,6 +103,10 @@ class AppViewModel(
 
     fun openUrgentWork() {
         _destination.value = AppDestination.URGENT_WORK
+    }
+
+    fun openSignedFormsTodo() {
+        _destination.value = AppDestination.SIGNED_FORMS_TODO
     }
 
     private fun endSession(prefillSavedAccount: Boolean) {

@@ -58,6 +58,10 @@ fun App(
     onCaptureAll: (List<OaApplication>) -> Unit = {},
     captureStatus: String? = null,
     captureProgress: Float? = null,
+    signedFormsTodoContent: @Composable (
+        activeUsername: String?,
+        onBack: () -> Unit,
+    ) -> Unit = { _, _ -> },
 ) {
     val viewModel: AppViewModel = koinViewModel()
     val destination by viewModel.destination.collectAsStateWithLifecycle()
@@ -91,6 +95,7 @@ fun App(
                 onCheckOvertimeAbility = viewModel::openOvertimeAbility,
                 onExportTimesheetEvents = viewModel::openEventExport,
                 readOnlySignedForms = mode == AppMode.SIGNED_FORMS,
+                onOpenSignedFormsTodo = viewModel::openSignedFormsTodo,
             )
             AppDestination.APPLICATIONS -> ApplicationsRoute(
                 type = selectedApplicationType,
@@ -124,6 +129,10 @@ fun App(
                 onBack = viewModel::returnHome,
                 onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
+            )
+            AppDestination.SIGNED_FORMS_TODO -> signedFormsTodoContent(
+                activeUsername,
+                viewModel::returnHome,
             )
         }
     }

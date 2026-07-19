@@ -16,6 +16,7 @@ fun main() {
     FileKit.init(appId = "com.mostafanema.wahaoa.signedforms")
     initKoinDesktop()
     val capture = WindowsSignedCaptureCoordinator()
+    val submit = WindowsOaSubmitCoordinator()
     application {
         Window(
             onCloseRequest = ::exitApplication,
@@ -23,12 +24,21 @@ fun main() {
             icon = painterResource(Res.drawable.waha_app_icon),
         ) {
             val captureState by capture.state.collectAsState()
+            val submitStatus by submit.status.collectAsState()
             App(
                 mode = AppMode.SIGNED_FORMS,
                 onCaptureApplication = capture::capture,
                 onCaptureAll = capture::captureAll,
                 captureStatus = captureState?.message,
                 captureProgress = captureState?.fraction,
+                signedFormsTodoContent = { activeUsername, onBack ->
+                    TodoSubmitRoute(
+                        activeUsername = activeUsername,
+                        onBack = onBack,
+                        onSubmit = submit::submit,
+                        submitStatus = submitStatus,
+                    )
+                },
             )
         }
     }
