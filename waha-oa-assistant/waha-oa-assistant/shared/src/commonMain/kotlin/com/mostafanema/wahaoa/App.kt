@@ -28,6 +28,8 @@ import com.mostafanema.wahaoa.presentation.overtime.OvertimeRoute
 import com.mostafanema.wahaoa.presentation.overtimeability.OvertimeAbilityRoute
 import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkRoute
 import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdfChooser
+import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdfErrorDialog
 import org.koin.compose.viewmodel.koinViewModel
 
 private val DarkColors = darkColorScheme(
@@ -69,6 +71,9 @@ fun App(
     val dashboardRefreshVersion by viewModel.dashboardRefreshVersion.collectAsStateWithLifecycle()
     val activeUsername by viewModel.activeUsername.collectAsStateWithLifecycle()
     val prefillSavedAccount by viewModel.prefillSavedAccount.collectAsStateWithLifecycle()
+    val incomingPdf by viewModel.incomingPdf.collectAsStateWithLifecycle()
+    val incomingPdfError by viewModel.incomingPdfError.collectAsStateWithLifecycle()
+    val draftDocument by viewModel.draftDocument.collectAsStateWithLifecycle()
     MaterialTheme(
         colorScheme = DarkColors,
     ) {
@@ -109,11 +114,13 @@ fun App(
                 captureProgress = captureProgress,
             )
             AppDestination.ANNUAL_LEAVE -> AnnualLeaveRoute(
+                initialDocument = draftDocument,
                 onBack = viewModel::returnHome,
                 onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
             )
             AppDestination.OVERTIME -> OvertimeRoute(
+                initialDocument = draftDocument,
                 onBack = viewModel::returnHome,
                 onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
@@ -126,6 +133,7 @@ fun App(
                 onBack = viewModel::returnHome,
             )
             AppDestination.URGENT_WORK -> UrgentWorkRoute(
+                initialConfirmation = draftDocument,
                 onBack = viewModel::returnHome,
                 onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
@@ -133,6 +141,21 @@ fun App(
             AppDestination.SIGNED_FORMS_TODO -> signedFormsTodoContent(
                 activeUsername,
                 viewModel::returnHome,
+            )
+        }
+        if (destination != AppDestination.LOADING && destination != AppDestination.LOGIN) {
+            incomingPdf?.let { document ->
+                IncomingPdfChooser(
+                    document = document,
+                    onDraftTypeSelected = viewModel::useIncomingPdf,
+                    onDismiss = viewModel::dismissIncomingPdf,
+                )
+            }
+        }
+        incomingPdfError?.let { message ->
+            IncomingPdfErrorDialog(
+                message = message,
+                onDismiss = viewModel::dismissIncomingPdfError,
             )
         }
     }

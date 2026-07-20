@@ -6,6 +6,11 @@ import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.model.ApplicationType
+import com.mostafanema.wahaoa.domain.model.DraftDocument
+import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingDraftType
+import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdf
+import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdfEvent
+import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdfInbox
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,8 +44,24 @@ class AppViewModel(
     val activeUsername: StateFlow<String?> = _activeUsername.asStateFlow()
     private val _prefillSavedAccount = MutableStateFlow(true)
     val prefillSavedAccount: StateFlow<Boolean> = _prefillSavedAccount.asStateFlow()
+    private val _incomingPdf = MutableStateFlow<IncomingPdf?>(null)
+    val incomingPdf: StateFlow<IncomingPdf?> = _incomingPdf.asStateFlow()
+    private val _incomingPdfError = MutableStateFlow<String?>(null)
+    val incomingPdfError: StateFlow<String?> = _incomingPdfError.asStateFlow()
+    private val _draftDocument = MutableStateFlow<DraftDocument?>(null)
+    val draftDocument: StateFlow<DraftDocument?> = _draftDocument.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            IncomingPdfInbox.event.collect { event ->
+                when (event) {
+                    is IncomingPdfEvent.Received -> _incomingPdf.value = event.document
+                    is IncomingPdfEvent.Rejected -> _incomingPdfError.value = event.message
+                    null -> Unit
+                }
+                if (event != null) IncomingPdfInbox.consume(event)
+            }
+        }
         viewModelScope.launch {
             val session = sessionDataSource.getSession()
             val hasSavedSession = !session?.cookies.isNullOrEmpty()
@@ -77,19 +98,23 @@ class AppViewModel(
     }
 
     fun returnHome() {
+        _draftDocument.value = null
         _destination.value = AppDestination.HOME
     }
 
     fun onDraftCreated() {
+        _draftDocument.value = null
         _dashboardRefreshVersion.value++
         _destination.value = AppDestination.HOME
     }
 
     fun openAnnualLeave() {
+        _draftDocument.value = null
         _destination.value = AppDestination.ANNUAL_LEAVE
     }
 
     fun openOvertime() {
+        _draftDocument.value = null
         _destination.value = AppDestination.OVERTIME
     }
 
@@ -102,11 +127,31 @@ class AppViewModel(
     }
 
     fun openUrgentWork() {
+        _draftDocument.value = null
         _destination.value = AppDestination.URGENT_WORK
     }
 
     fun openSignedFormsTodo() {
         _destination.value = AppDestination.SIGNED_FORMS_TODO
+    }
+
+    fun useIncomingPdf(type: IncomingDraftType) {
+        val incoming = _incomingPdf.value ?: return
+        _draftDocument.value = DraftDocument(incoming.fileName, incoming.bytes)
+        _incomingPdf.value = null
+        _destination.value = when (type) {
+            IncomingDraftType.ANNUAL_LEAVE -> AppDestination.ANNUAL_LEAVE
+            IncomingDraftType.OVERTIME -> AppDestination.OVERTIME
+            IncomingDraftType.URGENT_WORK -> AppDestination.URGENT_WORK
+        }
+    }
+
+    fun dismissIncomingPdf() {
+        _incomingPdf.value = null
+    }
+
+    fun dismissIncomingPdfError() {
+        _incomingPdfError.value = null
     }
 
     private fun endSession(prefillSavedAccount: Boolean) {

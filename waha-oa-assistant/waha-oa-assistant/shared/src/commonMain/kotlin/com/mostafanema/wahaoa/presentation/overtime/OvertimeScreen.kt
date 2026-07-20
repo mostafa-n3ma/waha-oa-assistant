@@ -37,16 +37,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mostafanema.wahaoa.domain.model.Employee
+import com.mostafanema.wahaoa.domain.model.DraftDocument
 import com.mostafanema.wahaoa.presentation.components.EmployeePicker
 import com.mostafanema.wahaoa.presentation.components.OaDatePickerField
 import com.mostafanema.wahaoa.presentation.components.OaTimePickerField
@@ -56,6 +55,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun OvertimeRoute(
+    initialDocument: DraftDocument? = null,
     onBack: () -> Unit,
     onDraftCreated: () -> Unit,
     onSessionExpired: () -> Unit,
@@ -69,13 +69,12 @@ fun OvertimeRoute(
         onDocument = { viewModel.selectDocument(it.fileName, it.bytes) },
         onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
     )
-    var requestedInitialFile by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
+    LaunchedEffect(initialDocument) {
         viewModel.startNewDraft()
-        if (!requestedInitialFile) {
-            requestedInitialFile = true
+        if (initialDocument == null) {
             documentInput.launch()
+        } else {
+            viewModel.selectDocument(initialDocument.fileName, initialDocument.bytes)
         }
     }
     LaunchedEffect(state.isSessionExpired) {

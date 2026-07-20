@@ -51,10 +51,12 @@ import com.mostafanema.wahaoa.presentation.components.rememberPdfDocumentInputLa
 import com.mostafanema.wahaoa.presentation.components.EmployeePicker
 import com.mostafanema.wahaoa.presentation.components.OaDatePickerField
 import com.mostafanema.wahaoa.presentation.components.PdfDocumentSource
+import com.mostafanema.wahaoa.domain.model.DraftDocument
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun UrgentWorkRoute(
+    initialConfirmation: DraftDocument? = null,
     onBack: () -> Unit,
     onDraftCreated: () -> Unit,
     onSessionExpired: () -> Unit,
@@ -67,6 +69,9 @@ fun UrgentWorkRoute(
     var showDocumentDetails by remember { mutableStateOf(false) }
     var pendingDocument by remember {
         mutableStateOf(RequestedUrgentDocument.CONFIRMATION)
+    }
+    var pendingInitialConfirmation by remember(initialConfirmation) {
+        mutableStateOf(initialConfirmation)
     }
 
     val annexInput = rememberPdfDocumentInputLauncher(
@@ -93,9 +98,10 @@ fun UrgentWorkRoute(
         onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
     )
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(initialConfirmation) {
         viewModel.startNewDraft()
         pendingDocument = RequestedUrgentDocument.CONFIRMATION
+        pendingInitialConfirmation = initialConfirmation
         showDocumentDetails = true
     }
     LaunchedEffect(requestAnnex) {
@@ -169,7 +175,20 @@ fun UrgentWorkRoute(
                     onClick = {
                         showDocumentDetails = false
                         when (pendingDocument) {
-                            RequestedUrgentDocument.CONFIRMATION -> confirmationInput.launch()
+                            RequestedUrgentDocument.CONFIRMATION -> {
+                                val suppliedDocument = pendingInitialConfirmation
+                                if (suppliedDocument == null) {
+                                    confirmationInput.launch()
+                                } else {
+                                    pendingInitialConfirmation = null
+                                    viewModel.selectConfirmation(
+                                        fileName = suppliedDocument.fileName,
+                                        bytes = suppliedDocument.bytes,
+                                        isScanned = false,
+                                    )
+                                    requestAnnex = true
+                                }
+                            }
                             RequestedUrgentDocument.WORK_ORDER -> annexInput.launch()
                         }
                     },
