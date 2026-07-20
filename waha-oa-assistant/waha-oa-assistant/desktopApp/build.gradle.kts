@@ -24,6 +24,15 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.mostafanema.wahaoa"
             packageVersion = "1.0.0"
+            macOS {
+                fileAssociation("application/pdf", "pdf", "PDF document")
+            }
+            windows {
+                fileAssociation("application/pdf", "pdf", "PDF document")
+            }
+            linux {
+                fileAssociation("application/pdf", "pdf", "PDF document")
+            }
         }
     }
 }
