@@ -59,7 +59,6 @@ class AppViewModel(
                     is IncomingPdfEvent.Rejected -> _incomingPdfError.value = event.message
                     null -> Unit
                 }
-                if (event != null) IncomingPdfInbox.consume(event)
             }
         }
         viewModelScope.launch {
@@ -139,6 +138,7 @@ class AppViewModel(
         val incoming = _incomingPdf.value ?: return
         _draftDocument.value = DraftDocument(incoming.fileName, incoming.bytes)
         _incomingPdf.value = null
+        consumeIncomingPdfEvent()
         _destination.value = when (type) {
             IncomingDraftType.ANNUAL_LEAVE -> AppDestination.ANNUAL_LEAVE
             IncomingDraftType.OVERTIME -> AppDestination.OVERTIME
@@ -148,10 +148,16 @@ class AppViewModel(
 
     fun dismissIncomingPdf() {
         _incomingPdf.value = null
+        consumeIncomingPdfEvent()
     }
 
     fun dismissIncomingPdfError() {
         _incomingPdfError.value = null
+        consumeIncomingPdfEvent()
+    }
+
+    private fun consumeIncomingPdfEvent() {
+        IncomingPdfInbox.event.value?.let(IncomingPdfInbox::consume)
     }
 
     private fun endSession(prefillSavedAccount: Boolean) {
