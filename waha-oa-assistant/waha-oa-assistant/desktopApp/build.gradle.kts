@@ -23,7 +23,8 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.mostafanema.wahaoa"
-            packageVersion = "1.0.0"
+            packageVersion = "1.0.1"
+            modules("jdk.unsupported")
             macOS {
                 iconFile.set(project.file("src/main/resources/WahaOAAssistance.icns"))
                 fileAssociation("application/pdf", "pdf", "PDF document")

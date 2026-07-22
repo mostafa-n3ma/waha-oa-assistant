@@ -79,6 +79,21 @@ class AppViewModelIncomingPdfTest {
         assertNull(viewModel.draftDocument.value)
     }
 
+    @Test
+    fun startupFailureFallsBackToLoginInsteadOfLoadingForever() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val viewModel = createViewModel(
+            sessionDataSource = FakeSessionDataSource(
+                readFailure = LinkageError("Missing packaged runtime module"),
+            ),
+            authRepository = FakeAuthRepository(),
+        )
+
+        advanceUntilIdle()
+
+        assertEquals(AppDestination.LOGIN, viewModel.destination.value)
+    }
+
     private fun createViewModel(
         sessionDataSource: CookieSessionDataSource,
         authRepository: AuthRepository,
@@ -98,8 +113,12 @@ class AppViewModelIncomingPdfTest {
 
 private class FakeSessionDataSource(
     private var session: CookieSession? = null,
+    private val readFailure: Throwable? = null,
 ) : CookieSessionDataSource {
-    override suspend fun getSession(): CookieSession? = session
+    override suspend fun getSession(): CookieSession? {
+        readFailure?.let { throw it }
+        return session
+    }
     override suspend fun saveSession(session: CookieSession) {
         this.session = session
     }

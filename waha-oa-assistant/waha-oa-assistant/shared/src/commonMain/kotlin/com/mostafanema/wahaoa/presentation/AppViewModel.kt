@@ -62,17 +62,23 @@ class AppViewModel(
             }
         }
         viewModelScope.launch {
-            val session = sessionDataSource.getSession()
-            val hasSavedSession = !session?.cookies.isNullOrEmpty()
-            _destination.value = if (!hasSavedSession || !authRepository.isSessionValid()) {
-                if (hasSavedSession) {
-                    sessionDataSource.clearSession()
-                    runtimeCookieStore.clearRuntimeCookies()
+            _destination.value = runCatching {
+                val session = sessionDataSource.getSession()
+                val hasSavedSession = !session?.cookies.isNullOrEmpty()
+                if (!hasSavedSession || !authRepository.isSessionValid()) {
+                    if (hasSavedSession) {
+                        sessionDataSource.clearSession()
+                        runtimeCookieStore.clearRuntimeCookies()
+                    }
+                    AppDestination.LOGIN
+                } else {
+                    _activeUsername.value = session.username
+                    AppDestination.HOME
                 }
+            }.getOrElse {
+                _activeUsername.value = null
+                runCatching { runtimeCookieStore.clearRuntimeCookies() }
                 AppDestination.LOGIN
-            } else {
-                _activeUsername.value = session.username
-                AppDestination.HOME
             }
         }
     }
