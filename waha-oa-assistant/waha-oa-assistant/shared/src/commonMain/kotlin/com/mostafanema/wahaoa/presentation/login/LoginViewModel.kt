@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.mostafanema.wahaoa.domain.model.SavedAccount
 import com.mostafanema.wahaoa.domain.usecase.LoginUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveSavedAccountsUseCase
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -18,6 +20,8 @@ class LoginViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+    private val _loginSuccessEvents = Channel<String>(Channel.BUFFERED)
+    val loginSuccessEvents = _loginSuccessEvents.receiveAsFlow()
 
     private var prefillRecentAccount = true
 
@@ -152,6 +156,7 @@ class LoginViewModel(
             )
             result.fold(
                 onSuccess = {
+                    val username = state.username.trim()
                     _uiState.update {
                         it.copy(
                             password = "",
@@ -159,6 +164,7 @@ class LoginViewModel(
                             isLoggedIn = true,
                         )
                     }
+                    _loginSuccessEvents.send(username)
                 },
                 onFailure = { error ->
                     _uiState.update {

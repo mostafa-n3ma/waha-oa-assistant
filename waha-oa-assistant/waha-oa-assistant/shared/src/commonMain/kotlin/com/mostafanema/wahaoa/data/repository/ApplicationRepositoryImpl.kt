@@ -10,6 +10,7 @@ import com.mostafanema.wahaoa.domain.model.ApplicationSyncProgress
 import com.mostafanema.wahaoa.domain.model.OaApplication
 import com.mostafanema.wahaoa.domain.repository.ApplicationRepository
 import com.mostafanema.wahaoa.util.AppLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -111,12 +112,13 @@ internal class ApplicationRepositoryImpl(
                             onSuccess = {
                                 true
                             },
-                            onFailure = {
+                            onFailure = { error ->
+                                if (error is CancellationException) throw error
                                 localDataSource.markDetailsFailed(application.runId)
                                 AppLog.error(
                                     "Details",
                                     "Failed run=${application.runId}, type=${application.type}",
-                                    it,
+                                    error,
                                 )
                                 false
                             },
@@ -149,6 +151,8 @@ internal class ApplicationRepositoryImpl(
                     "enriched=${result.enrichedCount}, failed=${result.failedDetailCount}",
             )
         }
+    }.onFailure { error ->
+        if (error is CancellationException) throw error
     }
 
     private suspend fun fetchAllPages(

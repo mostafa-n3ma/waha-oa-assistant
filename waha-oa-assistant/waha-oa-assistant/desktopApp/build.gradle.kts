@@ -25,12 +25,15 @@ compose.desktop {
             packageName = "com.mostafanema.wahaoa"
             packageVersion = "1.0.0"
             macOS {
+                iconFile.set(project.file("src/main/resources/WahaOAAssistance.icns"))
                 fileAssociation("application/pdf", "pdf", "PDF document")
             }
             windows {
+                iconFile.set(project.file("src/main/resources/waha_oa_icon.ico"))
                 fileAssociation("application/pdf", "pdf", "PDF document")
             }
             linux {
+                iconFile.set(project.file("src/main/resources/waha_oa_icon.png"))
                 fileAssociation("application/pdf", "pdf", "PDF document")
             }
         }

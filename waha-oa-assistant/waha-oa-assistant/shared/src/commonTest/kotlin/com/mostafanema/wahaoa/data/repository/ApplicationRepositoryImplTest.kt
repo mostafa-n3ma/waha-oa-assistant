@@ -8,12 +8,19 @@ import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationDetailsState
 import com.mostafanema.wahaoa.domain.model.OaApplication
 import com.mostafanema.wahaoa.domain.model.CookieSession
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ApplicationRepositoryImplTest {
     @Test
     fun syncFetchesEveryPageAndOnlyEnrichesIncompleteItems() = runTest {
@@ -91,6 +98,24 @@ class ApplicationRepositoryImplTest {
         assertEquals(setOf("teammate-run", "current-run"), local.allRunIds())
     }
 
+    @Test
+    fun cancelledSyncDoesNotMarkApplicationDetailsAsFailed() = runTest {
+        val local = FakeLocalDataSource(mutableListOf())
+        val remote = FakeRemoteDataSource(
+            pages = mapOf(1 to listOf(application("cancelled-run"))),
+            blockDetails = true,
+        )
+        val repository = ApplicationRepositoryImpl(local, remote, FakeCookieSessionDataSource())
+
+        val sync = async { repository.syncApplications() }
+        runCurrent()
+        assertTrue(remote.detailStarted)
+
+        sync.cancelAndJoin()
+
+        assertEquals(emptyList(), local.failedDetails)
+    }
+
     private fun application(runId: String) = OaApplication(
         runId = runId,
         processKeyId = runId,
@@ -104,6 +129,8 @@ class ApplicationRepositoryImplTest {
     private class FakeLocalDataSource(
         private val cache: MutableList<OaApplication>,
     ) : ApplicationLocalDataSource {
+        val failedDetails = mutableListOf<String>()
+
         override fun observeAll(): Flow<List<OaApplication>> = flowOf(cache)
         override suspend fun removeMalformedLegacyRows(): Int = 0
         override suspend fun repairMissingEmployeeNames(): Int = 0
@@ -151,7 +178,9 @@ class ApplicationRepositoryImplTest {
             cache[index] = application
         }
 
-        override suspend fun markDetailsFailed(runId: String) = Unit
+        override suspend fun markDetailsFailed(runId: String) {
+            failedDetails += runId
+        }
         override suspend fun delete(runId: String) {
             cache.removeAll { it.runId == runId }
         }
@@ -186,9 +215,11 @@ class ApplicationRepositoryImplTest {
 
     private class FakeRemoteDataSource(
         private val pages: Map<Int, List<OaApplication>>,
+        private val blockDetails: Boolean = false,
     ) : ApplicationRemoteDataSource {
         val requestedPages = mutableListOf<Int>()
         val requestedDetails = mutableListOf<String>()
+        var detailStarted = false
 
         override suspend fun fetchPage(
             bucket: ApplicationBucket,
@@ -201,6 +232,8 @@ class ApplicationRepositoryImplTest {
 
         override suspend fun fetchDetails(application: OaApplication): OaApplication {
             requestedDetails += application.runId
+            detailStarted = true
+            if (blockDetails) awaitCancellation()
             return application.copy(detailsState = ApplicationDetailsState.COMPLETE)
         }
 

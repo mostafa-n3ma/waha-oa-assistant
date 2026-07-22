@@ -65,8 +65,8 @@ fun LoginRoute(
     LaunchedEffect(prefillSavedAccount) {
         viewModel.prepareForLogin(prefillSavedAccount)
     }
-    LaunchedEffect(state.isLoggedIn) {
-        if (state.isLoggedIn) onLoginSuccess(state.username.trim())
+    LaunchedEffect(viewModel) {
+        viewModel.loginSuccessEvents.collect(onLoginSuccess)
     }
     LoginScreen(
         state = state,

@@ -10,7 +10,7 @@ import com.mostafanema.wahaoa.data.di.initKoinDesktop
 import io.github.vinceglb.filekit.FileKit
 import org.jetbrains.compose.resources.painterResource
 import waha_oa_assistant.shared.generated.resources.Res
-import waha_oa_assistant.shared.generated.resources.waha_app_icon
+import waha_oa_assistant.shared.generated.resources.waha_signed_forms_icon
 
 fun main() {
     FileKit.init(appId = "com.mostafanema.wahaoa.signedforms")
@@ -21,7 +21,7 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication,
             title = "Waha Signed Forms",
-            icon = painterResource(Res.drawable.waha_app_icon),
+            icon = painterResource(Res.drawable.waha_signed_forms_icon),
         ) {
             val captureState by capture.state.collectAsState()
             val submitStatus by submit.status.collectAsState()

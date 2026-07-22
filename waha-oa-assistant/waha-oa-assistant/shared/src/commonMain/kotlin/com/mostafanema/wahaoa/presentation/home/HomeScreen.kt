@@ -83,7 +83,7 @@ fun HomeRoute(
         state = state,
         activeUsername = activeUsername,
         onRefresh = viewModel::refresh,
-        onSignOut = onSignOut,
+        onSignOut = { viewModel.cancelRefreshAndSignOut(onSignOut) },
         onApplicationTypeSelected = onApplicationTypeSelected,
         onNewAnnualLeave = onNewAnnualLeave,
         onNewOvertime = onNewOvertime,
