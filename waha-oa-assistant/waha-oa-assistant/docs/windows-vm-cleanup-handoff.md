@@ -224,3 +224,124 @@ When Windows cleanup and Waha verification are complete:
 7. Only a migration copy will be converted and tested in UTM.
 
 Never use the only working VMware VM for destructive conversion experiments.
+
+## Windows cleanup status — 2026-07-28
+
+Phase 1 inventory and the user-approved conservative cleanup were completed on
+the existing VMware guest. The cleanup did not modify the VMX, virtual disks,
+UEFI firmware, virtual TPM, VMware encryption metadata, partitions, Edge
+profile, IE Mode configuration, certificates, ActiveX registration, or Waha
+application data.
+
+### Space result
+
+- `C:` capacity: approximately 63.0 GiB
+- Free before cleanup: approximately 13.2 GiB
+- Free after cleanup: approximately 23.3 GiB
+- Logical space recovered inside Windows: approximately 10.0 GiB
+
+The OneDrive tree reports a much larger logical size, but almost all of it is
+cloud-placeholder data. It was preserved and must not be counted as equivalent
+physical space inside the VMDK.
+
+### Removed items
+
+- Microsoft 365
+- Microsoft Copilot
+- Google Chrome and its updater components
+- GitHub Desktop (portable MinGit was preserved)
+- User temporary files
+- An old Windows kernel memory dump
+- Chrome caches and GitHub Desktop remnants
+- Windows Error Reporting archives
+- Superseded Windows components through supported
+  `DISM /Online /Cleanup-Image /StartComponentCleanup`
+
+`ResetBase`, registry cleaners, debloat scripts, manual component-store
+deletion, CompactOS, NTFS compression, and partition changes were not used.
+
+### Deliberately preserved items
+
+- Microsoft Edge, Edge WebView2, Edge Update, the Edge profile, and all IE Mode
+  and Internet security-zone settings
+- Internet Explorer compatibility, MSHTML/Trident, ActiveX, COM, and OLE
+- ActiveX CLSID `{77709A87-71F9-41AE-904F-886976F99E3E}`
+- `C:\Windows\Downloaded Program Files\WebSign_trial.dll`
+- Waha Signed Forms and its cached application/session data
+- `WahaOaSubmitAgent.exe`, `WindowsSignedCaptureAgent.exe`, and
+  `IEDriverServer.exe` 4.14.0
+- Codex, portable MinGit, the Git repository, Corretto/JVM tooling, and NuGet
+  caches because Waha development and refactoring will continue
+- .NET Framework 4.8 and all x86, x64, and ARM64 Visual C++ runtimes
+- VMware Tools and VMware network/display/input drivers
+- MeadCo ScriptX and security/biometric components because their relationship
+  to the OA environment is uncertain
+- OneDrive and all user data
+- Defender, Windows servicing/update/recovery infrastructure, PowerShell,
+  printing-to-PDF, file pickers, TLS, cryptography, certificates, and Windows
+  on ARM x86/x64 emulation
+- Hibernation, page file, System Restore, reserved storage, language packs, and
+  recovery settings
+
+### Post-cleanup verification completed
+
+- The Waha Signed Forms desktop application launches successfully.
+- Microsoft Edge and Edge WebView2 binaries remain installed.
+- The ActiveX DLL remains present.
+- The ActiveX CLSID remains registered under the 32-bit
+  `WOW6432Node\CLSID` registry view with Apartment threading.
+- The installed Waha capture agent, submit agent, and IEDriver remain present.
+- The development repository is clean and synchronized with `origin/main`.
+
+A Windows restart followed by one controlled Waha login/open/sign/submit test is
+still recommended before treating the cleaned guest as the migration source.
+Do not submit a real application solely for testing unless the user has an
+appropriate draft and explicitly confirms the operation.
+
+## Mac migration handoff
+
+The preferred migration source is a copy of this cleaned, working Windows VM,
+not a new Windows installation. It already contains the difficult-to-reproduce
+IE Mode, ActiveX, COM, security-zone, Edge-profile, and Waha configuration.
+
+Mac Codex should guide the user through the following sequence:
+
+1. Complete the Windows restart and controlled Waha verification described
+   above.
+2. Shut Windows down fully. Do not suspend the guest and do not leave a saved
+   VMware state.
+3. Confirm on the Mac that VMware Fusion has released the VM and that there is
+   no active snapshot chain or lock file indicating a running guest.
+4. Preserve the original `.vmwarevm` bundle as the known-good working VM.
+5. Create a separate full safety copy of the bundle before conversion work.
+6. Create another separate migration copy. All disk conversion, virtual
+   hardware changes, VMware Tools removal, and UTM experiments must be performed
+   only on this migration copy.
+7. Use supported VMware tooling to reclaim/compact unused blocks where
+   compatible with this encrypted, split, growable VMDK. Never experiment on
+   the only working copy.
+8. Measure and record the bundle size after compaction.
+9. Determine how the VMware virtual TPM and VM encryption affect disk export.
+   Do not delete TPM or encryption metadata from the original or safety copy.
+10. Convert only the migration disk to a format supported by UTM, preserving an
+    untouched copy of the converted source disk before first boot.
+11. Configure an ARM64 UTM guest with UEFI and storage/network devices that
+    Windows can boot with. Avoid changing the storage controller until the
+    required guest driver is known to be installed.
+12. Expect Windows to detect different virtual hardware and potentially request
+    activation again.
+13. Install or change guest drivers only inside the migration copy.
+14. Verify Windows boot, networking, Edge IE Mode, ActiveX, Waha login, PDF
+    access, signature rendering, capture, and exactly one explicitly confirmed
+    submission.
+
+### iPhone/UTM performance warning
+
+UTM SE on a normal iPhone does not provide hardware virtualization or JIT. A
+Windows 11 ARM guest therefore runs through slower CPU emulation and may not be
+practical even if it boots correctly. The existing cleaned VM should be tested
+first because it preserves the validated environment. If performance is not
+usable, the fallback is a new minimal legitimate Windows ARM installation in a
+separate VM, followed by careful reproduction of every preserved Waha/Edge/
+ActiveX dependency documented here. The working VMware VM must remain available
+throughout that experiment.
