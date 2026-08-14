@@ -1,0 +1,287 @@
+package com.mostafanema.wahaoa.dutiesplanner.shared.data.database
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+
+data class WahaDutyTotals(
+    val regularDutyDays: Long,
+    val overtimeDays: Long,
+)
+
+data class RentAttendanceTotals(
+    val countedAttendanceDays: Long,
+    val absentDays: Long,
+    val baghdadDays: Long,
+)
+
+data class WahaDriverDirectoryEntry(
+    val id: Long,
+    val wahaId: String,
+    val englishName: String,
+    val arabicName: String,
+    val phone: String,
+    val regularDutyDays: Long,
+    val overtimeDays: Long,
+    val leaveDays: Long,
+    val isOnLeave: Boolean,
+)
+
+data class RentDriverDirectoryEntry(
+    val id: Long,
+    val englishName: String,
+    val arabicName: String,
+    val phone: String,
+    val carPlateNumber: String,
+    val onDutyDays: Long,
+    val onRestDays: Long,
+    val absentDays: Long,
+)
+
+@Dao
+interface PlannerDao {
+    @Query("SELECT COUNT(*) FROM waha_drivers")
+    suspend fun countWahaDrivers(): Long
+
+    @Query("SELECT * FROM waha_drivers ORDER BY englishName, arabicName")
+    fun observeWahaDrivers(): Flow<List<WahaDriverEntity>>
+
+    @Query("SELECT * FROM rent_drivers ORDER BY englishName, arabicName")
+    fun observeRentDrivers(): Flow<List<RentDriverEntity>>
+
+    @Query(
+        """
+        SELECT
+            d.id,
+            d.wahaId,
+            d.englishName,
+            d.arabicName,
+            d.phone,
+            (SELECT COUNT(*) FROM waha_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyType = 'ON_DUTY') AS regularDutyDays,
+            (SELECT COUNT(*) FROM waha_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyType = 'OVERTIME') AS overtimeDays,
+            (SELECT COUNT(*) FROM waha_driver_leaves l
+                WHERE l.driverId = d.id AND l.date BETWEEN :startDate AND :endDate) AS leaveDays,
+            EXISTS(SELECT 1 FROM waha_driver_leaves l
+                WHERE l.driverId = d.id AND l.date = :selectedDate) AS isOnLeave
+        FROM waha_drivers d
+        ORDER BY d.englishName, d.arabicName
+        """,
+    )
+    fun observeWahaDriverDirectory(
+        startDate: LocalDate,
+        endDate: LocalDate,
+        selectedDate: LocalDate,
+    ): Flow<List<WahaDriverDirectoryEntry>>
+
+    @Query(
+        """
+        SELECT
+            d.id,
+            d.englishName,
+            d.arabicName,
+            d.phone,
+            d.carPlateNumber,
+            (SELECT COUNT(*) FROM rent_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyStatus = 'ON_DUTY') AS onDutyDays,
+            (SELECT COUNT(*) FROM rent_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyStatus = 'ON_REST') AS onRestDays,
+            (SELECT COUNT(*) FROM rent_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyStatus = 'ABSENT') AS absentDays
+        FROM rent_drivers d
+        ORDER BY d.englishName, d.arabicName
+        """,
+    )
+    fun observeRentDriverDirectory(
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<List<RentDriverDirectoryEntry>>
+
+    @Query("SELECT * FROM waha_cars ORDER BY plateNumber")
+    fun observeWahaCars(): Flow<List<WahaCarEntity>>
+
+    @Query(
+        """
+        SELECT * FROM waha_drivers
+        WHERE id NOT IN (
+            SELECT driverId FROM waha_driver_leaves WHERE date = :date
+        )
+        ORDER BY englishName, arabicName
+        """,
+    )
+    fun observeAvailableWahaDrivers(date: LocalDate): Flow<List<WahaDriverEntity>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM waha_driver_leaves WHERE driverId = :driverId AND date = :date)")
+    suspend fun isWahaDriverOnLeave(driverId: Long, date: LocalDate): Boolean
+
+    @Query("SELECT * FROM waha_driver_leaves WHERE date = :date ORDER BY driverId")
+    fun observeWahaDriverLeaves(date: LocalDate): Flow<List<WahaDriverLeaveEntity>>
+
+    @Query(
+        """
+        SELECT * FROM waha_driver_leaves
+        WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
+        ORDER BY date
+        """,
+    )
+    fun observeWahaDriverLeaves(
+        driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<List<WahaDriverLeaveEntity>>
+
+    @Query("SELECT * FROM planner_holidays WHERE date BETWEEN :startDate AND :endDate ORDER BY date")
+    fun observeHolidays(startDate: LocalDate, endDate: LocalDate): Flow<List<PlannerHolidayEntity>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM planner_holidays WHERE date = :date)")
+    suspend fun isHoliday(date: LocalDate): Boolean
+
+    @Query("SELECT * FROM car_fuel_refills WHERE carId = :carId ORDER BY refillDate DESC, id DESC")
+    fun observeFuelRefills(carId: Long): Flow<List<CarFuelRefillEntity>>
+
+    @Query("SELECT MAX(refillDate) FROM car_fuel_refills WHERE carId = :carId")
+    fun observeLatestFuelRefillDate(carId: Long): Flow<LocalDate?>
+
+    @Query("SELECT * FROM waha_assignment_history WHERE date = :date ORDER BY carPlateSnapshot")
+    fun observeWahaHistory(date: LocalDate): Flow<List<WahaAssignmentHistoryEntity>>
+
+    @Query("SELECT * FROM rent_assignment_history WHERE date = :date ORDER BY driverNameSnapshot")
+    fun observeRentHistory(date: LocalDate): Flow<List<RentAssignmentHistoryEntity>>
+
+    @Query(
+        """
+        SELECT * FROM waha_assignment_history
+        WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
+        ORDER BY date
+        """,
+    )
+    fun observeWahaHistory(
+        driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<List<WahaAssignmentHistoryEntity>>
+
+    @Query(
+        """
+        SELECT * FROM rent_assignment_history
+        WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
+        ORDER BY date
+        """,
+    )
+    fun observeRentHistory(
+        driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<List<RentAssignmentHistoryEntity>>
+
+    @Query(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN dutyType = 'ON_DUTY' THEN 1 ELSE 0 END), 0) AS regularDutyDays,
+            COALESCE(SUM(CASE WHEN dutyType = 'OVERTIME' THEN 1 ELSE 0 END), 0) AS overtimeDays
+        FROM waha_assignment_history
+        WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
+        """,
+    )
+    fun observeWahaDutyTotals(
+        driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<WahaDutyTotals>
+
+    @Query(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN dutyStatus IN ('ON_DUTY', 'ON_REST') THEN 1 ELSE 0 END), 0)
+                AS countedAttendanceDays,
+            COALESCE(SUM(CASE WHEN dutyStatus = 'ABSENT' THEN 1 ELSE 0 END), 0) AS absentDays,
+            COALESCE(SUM(CASE WHEN dutyStatus = 'ON_DUTY' AND dutyType = 'BAGHDAD' THEN 1 ELSE 0 END), 0)
+                AS baghdadDays
+        FROM rent_assignment_history
+        WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
+        """,
+    )
+    fun observeRentAttendanceTotals(
+        driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<RentAttendanceTotals>
+
+    @Upsert
+    suspend fun upsertWahaDriver(driver: WahaDriverEntity): Long
+
+    @Upsert
+    suspend fun upsertRentDriver(driver: RentDriverEntity): Long
+
+    @Upsert
+    suspend fun upsertWahaCar(car: WahaCarEntity): Long
+
+    @Upsert
+    suspend fun upsertFuelRefill(refill: CarFuelRefillEntity): Long
+
+    @Upsert
+    suspend fun upsertWahaDriverLeave(leave: WahaDriverLeaveEntity): Long
+
+    @Upsert
+    suspend fun upsertHoliday(holiday: PlannerHolidayEntity): Long
+
+    @Upsert
+    suspend fun upsertWahaHistory(records: List<WahaAssignmentHistoryEntity>)
+
+    @Upsert
+    suspend fun upsertRentHistory(records: List<RentAssignmentHistoryEntity>)
+
+    @Query("DELETE FROM waha_driver_leaves WHERE driverId = :driverId AND date = :date")
+    suspend fun deleteWahaDriverLeave(driverId: Long, date: LocalDate)
+
+    @Query("DELETE FROM waha_assignment_history WHERE date = :date")
+    suspend fun deleteWahaHistory(date: LocalDate)
+
+    @Query("DELETE FROM rent_assignment_history WHERE date = :date")
+    suspend fun deleteRentHistory(date: LocalDate)
+
+    @Transaction
+    suspend fun replaceHistoryForDate(
+        date: LocalDate,
+        wahaRecords: List<WahaAssignmentHistoryEntity>,
+        rentRecords: List<RentAssignmentHistoryEntity>,
+    ) {
+        require(wahaRecords.all { it.date == date }) { "Every Waha record must use the selected date." }
+        require(rentRecords.all { it.date == date }) { "Every rental record must use the selected date." }
+        require(wahaRecords.map { it.driverId }.distinct().size == wahaRecords.size) {
+            "A Waha driver can only be assigned once per date."
+        }
+        require(wahaRecords.map { it.carId }.distinct().size == wahaRecords.size) {
+            "A Waha car can only be assigned once per date."
+        }
+        require(rentRecords.map { it.driverId }.distinct().size == rentRecords.size) {
+            "A rental driver can only have one record per date."
+        }
+        require(rentRecords.none { it.dutyStatus == RentDutyStatus.ON_DUTY && it.dutyType == null }) {
+            "An on-duty rental record requires a duty type."
+        }
+        val isGovernmentHoliday = isHoliday(date)
+        val isDefaultWeekend = date.dayOfWeek == DayOfWeek.FRIDAY || date.dayOfWeek == DayOfWeek.SATURDAY
+        require(!isGovernmentHoliday || wahaRecords.all { it.dutyType == WahaDutyType.OVERTIME }) {
+            "A government holiday accepts Waha overtime assignments only."
+        }
+        require(isGovernmentHoliday || isDefaultWeekend || wahaRecords.all { it.dutyType == WahaDutyType.ON_DUTY }) {
+            "A normal working date accepts regular Waha assignments only."
+        }
+
+        deleteWahaHistory(date)
+        deleteRentHistory(date)
+        if (wahaRecords.isNotEmpty()) upsertWahaHistory(wahaRecords)
+        if (rentRecords.isNotEmpty()) upsertRentHistory(rentRecords)
+    }
+}

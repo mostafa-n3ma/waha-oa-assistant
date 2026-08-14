@@ -1,0 +1,1140 @@
+package com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocalTaxi
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.WorkHistory
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerHolidayEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDriverDirectoryEntry
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverDirectoryEntry
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverLeaveEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.PlannerTimesheetPeriod
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.completedRegularDutyDays
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.isDefaultWeekend
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.requiredRegularDutyDays
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+
+@Composable
+fun DriversListRoute(
+    dao: PlannerDao,
+    selectedDate: LocalDate,
+    onBack: () -> Unit,
+    onDriverSelected: (DriverSelection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val period = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
+    val wahaDrivers by remember(period, selectedDate) {
+        dao.observeWahaDriverDirectory(period.start, period.endInclusive, selectedDate)
+    }.collectAsState(emptyList())
+    val rentDrivers by remember(period) {
+        dao.observeRentDriverDirectory(period.start, period.endInclusive)
+    }.collectAsState(emptyList())
+    val holidays by remember(period) {
+        dao.observeHolidays(period.start, period.endInclusive)
+    }.collectAsState(emptyList())
+
+    DriversListScreen(
+        wahaDrivers = wahaDrivers,
+        rentDrivers = rentDrivers,
+        period = period,
+        holidays = holidays,
+        onBack = onBack,
+        onDriverSelected = onDriverSelected,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun DriversListScreen(
+    wahaDrivers: List<WahaDriverDirectoryEntry>,
+    rentDrivers: List<RentDriverDirectoryEntry>,
+    period: PlannerTimesheetPeriod,
+    holidays: List<PlannerHolidayEntity>,
+    onBack: () -> Unit,
+    onDriverSelected: (DriverSelection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var category by remember { mutableStateOf(DriverCategory.WAHA) }
+    var query by remember { mutableStateOf("") }
+    val requiredDays = remember(period, holidays) {
+        period.requiredRegularDutyDays(holidays.mapTo(mutableSetOf()) { it.date })
+    }
+    val normalizedQuery = query.trim()
+    val visibleWaha = remember(wahaDrivers, normalizedQuery) {
+        wahaDrivers.filter { driver ->
+            normalizedQuery.isEmpty() || listOf(driver.englishName, driver.arabicName, driver.wahaId)
+                .any { it.contains(normalizedQuery, ignoreCase = true) }
+        }
+    }
+    val visibleRent = remember(rentDrivers, normalizedQuery) {
+        rentDrivers.filter { driver ->
+            normalizedQuery.isEmpty() || listOf(driver.englishName, driver.arabicName, driver.carPlateNumber)
+                .any { it.contains(normalizedQuery, ignoreCase = true) }
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            DriversTopBar(
+                title = "Drivers",
+                subtitle = "${shortDate(period.start)} – ${shortDate(period.endInclusive)}",
+                onBack = onBack,
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(horizontal = PlannerSpacing.medium, vertical = PlannerSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            stickyHeader(key = "directory-controls") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 900.dp),
+                    color = MaterialTheme.colorScheme.background,
+                    shadowElevation = 2.dp,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(bottom = PlannerSpacing.small),
+                        verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+                    ) {
+                        DriverCategoryTabs(category = category, onCategorySelected = { category = it })
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("Search drivers") },
+                            placeholder = {
+                                Text(if (category == DriverCategory.WAHA) "Name or Waha ID" else "Name or car plate")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        )
+                    }
+                }
+            }
+
+            if (category == DriverCategory.WAHA) {
+                if (visibleWaha.isEmpty()) {
+                    item(key = "empty-waha") { EmptyDriversMessage("No Waha drivers match this search.") }
+                }
+                items(visibleWaha, key = { "waha-${it.id}" }) { driver ->
+                    WahaDriverRow(
+                        driver = driver,
+                        requiredDays = requiredDays,
+                        onClick = { onDriverSelected(DriverSelection(DriverCategory.WAHA, driver.id)) },
+                        modifier = Modifier.widthIn(max = 900.dp),
+                    )
+                }
+            } else {
+                if (visibleRent.isEmpty()) {
+                    item(key = "empty-rent") { EmptyDriversMessage("No rent drivers match this search.") }
+                }
+                items(visibleRent, key = { "rent-${it.id}" }) { driver ->
+                    RentDriverRow(
+                        driver = driver,
+                        onClick = { onDriverSelected(DriverSelection(DriverCategory.RENT, driver.id)) },
+                        modifier = Modifier.widthIn(max = 900.dp),
+                    )
+                }
+            }
+            item(key = "directory-footer") { Spacer(Modifier.height(PlannerSpacing.large)) }
+        }
+    }
+}
+
+@Composable
+fun DriverDetailsRoute(
+    dao: PlannerDao,
+    selection: DriverSelection,
+    selectedDate: LocalDate,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val period = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
+    val holidays by remember(period) {
+        dao.observeHolidays(period.start, period.endInclusive)
+    }.collectAsState(emptyList())
+
+    when (selection.category) {
+        DriverCategory.WAHA -> {
+            val drivers by remember(period, selectedDate) {
+                dao.observeWahaDriverDirectory(period.start, period.endInclusive, selectedDate)
+            }.collectAsState(emptyList())
+            val driver = drivers.firstOrNull { candidate ->
+                selection.wahaId?.let { candidate.wahaId == it } ?: (candidate.id == selection.id)
+            }
+            driver?.let {
+                val history by remember(it.id, period) {
+                    dao.observeWahaHistory(it.id, period.start, period.endInclusive)
+                }.collectAsState(emptyList())
+                val leaves by remember(it.id, period) {
+                    dao.observeWahaDriverLeaves(it.id, period.start, period.endInclusive)
+                }.collectAsState(emptyList())
+                WahaDriverDetailsScreen(
+                    driver = it,
+                    history = history,
+                    leaves = leaves,
+                    holidays = holidays,
+                    period = period,
+                    selectedDate = selectedDate,
+                    onBack = onBack,
+                    modifier = modifier,
+                )
+            } ?: LoadingDriverScreen(onBack = onBack, modifier = modifier)
+        }
+
+        DriverCategory.RENT -> {
+            val drivers by remember(period) {
+                dao.observeRentDriverDirectory(period.start, period.endInclusive)
+            }.collectAsState(emptyList())
+            val history by remember(selection.id, period) {
+                dao.observeRentHistory(selection.id, period.start, period.endInclusive)
+            }.collectAsState(emptyList())
+            drivers.firstOrNull { it.id == selection.id }?.let { driver ->
+                RentDriverDetailsScreen(
+                    driver = driver,
+                    history = history,
+                    holidays = holidays,
+                    period = period,
+                    onBack = onBack,
+                    modifier = modifier,
+                )
+            } ?: LoadingDriverScreen(onBack = onBack, modifier = modifier)
+        }
+    }
+}
+
+@Composable
+private fun WahaDriverDetailsScreen(
+    driver: WahaDriverDirectoryEntry,
+    history: List<WahaAssignmentHistoryEntity>,
+    leaves: List<WahaDriverLeaveEntity>,
+    holidays: List<PlannerHolidayEntity>,
+    period: PlannerTimesheetPeriod,
+    selectedDate: LocalDate,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var section by remember { mutableStateOf(DriverDetailSection.ATTENDANCE) }
+    var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
+    val holidayDates = holidays.mapTo(mutableSetOf()) { it.date }
+    val requiredDays = period.requiredRegularDutyDays(holidayDates)
+    val regularDates = history.filter { it.dutyType == WahaDutyType.ON_DUTY }.map { it.date }
+    val completedDays = completedRegularDutyDays(regularDates, leaves.map { it.date })
+    val overtimeDays = history.count { it.dutyType == WahaDutyType.OVERTIME }
+
+    DriverDetailsLayout(
+        title = "Driver details",
+        englishName = driver.englishName,
+        arabicName = driver.arabicName,
+        identity = "Waha ID ${driver.wahaId}",
+        availableText = if (driver.isOnLeave) "On approved leave" else "Available for planning",
+        available = !driver.isOnLeave,
+        section = section,
+        onSectionSelected = { section = it },
+        onBack = onBack,
+        modifier = modifier,
+    ) {
+        when (section) {
+            DriverDetailSection.OVERVIEW -> {
+                item(key = "waha-overview") {
+                    DriverOverview(
+                        rows = listOf(
+                            OverviewRow("Waha ID", driver.wahaId, Icons.Default.Badge),
+                            OverviewRow("Phone", driver.phone, Icons.Default.Phone),
+                            OverviewRow("Current availability", if (driver.isOnLeave) "Approved leave on ${shortDate(selectedDate)}" else "No approved leave on ${shortDate(selectedDate)}", Icons.Default.EventAvailable),
+                            OverviewRow("Timesheet period", "${shortDate(period.start)} – ${shortDate(period.endInclusive)}", Icons.Default.CalendarMonth),
+                        ),
+                    )
+                }
+            }
+
+            DriverDetailSection.ATTENDANCE -> {
+                item(key = "waha-metrics") {
+                    Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+                        DriverMetricGrid(
+                            metrics = listOf(
+                                DriverMetric("Credited", "$completedDays", "Regular + leave"),
+                                DriverMetric("Overtime", "$overtimeDays", "Separate days"),
+                                DriverMetric("Remaining", "${(requiredDays - completedDays).coerceAtLeast(0)}", "$requiredDays required"),
+                            ),
+                        )
+                        DutyProgress(completed = completedDays, required = requiredDays)
+                    }
+                }
+                item(key = "waha-calendar-title") {
+                    DetailsSectionHeader("Attendance calendar", "Car plate is shown on worked days")
+                }
+                item(key = "waha-calendar") {
+                    WahaAttendanceCalendar(
+                        period = period,
+                        history = history,
+                        leaves = leaves,
+                        holidays = holidays,
+                        selectedDate = selectedDate,
+                        onDaySelected = { selectedDay = it },
+                    )
+                }
+                item(key = "overtime-note") {
+                    InformationBanner("Overtime is displayed separately and never counts toward required regular-duty days.")
+                }
+            }
+
+            DriverDetailSection.DUTIES -> {
+                if (history.isEmpty()) {
+                    item(key = "empty-waha-history") { EmptyDriversMessage("No assignments in this timesheet period.") }
+                }
+                items(history.sortedByDescending { it.date }, key = { "waha-duty-${it.id}" }) { duty ->
+                    WahaDutyHistoryRow(duty)
+                }
+            }
+        }
+    }
+
+    selectedDay?.let { date ->
+        WahaDayDialog(
+            date = date,
+            assignment = history.firstOrNull { it.date == date },
+            leave = leaves.any { it.date == date },
+            holiday = holidays.firstOrNull { it.date == date },
+            onDismiss = { selectedDay = null },
+        )
+    }
+}
+
+@Composable
+private fun RentDriverDetailsScreen(
+    driver: RentDriverDirectoryEntry,
+    history: List<RentAssignmentHistoryEntity>,
+    holidays: List<PlannerHolidayEntity>,
+    period: PlannerTimesheetPeriod,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var section by remember { mutableStateOf(DriverDetailSection.ATTENDANCE) }
+    var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
+    val onDuty = history.count { it.dutyStatus == RentDutyStatus.ON_DUTY }
+    val onRest = history.count { it.dutyStatus == RentDutyStatus.ON_REST }
+    val absent = history.count { it.dutyStatus == RentDutyStatus.ABSENT }
+
+    DriverDetailsLayout(
+        title = "Driver details",
+        englishName = driver.englishName,
+        arabicName = driver.arabicName,
+        identity = "Rent car ${driver.carPlateNumber}",
+        availableText = "Rent driver",
+        available = true,
+        section = section,
+        onSectionSelected = { section = it },
+        onBack = onBack,
+        modifier = modifier,
+    ) {
+        when (section) {
+            DriverDetailSection.OVERVIEW -> {
+                item(key = "rent-overview") {
+                    DriverOverview(
+                        rows = listOf(
+                            OverviewRow("Car plate", driver.carPlateNumber, Icons.Default.LocalTaxi),
+                            OverviewRow("Phone", driver.phone, Icons.Default.Phone),
+                            OverviewRow("Assignment", "Car is permanently assigned to this driver", Icons.Default.DirectionsCar),
+                            OverviewRow("Report period", "${shortDate(period.start)} – ${shortDate(period.endInclusive)}", Icons.Default.CalendarMonth),
+                        ),
+                    )
+                }
+            }
+
+            DriverDetailSection.ATTENDANCE -> {
+                item(key = "rent-metrics") {
+                    DriverMetricGrid(
+                        metrics = listOf(
+                            DriverMetric("On duty", "$onDuty", "Assigned days"),
+                            DriverMetric("On rest", "$onRest", "Still counted"),
+                            DriverMetric("Absent", "$absent", "Not counted"),
+                        ),
+                    )
+                }
+                item(key = "rent-calendar-title") {
+                    DetailsSectionHeader("Monthly attendance", "Car ${driver.carPlateNumber}")
+                }
+                item(key = "rent-calendar") {
+                    RentAttendanceCalendar(
+                        period = period,
+                        history = history,
+                        holidays = holidays,
+                        onDaySelected = { selectedDay = it },
+                    )
+                }
+                item(key = "rest-note") {
+                    InformationBanner("On-rest days remain counted as attendance in the rent-driver monthly report.")
+                }
+            }
+
+            DriverDetailSection.DUTIES -> {
+                if (history.isEmpty()) {
+                    item(key = "empty-rent-history") { EmptyDriversMessage("No attendance records in this period.") }
+                }
+                items(history.sortedByDescending { it.date }, key = { "rent-duty-${it.id}" }) { duty ->
+                    RentDutyHistoryRow(duty)
+                }
+            }
+        }
+    }
+
+    selectedDay?.let { date ->
+        RentDayDialog(
+            date = date,
+            record = history.firstOrNull { it.date == date },
+            carPlate = driver.carPlateNumber,
+            holiday = holidays.firstOrNull { it.date == date },
+            onDismiss = { selectedDay = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DriverDetailsLayout(
+    title: String,
+    englishName: String,
+    arabicName: String,
+    identity: String,
+    availableText: String,
+    available: Boolean,
+    section: DriverDetailSection,
+    onSectionSelected: (DriverDetailSection) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { DriversTopBar(title = title, subtitle = identity, onBack = onBack) },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = PlannerSpacing.medium, vertical = PlannerSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item(key = "driver-profile") {
+                DriverProfileHeader(
+                    englishName = englishName,
+                    arabicName = arabicName,
+                    identity = identity,
+                    statusText = availableText,
+                    available = available,
+                    modifier = Modifier.widthIn(max = 900.dp),
+                )
+            }
+            stickyHeader(key = "driver-detail-tabs") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 900.dp),
+                    color = MaterialTheme.colorScheme.background,
+                    shadowElevation = 2.dp,
+                ) {
+                    DriverDetailTabs(
+                        selected = section,
+                        onSelected = onSectionSelected,
+                        modifier = Modifier.padding(bottom = PlannerSpacing.small),
+                    )
+                }
+            }
+            content()
+            item(key = "details-footer") { Spacer(Modifier.height(PlannerSpacing.large)) }
+        }
+    }
+}
+
+@Composable
+private fun DriversTopBar(
+    title: String,
+    subtitle: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = PlannerSpacing.small, vertical = PlannerSpacing.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.size(48.dp))
+        }
+    }
+}
+
+@Composable
+private fun DriverCategoryTabs(
+    category: DriverCategory,
+    onCategorySelected: (DriverCategory) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        DriverCategory.entries.forEach { item ->
+            val selected = category == item
+            Surface(
+                modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp).clip(RoundedCornerShape(9.dp)).clickable { onCategorySelected(item) },
+                color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                shape = RoundedCornerShape(9.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = PlannerSpacing.small),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        if (item == DriverCategory.WAHA) Icons.Default.Person else Icons.Default.LocalTaxi,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(PlannerSpacing.small))
+                    Text(if (item == DriverCategory.WAHA) "Waha drivers" else "Rent drivers", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WahaDriverRow(
+    driver: WahaDriverDirectoryEntry,
+    requiredDays: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val credited = (driver.regularDutyDays + driver.leaveDays).toInt()
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.medium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+        ) {
+            DriverAvatar(driver.englishName)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(driver.englishName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${driver.arabicName} · ID ${driver.wahaId}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small), verticalAlignment = Alignment.CenterVertically) {
+                        StatusPill("$credited / $requiredDays regular", DriverTone.GREEN)
+                        if (driver.overtimeDays > 0) StatusPill("${driver.overtimeDays} OT", DriverTone.ORANGE)
+                    }
+                    if (driver.isOnLeave) StatusPill("On leave", DriverTone.RED)
+                }
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun RentDriverRow(
+    driver: RentDriverDirectoryEntry,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.medium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+        ) {
+            DriverAvatar(driver.englishName, rent = true)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(driver.englishName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${driver.arabicName} · Car ${driver.carPlateNumber}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                        StatusPill("${driver.onDutyDays} duty", DriverTone.GREEN)
+                        StatusPill("${driver.onRestDays} rest", DriverTone.NEUTRAL)
+                    }
+                    if (driver.absentDays > 0) StatusPill("${driver.absentDays} absent", DriverTone.RED)
+                }
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun DriverAvatar(name: String, rent: Boolean = false, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.size(48.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = if (rent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = name.firstOrNull()?.uppercase() ?: "?",
+                style = MaterialTheme.typography.titleMedium,
+                color = if (rent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DriverProfileHeader(
+    englishName: String,
+    arabicName: String,
+    identity: String,
+    statusText: String,
+    available: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.large),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+        ) {
+            DriverAvatar(englishName, modifier = Modifier.size(58.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(englishName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(arabicName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(identity, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(7.dp))
+                StatusPill(statusText, if (available) DriverTone.GREEN else DriverTone.RED)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DriverDetailTabs(
+    selected: DriverDetailSection,
+    onSelected: (DriverDetailSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        DriverDetailSection.entries.forEach { section ->
+            FilterChip(
+                selected = selected == section,
+                onClick = { onSelected(section) },
+                label = { Text(section.displayName(), maxLines = 1) },
+                modifier = Modifier.weight(1f).sizeIn(minHeight = 44.dp),
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
+            )
+        }
+    }
+}
+
+private data class DriverMetric(val label: String, val value: String, val context: String)
+
+@Composable
+private fun DriverMetricGrid(metrics: List<DriverMetric>, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp), horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+        metrics.forEach { metric ->
+            OutlinedCard(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.padding(PlannerSpacing.medium)) {
+                    Text(metric.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(metric.label, style = MaterialTheme.typography.labelMedium)
+                    Text(metric.context, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DutyProgress(completed: Int, required: Int, modifier: Modifier = Modifier) {
+    val progress = if (required == 0) 0f else (completed.toFloat() / required).coerceIn(0f, 1f)
+    OutlinedCard(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp)) {
+        Column(modifier = Modifier.padding(PlannerSpacing.medium), verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Required-duty progress", style = MaterialTheme.typography.labelMedium)
+                Text("$completed of $required days", style = MaterialTheme.typography.labelMedium)
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                Box(modifier = Modifier.fillMaxWidth(progress).height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WahaAttendanceCalendar(
+    period: PlannerTimesheetPeriod,
+    history: List<WahaAssignmentHistoryEntity>,
+    leaves: List<WahaDriverLeaveEntity>,
+    holidays: List<PlannerHolidayEntity>,
+    selectedDate: LocalDate,
+    onDaySelected: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val assignments = history.associateBy { it.date }
+    val leaveDates = leaves.mapTo(mutableSetOf()) { it.date }
+    val holidayDates = holidays.mapTo(mutableSetOf()) { it.date }
+    AttendanceCalendarFrame(modifier = modifier) {
+        CalendarCells(period) { date ->
+            val assignment = assignments[date]
+            val tone = when {
+                date in leaveDates -> CalendarTone.LEAVE
+                assignment?.dutyType == WahaDutyType.ON_DUTY -> CalendarTone.REGULAR
+                assignment?.dutyType == WahaDutyType.OVERTIME -> CalendarTone.OVERTIME
+                date in holidayDates -> CalendarTone.HOLIDAY
+                date.isDefaultWeekend() -> CalendarTone.WEEKEND
+                else -> CalendarTone.EMPTY
+            }
+            CalendarDayCell(
+                date = date,
+                secondaryText = assignment?.carPlateSnapshot,
+                tone = tone,
+                selected = date == selectedDate,
+                onClick = { onDaySelected(date) },
+            )
+        }
+        CalendarLegend(waha = true)
+    }
+}
+
+@Composable
+private fun RentAttendanceCalendar(
+    period: PlannerTimesheetPeriod,
+    history: List<RentAssignmentHistoryEntity>,
+    holidays: List<PlannerHolidayEntity>,
+    onDaySelected: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val records = history.associateBy { it.date }
+    val holidayDates = holidays.mapTo(mutableSetOf()) { it.date }
+    AttendanceCalendarFrame(modifier = modifier) {
+        CalendarCells(period) { date ->
+            val record = records[date]
+            val tone = when (record?.dutyStatus) {
+                RentDutyStatus.ON_DUTY -> CalendarTone.REGULAR
+                RentDutyStatus.ON_REST -> CalendarTone.REST
+                RentDutyStatus.ABSENT -> CalendarTone.LEAVE
+                null -> if (date in holidayDates) CalendarTone.HOLIDAY else CalendarTone.EMPTY
+            }
+            CalendarDayCell(
+                date = date,
+                secondaryText = when (record?.dutyType) {
+                    RentDutyType.BAGHDAD -> "BGD"
+                    RentDutyType.INTERNAL -> "INT"
+                    null -> null
+                },
+                tone = tone,
+                selected = false,
+                onClick = { onDaySelected(date) },
+            )
+        }
+        CalendarLegend(waha = false)
+    }
+}
+
+@Composable
+private fun AttendanceCalendarFrame(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    OutlinedCard(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp)) {
+        Column(modifier = Modifier.padding(PlannerSpacing.medium), verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat").forEach { day ->
+                    Text(day, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun CalendarCells(period: PlannerTimesheetPeriod, dayContent: @Composable (LocalDate) -> Unit) {
+    val leadingBlanks = (period.start.dayOfWeek.ordinal + 1) % 7
+    val cells: List<LocalDate?> = List(leadingBlanks) { null } + period.dates
+    cells.chunked(7).forEach { week ->
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            week.forEach { date ->
+                Box(modifier = Modifier.weight(1f)) {
+                    if (date == null) Spacer(Modifier.fillMaxWidth().aspectRatio(.88f)) else dayContent(date)
+                }
+            }
+            repeat(7 - week.size) { Spacer(Modifier.weight(1f).aspectRatio(.88f)) }
+        }
+    }
+}
+
+private enum class CalendarTone { EMPTY, REGULAR, OVERTIME, LEAVE, REST, HOLIDAY, WEEKEND }
+
+@Composable
+private fun CalendarDayCell(
+    date: LocalDate,
+    secondaryText: String?,
+    tone: CalendarTone,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = when (tone) {
+        CalendarTone.REGULAR -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        CalendarTone.OVERTIME -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        CalendarTone.LEAVE -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        CalendarTone.REST -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        CalendarTone.HOLIDAY -> MaterialTheme.colorScheme.errorContainer.copy(alpha = .45f) to MaterialTheme.colorScheme.onSurface
+        CalendarTone.WEEKEND -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f) to MaterialTheme.colorScheme.onSurfaceVariant
+        CalendarTone.EMPTY -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .35f) to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(
+        modifier = modifier.fillMaxWidth().aspectRatio(.88f).clickable(onClick = onClick),
+        shape = RoundedCornerShape(8.dp),
+        color = colors.first,
+        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(date.day.toString(), style = MaterialTheme.typography.labelSmall, color = colors.second)
+            secondaryText?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = colors.second, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalendarLegend(waha: Boolean, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+        LegendItem("Duty", MaterialTheme.colorScheme.primaryContainer)
+        if (waha) LegendItem("Overtime", MaterialTheme.colorScheme.secondaryContainer) else LegendItem("Rest", MaterialTheme.colorScheme.tertiaryContainer)
+        LegendItem(if (waha) "Leave" else "Absent", MaterialTheme.colorScheme.errorContainer)
+    }
+}
+
+@Composable
+private fun LegendItem(label: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(8.dp).clip(RoundedCornerShape(3.dp)).background(color))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private data class OverviewRow(
+    val label: String,
+    val value: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+)
+
+@Composable
+private fun DriverOverview(rows: List<OverviewRow>, modifier: Modifier = Modifier) {
+    OutlinedCard(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp)) {
+        rows.forEachIndexed { index, row ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.medium),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+            ) {
+                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(row.icon, contentDescription = null, modifier = Modifier.padding(9.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(row.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(row.value, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (index < rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+@Composable
+private fun DetailsSectionHeader(title: String, subtitle: String, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp), verticalAlignment = Alignment.Bottom) {
+        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun InformationBanner(text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().widthIn(max = 900.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant).padding(PlannerSpacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun WahaDutyHistoryRow(duty: WahaAssignmentHistoryEntity, modifier: Modifier = Modifier) {
+    OutlinedCard(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.medium), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+            DateBlock(duty.date)
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Car ${duty.carPlateSnapshot} · ${duty.usedBy}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                Text(duty.destination, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            StatusPill(duty.dutyType.displayName(), if (duty.dutyType == WahaDutyType.ON_DUTY) DriverTone.GREEN else DriverTone.ORANGE)
+        }
+    }
+}
+
+@Composable
+private fun RentDutyHistoryRow(duty: RentAssignmentHistoryEntity, modifier: Modifier = Modifier) {
+    OutlinedCard(modifier = modifier.fillMaxWidth().widthIn(max = 900.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.medium), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+            DateBlock(duty.date)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    when (duty.dutyStatus) {
+                        RentDutyStatus.ON_DUTY -> duty.usedBy ?: "On duty"
+                        RentDutyStatus.ON_REST -> "Rest day"
+                        RentDutyStatus.ABSENT -> "Absent"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    listOfNotNull(duty.destination, duty.dutyType?.displayName()).joinToString(" · ").ifBlank { duty.carPlateSnapshot },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            StatusPill(duty.dutyStatus.displayName(), when (duty.dutyStatus) {
+                RentDutyStatus.ON_DUTY -> DriverTone.GREEN
+                RentDutyStatus.ON_REST -> DriverTone.NEUTRAL
+                RentDutyStatus.ABSENT -> DriverTone.RED
+            })
+        }
+    }
+}
+
+@Composable
+private fun DateBlock(date: LocalDate, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier.size(46.dp), shape = RoundedCornerShape(11.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(date.day.toString(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(date.month.shortName(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun WahaDayDialog(
+    date: LocalDate,
+    assignment: WahaAssignmentHistoryEntity?,
+    leave: Boolean,
+    holiday: PlannerHolidayEntity?,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.WorkHistory, contentDescription = null) },
+        title = { Text(longDate(date)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                holiday?.let { DetailLine("Government holiday", it.name) }
+                if (leave) DetailLine("Status", "Approved leave · counts as a regular day")
+                assignment?.let {
+                    DetailLine("Duty", it.dutyType.displayName())
+                    DetailLine("Car", "${it.carPlateSnapshot} · ${it.carTypeSnapshot.name.replace('_', ' ').lowercase().replaceFirstChar(Char::uppercase)}")
+                    DetailLine("Used by", it.usedBy)
+                    DetailLine("Destination", it.destination)
+                }
+                if (!leave && assignment == null && holiday == null) DetailLine("Status", if (date.isDefaultWeekend()) "Default weekend · no assignment" else "No assignment")
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+    )
+}
+
+@Composable
+private fun RentDayDialog(
+    date: LocalDate,
+    record: RentAssignmentHistoryEntity?,
+    carPlate: String,
+    holiday: PlannerHolidayEntity?,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.LocalTaxi, contentDescription = null) },
+        title = { Text(longDate(date)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                DetailLine("Car", carPlate)
+                holiday?.let { DetailLine("Government holiday", it.name) }
+                record?.let {
+                    DetailLine("Status", it.dutyStatus.displayName())
+                    it.dutyType?.let { type -> DetailLine("Duty type", type.displayName()) }
+                    it.usedBy?.let { user -> DetailLine("Used by", user) }
+                    it.destination?.let { destination -> DetailLine("Destination", destination) }
+                } ?: DetailLine("Status", "No attendance record")
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+    )
+}
+
+@Composable
+private fun DetailLine(label: String, value: String) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+private enum class DriverTone { GREEN, ORANGE, RED, NEUTRAL }
+
+@Composable
+private fun StatusPill(text: String, tone: DriverTone, modifier: Modifier = Modifier) {
+    val colors = when (tone) {
+        DriverTone.GREEN -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        DriverTone.ORANGE -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        DriverTone.RED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        DriverTone.NEUTRAL -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(modifier = modifier, shape = CircleShape, color = colors.first) {
+        Text(text, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = colors.second, maxLines = 1)
+    }
+}
+
+@Composable
+private fun EmptyDriversMessage(message: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth().widthIn(max = 900.dp).padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+    ) {
+        Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun LoadingDriverScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { DriversTopBar("Driver details", "Loading", onBack) },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Text("Loading driver…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun DriverDetailSection.displayName(): String = when (this) {
+    DriverDetailSection.OVERVIEW -> "Overview"
+    DriverDetailSection.ATTENDANCE -> "Attendance"
+    DriverDetailSection.DUTIES -> "Duties"
+}
+
+private fun WahaDutyType.displayName(): String = if (this == WahaDutyType.ON_DUTY) "Regular" else "Overtime"
+
+private fun RentDutyStatus.displayName(): String = when (this) {
+    RentDutyStatus.ON_DUTY -> "On duty"
+    RentDutyStatus.ON_REST -> "On rest"
+    RentDutyStatus.ABSENT -> "Absent"
+}
+
+private fun RentDutyType.displayName(): String = if (this == RentDutyType.INTERNAL) "Internal" else "Baghdad"
+
+private fun Month.shortName(): String = name.take(3).lowercase().replaceFirstChar(Char::uppercase)
+
+private fun shortDate(date: LocalDate): String = "${date.day} ${date.month.shortName()}"
+
+private fun longDate(date: LocalDate): String = "${date.dayOfWeek.displayName()}, ${date.day} ${date.month.shortName()} ${date.year}"
+
+private fun DayOfWeek.displayName(): String = name.lowercase().replaceFirstChar(Char::uppercase)

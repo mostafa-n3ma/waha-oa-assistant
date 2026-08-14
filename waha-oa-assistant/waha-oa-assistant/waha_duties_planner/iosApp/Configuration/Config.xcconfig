@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=CarDailyPlanner
+PRODUCT_BUNDLE_IDENTIFIER=com.mostafanema.wahaoa.cardailyplanner$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
