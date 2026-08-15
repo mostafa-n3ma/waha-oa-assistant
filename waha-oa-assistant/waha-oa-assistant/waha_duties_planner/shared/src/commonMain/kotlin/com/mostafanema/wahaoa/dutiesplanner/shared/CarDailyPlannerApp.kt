@@ -20,6 +20,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriversListRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.DailyPlannerRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.DailyPlannerState
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerHoliday
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerDriver
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerTheme
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.sampleDailyPlannerState
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
@@ -46,6 +47,26 @@ fun CarDailyPlannerApp(
                 dao.observeHolidays(period.start, period.endInclusive).collect { holidays ->
                     plannerState.updateHolidays(
                         holidays.map { holiday -> PlannerHoliday(holiday.date, holiday.name) },
+                    )
+                }
+            }
+            LaunchedEffect(dao, plannerState.uiState.planDate) {
+                val selectedDate = plannerState.uiState.planDate
+                val period = selectedDate.toPlannerTimesheetPeriod()
+                dao.observeWahaDriverDirectory(period.start, period.endInclusive, selectedDate).collect { drivers ->
+                    plannerState.updateDrivers(
+                        drivers.map { driver ->
+                            PlannerDriver(
+                                id = driver.id,
+                                wahaId = driver.wahaId,
+                                englishName = driver.englishName,
+                                arabicName = driver.arabicName,
+                                regularDutyDays = driver.regularDutyDays.toInt(),
+                                overtimeDays = driver.overtimeDays.toInt(),
+                                currentStreakDays = 0,
+                                isOnLeave = driver.isOnLeave,
+                            )
+                        },
                     )
                 }
             }

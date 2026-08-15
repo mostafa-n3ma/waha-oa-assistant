@@ -151,6 +151,19 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
         )
     }
 
+    fun updateDrivers(drivers: List<PlannerDriver>) {
+        if (drivers.isEmpty()) return
+        val previousById = uiState.drivers.associateBy { it.id }
+        val currentByWahaId = drivers.associateBy { it.wahaId }
+        uiState = uiState.copy(
+            drivers = drivers,
+            wahaCars = uiState.wahaCars.map { car ->
+                val previousWahaId = car.driverId?.let(previousById::get)?.wahaId
+                car.copy(driverId = previousWahaId?.let(currentByWahaId::get)?.id)
+            },
+        )
+    }
+
     fun validateForSave(): List<PlannerValidationIssue> = buildList {
         uiState.wahaCars
             .filter { it.carStatus == WahaCarStatus.ACTIVE && it.driverId != null }

@@ -11,6 +11,16 @@ data class DriverSelection(
     val wahaId: String? = null,
 )
 
+data class DriverEditorDraft(
+    val category: DriverCategory,
+    val id: Long = 0,
+    val wahaId: String = "",
+    val englishName: String = "",
+    val arabicName: String = "",
+    val phone: String = "",
+    val carPlateNumber: String = "",
+)
+
 enum class DriverDetailSection {
     OVERVIEW,
     ATTENDANCE,

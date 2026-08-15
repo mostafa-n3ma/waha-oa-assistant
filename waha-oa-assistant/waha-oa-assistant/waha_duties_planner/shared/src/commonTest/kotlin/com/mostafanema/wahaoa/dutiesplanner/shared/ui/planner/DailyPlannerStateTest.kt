@@ -149,4 +149,23 @@ class DailyPlannerStateTest {
 
         assertEquals(WahaDutyType.OVERTIME, state.uiState.wahaCars.first { it.carId == 1L }.dutyType)
     }
+
+    @Test
+    fun databaseDriverEditsReachPlannerAndKeepAssignmentsByWahaId() {
+        val state = DailyPlannerState(sampleDailyPlannerState())
+        val original = state.uiState.drivers.first()
+
+        state.updateDrivers(
+            state.uiState.drivers.map { driver ->
+                if (driver.wahaId == original.wahaId) {
+                    driver.copy(id = 900, englishName = "Updated Driver")
+                } else {
+                    driver
+                }
+            },
+        )
+
+        assertEquals("Updated Driver", state.uiState.drivers.first { it.wahaId == original.wahaId }.englishName)
+        assertEquals(900L, state.uiState.wahaCars.first { it.driverId == 900L }.driverId)
+    }
 }

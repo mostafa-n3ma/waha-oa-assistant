@@ -42,6 +42,12 @@ data class RentDriverDirectoryEntry(
     val absentDays: Long,
 )
 
+enum class DriverDeleteResult {
+    DELETED,
+    HAS_HISTORY,
+    NOT_FOUND,
+}
+
 @Dao
 interface PlannerDao {
     @Query("SELECT COUNT(*) FROM waha_drivers")
@@ -223,6 +229,27 @@ interface PlannerDao {
     @Upsert
     suspend fun upsertRentDriver(driver: RentDriverEntity): Long
 
+    @Query("SELECT EXISTS(SELECT 1 FROM waha_drivers WHERE wahaId = :wahaId AND id != :excludingId)")
+    suspend fun isWahaIdUsedByAnotherDriver(wahaId: String, excludingId: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM rent_drivers WHERE carPlateNumber = :plateNumber AND id != :excludingId)")
+    suspend fun isRentPlateUsedByAnotherDriver(plateNumber: String, excludingId: Long): Boolean
+
+    @Query("SELECT COUNT(*) FROM waha_assignment_history WHERE driverId = :driverId")
+    suspend fun countWahaDriverHistory(driverId: Long): Long
+
+    @Query("SELECT COUNT(*) FROM waha_driver_leaves WHERE driverId = :driverId")
+    suspend fun countWahaDriverLeaves(driverId: Long): Long
+
+    @Query("SELECT COUNT(*) FROM rent_assignment_history WHERE driverId = :driverId")
+    suspend fun countRentDriverHistory(driverId: Long): Long
+
+    @Query("DELETE FROM waha_drivers WHERE id = :driverId")
+    suspend fun deleteWahaDriverById(driverId: Long): Int
+
+    @Query("DELETE FROM rent_drivers WHERE id = :driverId")
+    suspend fun deleteRentDriverById(driverId: Long): Int
+
     @Upsert
     suspend fun upsertWahaCar(car: WahaCarEntity): Long
 
@@ -249,6 +276,58 @@ interface PlannerDao {
 
     @Query("DELETE FROM rent_assignment_history WHERE date = :date")
     suspend fun deleteRentHistory(date: LocalDate)
+
+    @Transaction
+    suspend fun saveWahaDriver(driver: WahaDriverEntity): Long {
+        require(driver.wahaId.isNotBlank()) { "Waha ID is required." }
+        require(driver.englishName.isNotBlank()) { "English name is required." }
+        require(driver.arabicName.isNotBlank()) { "Arabic name is required." }
+        require(driver.phone.isNotBlank()) { "Phone number is required." }
+        require(!isWahaIdUsedByAnotherDriver(driver.wahaId.trim(), driver.id)) {
+            "Waha ID ${driver.wahaId.trim()} is already assigned to another driver."
+        }
+        return upsertWahaDriver(
+            driver.copy(
+                wahaId = driver.wahaId.trim(),
+                englishName = driver.englishName.trim(),
+                arabicName = driver.arabicName.trim(),
+                phone = driver.phone.trim(),
+            ),
+        )
+    }
+
+    @Transaction
+    suspend fun saveRentDriver(driver: RentDriverEntity): Long {
+        require(driver.englishName.isNotBlank()) { "English name is required." }
+        require(driver.arabicName.isNotBlank()) { "Arabic name is required." }
+        require(driver.phone.isNotBlank()) { "Phone number is required." }
+        require(driver.carPlateNumber.isNotBlank()) { "Car plate number is required." }
+        require(!isRentPlateUsedByAnotherDriver(driver.carPlateNumber.trim(), driver.id)) {
+            "Car plate ${driver.carPlateNumber.trim()} is already assigned to another rent driver."
+        }
+        return upsertRentDriver(
+            driver.copy(
+                englishName = driver.englishName.trim(),
+                arabicName = driver.arabicName.trim(),
+                phone = driver.phone.trim(),
+                carPlateNumber = driver.carPlateNumber.trim(),
+            ),
+        )
+    }
+
+    @Transaction
+    suspend fun deleteWahaDriverSafely(driverId: Long): DriverDeleteResult {
+        if (countWahaDriverHistory(driverId) > 0 || countWahaDriverLeaves(driverId) > 0) {
+            return DriverDeleteResult.HAS_HISTORY
+        }
+        return if (deleteWahaDriverById(driverId) == 1) DriverDeleteResult.DELETED else DriverDeleteResult.NOT_FOUND
+    }
+
+    @Transaction
+    suspend fun deleteRentDriverSafely(driverId: Long): DriverDeleteResult {
+        if (countRentDriverHistory(driverId) > 0) return DriverDeleteResult.HAS_HISTORY
+        return if (deleteRentDriverById(driverId) == 1) DriverDeleteResult.DELETED else DriverDeleteResult.NOT_FOUND
+    }
 
     @Transaction
     suspend fun replaceHistoryForDate(

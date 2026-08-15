@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,9 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalTaxi
@@ -37,6 +41,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WorkHistory
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -55,6 +60,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,12 +71,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerHolidayEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.DriverDeleteResult
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDriverDirectoryEntry
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentHistoryEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverDirectoryEntry
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverLeaveEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.PlannerTimesheetPeriod
@@ -82,6 +91,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import kotlinx.coroutines.launch
 
 @Composable
 fun DriversListRoute(
@@ -91,6 +101,9 @@ fun DriversListRoute(
     onDriverSelected: (DriverSelection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var editorCategory by remember { mutableStateOf<DriverCategory?>(null) }
+    var mutationError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val period = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
     val wahaDrivers by remember(period, selectedDate) {
         dao.observeWahaDriverDirectory(period.start, period.endInclusive, selectedDate)
@@ -109,8 +122,33 @@ fun DriversListRoute(
         holidays = holidays,
         onBack = onBack,
         onDriverSelected = onDriverSelected,
+        onAddDriver = { editorCategory = it },
         modifier = modifier,
     )
+
+    editorCategory?.let { category ->
+        DriverEditorDialog(
+            draft = DriverEditorDraft(category = category),
+            onDismiss = { editorCategory = null },
+            onSave = { draft ->
+                scope.launch {
+                    runCatching {
+                        when (draft.category) {
+                            DriverCategory.WAHA -> dao.saveWahaDriver(draft.toWahaEntity())
+                            DriverCategory.RENT -> dao.saveRentDriver(draft.toRentEntity())
+                        }
+                    }.onSuccess {
+                        editorCategory = null
+                    }.onFailure { error ->
+                        mutationError = error.message ?: "The driver could not be saved."
+                    }
+                }
+            },
+        )
+    }
+    mutationError?.let { message ->
+        DriverMutationErrorDialog(message = message, onDismiss = { mutationError = null })
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -122,6 +160,7 @@ fun DriversListScreen(
     holidays: List<PlannerHolidayEntity>,
     onBack: () -> Unit,
     onDriverSelected: (DriverSelection) -> Unit,
+    onAddDriver: (DriverCategory) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var category by remember { mutableStateOf(DriverCategory.WAHA) }
@@ -151,6 +190,14 @@ fun DriversListScreen(
                 title = "Drivers",
                 subtitle = "${shortDate(period.start)} – ${shortDate(period.endInclusive)}",
                 onBack = onBack,
+                actions = {
+                    IconButton(
+                        onClick = { onAddDriver(category) },
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = if (category == DriverCategory.WAHA) "Add Waha driver" else "Add rent driver")
+                    }
+                },
             )
         },
     ) { padding ->
@@ -225,6 +272,10 @@ fun DriverDetailsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var editorDraft by remember { mutableStateOf<DriverEditorDraft?>(null) }
+    var deleteDraft by remember { mutableStateOf<DriverEditorDraft?>(null) }
+    var mutationError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val period = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
     val holidays by remember(period) {
         dao.observeHolidays(period.start, period.endInclusive)
@@ -253,6 +304,8 @@ fun DriverDetailsRoute(
                     period = period,
                     selectedDate = selectedDate,
                     onBack = onBack,
+                    onEdit = { editorDraft = it.toEditorDraft() },
+                    onDelete = { deleteDraft = it.toEditorDraft() },
                     modifier = modifier,
                 )
             } ?: LoadingDriverScreen(onBack = onBack, modifier = modifier)
@@ -272,10 +325,57 @@ fun DriverDetailsRoute(
                     holidays = holidays,
                     period = period,
                     onBack = onBack,
+                    onEdit = { editorDraft = it.toEditorDraft() },
+                    onDelete = { deleteDraft = it.toEditorDraft() },
                     modifier = modifier,
                 )
             } ?: LoadingDriverScreen(onBack = onBack, modifier = modifier)
         }
+    }
+
+    editorDraft?.let { draft ->
+        DriverEditorDialog(
+            draft = draft,
+            onDismiss = { editorDraft = null },
+            onSave = { updated ->
+                scope.launch {
+                    runCatching {
+                        when (updated.category) {
+                            DriverCategory.WAHA -> dao.saveWahaDriver(updated.toWahaEntity())
+                            DriverCategory.RENT -> dao.saveRentDriver(updated.toRentEntity())
+                        }
+                    }.onSuccess {
+                        editorDraft = null
+                    }.onFailure { error ->
+                        mutationError = error.message ?: "The driver could not be updated."
+                    }
+                }
+            },
+        )
+    }
+    deleteDraft?.let { draft ->
+        DeleteDriverDialog(
+            driverName = draft.englishName,
+            onDismiss = { deleteDraft = null },
+            onConfirm = {
+                scope.launch {
+                    val result = when (draft.category) {
+                        DriverCategory.WAHA -> dao.deleteWahaDriverSafely(draft.id)
+                        DriverCategory.RENT -> dao.deleteRentDriverSafely(draft.id)
+                    }
+                    deleteDraft = null
+                    when (result) {
+                        DriverDeleteResult.DELETED -> onBack()
+                        DriverDeleteResult.HAS_HISTORY -> mutationError =
+                            "This driver has attendance, duty, or leave history and cannot be deleted. Historical reports must remain intact."
+                        DriverDeleteResult.NOT_FOUND -> mutationError = "This driver no longer exists."
+                    }
+                }
+            },
+        )
+    }
+    mutationError?.let { message ->
+        DriverMutationErrorDialog(message = message, onDismiss = { mutationError = null })
     }
 }
 
@@ -288,6 +388,8 @@ private fun WahaDriverDetailsScreen(
     period: PlannerTimesheetPeriod,
     selectedDate: LocalDate,
     onBack: () -> Unit,
+    onEdit: (WahaDriverDirectoryEntry) -> Unit,
+    onDelete: (WahaDriverDirectoryEntry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var section by remember { mutableStateOf(DriverDetailSection.ATTENDANCE) }
@@ -308,6 +410,8 @@ private fun WahaDriverDetailsScreen(
         section = section,
         onSectionSelected = { section = it },
         onBack = onBack,
+        onEdit = { onEdit(driver) },
+        onDelete = { onDelete(driver) },
         modifier = modifier,
     ) {
         when (section) {
@@ -384,6 +488,8 @@ private fun RentDriverDetailsScreen(
     holidays: List<PlannerHolidayEntity>,
     period: PlannerTimesheetPeriod,
     onBack: () -> Unit,
+    onEdit: (RentDriverDirectoryEntry) -> Unit,
+    onDelete: (RentDriverDirectoryEntry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var section by remember { mutableStateOf(DriverDetailSection.ATTENDANCE) }
@@ -402,6 +508,8 @@ private fun RentDriverDetailsScreen(
         section = section,
         onSectionSelected = { section = it },
         onBack = onBack,
+        onEdit = { onEdit(driver) },
+        onDelete = { onDelete(driver) },
         modifier = modifier,
     ) {
         when (section) {
@@ -478,13 +586,29 @@ private fun DriverDetailsLayout(
     section: DriverDetailSection,
     onSectionSelected: (DriverDetailSection) -> Unit,
     onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { DriversTopBar(title = title, subtitle = identity, onBack = onBack) },
+        topBar = {
+            DriversTopBar(
+                title = title,
+                subtitle = identity,
+                onBack = onBack,
+                actions = {
+                    IconButton(onClick = onEdit, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit driver")
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete driver", tint = MaterialTheme.colorScheme.error)
+                    }
+                },
+            )
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -527,6 +651,7 @@ private fun DriversTopBar(
     subtitle: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = { Spacer(Modifier.size(48.dp)) },
 ) {
     Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         Row(
@@ -540,7 +665,7 @@ private fun DriversTopBar(
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Spacer(Modifier.size(48.dp))
+            actions()
         }
     }
 }
@@ -1114,6 +1239,162 @@ private fun LoadingDriverScreen(onBack: () -> Unit, modifier: Modifier = Modifie
         }
     }
 }
+
+@Composable
+private fun DriverEditorDialog(
+    draft: DriverEditorDraft,
+    onDismiss: () -> Unit,
+    onSave: (DriverEditorDraft) -> Unit,
+) {
+    var value by remember(draft) { mutableStateOf(draft) }
+    val isValid = value.englishName.isNotBlank() &&
+        value.arabicName.isNotBlank() &&
+        value.phone.isNotBlank() &&
+        when (value.category) {
+            DriverCategory.WAHA -> value.wahaId.isNotBlank()
+            DriverCategory.RENT -> value.carPlateNumber.isNotBlank()
+        }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(if (draft.id == 0L) Icons.Default.Add else Icons.Default.Edit, contentDescription = null) },
+        title = {
+            Text(
+                when {
+                    draft.id == 0L && draft.category == DriverCategory.WAHA -> "Add Waha driver"
+                    draft.id == 0L -> "Add rent driver"
+                    else -> "Edit driver information"
+                },
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                if (value.category == DriverCategory.WAHA) {
+                    DriverEditorField(
+                        value = value.wahaId,
+                        onValueChange = { value = value.copy(wahaId = it) },
+                        label = "Waha ID",
+                    )
+                }
+                DriverEditorField(
+                    value = value.englishName,
+                    onValueChange = { value = value.copy(englishName = it) },
+                    label = "English name",
+                )
+                DriverEditorField(
+                    value = value.arabicName,
+                    onValueChange = { value = value.copy(arabicName = it) },
+                    label = "Arabic name",
+                )
+                DriverEditorField(
+                    value = value.phone,
+                    onValueChange = { value = value.copy(phone = it) },
+                    label = "Phone number",
+                )
+                if (value.category == DriverCategory.RENT) {
+                    DriverEditorField(
+                        value = value.carPlateNumber,
+                        onValueChange = { value = value.copy(carPlateNumber = it) },
+                        label = "Fixed car plate number",
+                    )
+                }
+                Text(
+                    "All fields are required.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(value) }, enabled = isValid) {
+                Text(if (draft.id == 0L) "Add driver" else "Save changes")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun DriverEditorField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        label = { Text(label) },
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun DeleteDriverDialog(
+    driverName: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text("Delete driver?") },
+        text = {
+            Text(
+                "$driverName will be permanently removed. Drivers with attendance, duty, or leave history cannot be deleted because their reports must remain intact.",
+            )
+        },
+        confirmButton = {
+            Button(onClick = onConfirm) { Text("Delete") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun DriverMutationErrorDialog(message: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text("Driver information not changed") },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+    )
+}
+
+private fun DriverEditorDraft.toWahaEntity(): WahaDriverEntity = WahaDriverEntity(
+    id = id,
+    wahaId = wahaId,
+    englishName = englishName,
+    arabicName = arabicName,
+    phone = phone,
+)
+
+private fun DriverEditorDraft.toRentEntity(): RentDriverEntity = RentDriverEntity(
+    id = id,
+    englishName = englishName,
+    arabicName = arabicName,
+    phone = phone,
+    carPlateNumber = carPlateNumber,
+)
+
+private fun WahaDriverDirectoryEntry.toEditorDraft(): DriverEditorDraft = DriverEditorDraft(
+    category = DriverCategory.WAHA,
+    id = id,
+    wahaId = wahaId,
+    englishName = englishName,
+    arabicName = arabicName,
+    phone = phone,
+)
+
+private fun RentDriverDirectoryEntry.toEditorDraft(): DriverEditorDraft = DriverEditorDraft(
+    category = DriverCategory.RENT,
+    id = id,
+    englishName = englishName,
+    arabicName = arabicName,
+    phone = phone,
+    carPlateNumber = carPlateNumber,
+)
 
 private fun DriverDetailSection.displayName(): String = when (this) {
     DriverDetailSection.OVERVIEW -> "Overview"
