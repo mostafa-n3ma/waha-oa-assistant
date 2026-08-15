@@ -26,4 +26,25 @@ class PlannerSavedValuesStoreTest {
             store.close()
         }
     }
+
+    @Test
+    fun valuesCanBeSeededEditedAndDeleted() = runBlocking {
+        val directory = Files.createTempDirectory("planner-preferences-management-test")
+        val store = createPlannerSavedValuesStore(
+            directory.resolve(PLANNER_PREFERENCES_FILE_NAME).toString(),
+        )
+
+        try {
+            store.ensureDefaults(listOf("Wang", "Civil"), listOf("CPF", "FSF"))
+            store.updateUser("Wang", "Wang Team")
+            store.deleteDestination("CPF")
+            store.ensureDefaults(listOf("Wang", "Civil"), listOf("CPF", "FSF"))
+
+            val result = withTimeout(5_000) { store.values.first() }
+            assertEquals(listOf("Civil", "Wang Team"), result.users)
+            assertEquals(listOf("FSF"), result.destinations)
+        } finally {
+            store.close()
+        }
+    }
 }

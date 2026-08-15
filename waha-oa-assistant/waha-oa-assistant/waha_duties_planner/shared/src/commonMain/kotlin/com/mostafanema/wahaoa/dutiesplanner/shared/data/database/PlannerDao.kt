@@ -52,6 +52,14 @@ data class WahaCarDirectoryEntry(
     val lastFuelRefillDate: LocalDate?,
 )
 
+data class FuelRefillDirectoryEntry(
+    val id: Long,
+    val carId: Long,
+    val carPlateNumber: String,
+    val carType: WahaCarType,
+    val refillDate: LocalDate,
+)
+
 enum class DriverDeleteResult {
     DELETED,
     HAS_HISTORY,
@@ -187,6 +195,21 @@ interface PlannerDao {
     @Query("SELECT * FROM car_fuel_refills WHERE carId = :carId ORDER BY refillDate DESC, id DESC")
     fun observeFuelRefills(carId: Long): Flow<List<CarFuelRefillEntity>>
 
+    @Query(
+        """
+        SELECT
+            r.id,
+            r.carId,
+            c.plateNumber AS carPlateNumber,
+            c.type AS carType,
+            r.refillDate
+        FROM car_fuel_refills r
+        INNER JOIN waha_cars c ON c.id = r.carId
+        ORDER BY r.refillDate DESC, r.id DESC
+        """,
+    )
+    fun observeAllFuelRefills(): Flow<List<FuelRefillDirectoryEntry>>
+
     @Query("SELECT MAX(refillDate) FROM car_fuel_refills WHERE carId = :carId")
     fun observeLatestFuelRefillDate(carId: Long): Flow<LocalDate?>
 
@@ -296,6 +319,15 @@ interface PlannerDao {
 
     @Upsert
     suspend fun upsertHoliday(holiday: PlannerHolidayEntity): Long
+
+    @Query("SELECT * FROM planner_holidays ORDER BY date DESC")
+    fun observeAllHolidays(): Flow<List<PlannerHolidayEntity>>
+
+    @Query("DELETE FROM car_fuel_refills WHERE id = :refillId")
+    suspend fun deleteFuelRefill(refillId: Long): Int
+
+    @Query("DELETE FROM planner_holidays WHERE id = :holidayId")
+    suspend fun deleteHoliday(holidayId: Long): Int
 
     @Upsert
     suspend fun upsertWahaHistory(records: List<WahaAssignmentHistoryEntity>)

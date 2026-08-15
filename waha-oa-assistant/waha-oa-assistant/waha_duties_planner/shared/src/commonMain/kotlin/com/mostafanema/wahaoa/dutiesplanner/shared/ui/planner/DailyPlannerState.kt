@@ -133,10 +133,10 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
         }
     }
 
-    fun mergeSavedValues(users: List<String>, destinations: List<String>) {
+    fun updateSavedValues(users: List<String>, destinations: List<String>) {
         uiState = uiState.copy(
-            savedUsers = (uiState.savedUsers + users).distinct(),
-            savedDestinations = (uiState.savedDestinations + destinations).distinct(),
+            savedUsers = users,
+            savedDestinations = destinations,
         )
     }
 

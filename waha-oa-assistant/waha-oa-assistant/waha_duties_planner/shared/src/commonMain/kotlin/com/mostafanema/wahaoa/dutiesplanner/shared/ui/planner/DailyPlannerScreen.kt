@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalTaxi
@@ -96,8 +95,7 @@ private val CompactWidth = 700.dp
 fun DailyPlannerRoute(
     plannerState: DailyPlannerState,
     savedValuesStore: PlannerSavedValuesStore,
-    onOpenDrivers: () -> Unit,
-    onOpenCars: () -> Unit,
+    onOpenSettings: () -> Unit,
     onDriverDetails: (Long, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -136,8 +134,7 @@ fun DailyPlannerRoute(
                 }
             }
         },
-        onOpenDrivers = onOpenDrivers,
-        onOpenCars = onOpenCars,
+        onOpenSettings = onOpenSettings,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
@@ -205,15 +202,14 @@ fun DailyPlannerScreen(
     onCarDetails: (Long) -> Unit,
     onRepairTransfer: (Long) -> Unit,
     onSave: () -> Unit,
-    onOpenDrivers: () -> Unit,
-    onOpenCars: () -> Unit,
+    onOpenSettings: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { PlannerTopBar(onSave = onSave, onOpenDrivers = onOpenDrivers, onOpenCars = onOpenCars) },
+        topBar = { PlannerTopBar(onSave = onSave, onOpenSettings = onOpenSettings) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { contentPadding ->
         BoxWithConstraints(
@@ -263,8 +259,7 @@ fun DailyPlannerScreen(
 @Composable
 private fun PlannerTopBar(
     onSave: () -> Unit,
-    onOpenDrivers: () -> Unit,
-    onOpenCars: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -308,16 +303,10 @@ private fun PlannerTopBar(
                 )
             }
                 IconButton(
-                    onClick = onOpenCars,
+                    onClick = onOpenSettings,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Icon(Icons.Default.LocalGasStation, contentDescription = "Open Waha cars")
-                }
-                IconButton(
-                    onClick = onOpenDrivers,
-                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-                ) {
-                    Icon(Icons.Default.Groups, contentDescription = "Open drivers")
+                    Icon(Icons.Default.DirectionsCar, contentDescription = "Open settings and management")
                 }
                 Button(
                     onClick = onSave,

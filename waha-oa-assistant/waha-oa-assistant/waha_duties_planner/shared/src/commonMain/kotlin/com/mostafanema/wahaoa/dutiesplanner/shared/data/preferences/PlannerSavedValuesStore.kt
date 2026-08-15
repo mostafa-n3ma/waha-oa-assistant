@@ -3,6 +3,7 @@ package com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +40,32 @@ class PlannerSavedValuesStore internal constructor(
         addValue(SavedDestinationsKey, value)
     }
 
+    suspend fun ensureDefaults(users: Collection<String>, destinations: Collection<String>) {
+        dataStore.edit { preferences ->
+            if (preferences[DefaultsInitializedKey] == true) return@edit
+            preferences[SavedUsersKey] = preferences[SavedUsersKey].orEmpty() + users.cleanValues()
+            preferences[SavedDestinationsKey] =
+                preferences[SavedDestinationsKey].orEmpty() + destinations.cleanValues()
+            preferences[DefaultsInitializedKey] = true
+        }
+    }
+
+    suspend fun updateUser(previousValue: String, newValue: String) {
+        updateValue(SavedUsersKey, previousValue, newValue)
+    }
+
+    suspend fun updateDestination(previousValue: String, newValue: String) {
+        updateValue(SavedDestinationsKey, previousValue, newValue)
+    }
+
+    suspend fun deleteUser(value: String) {
+        deleteValue(SavedUsersKey, value)
+    }
+
+    suspend fun deleteDestination(value: String) {
+        deleteValue(SavedDestinationsKey, value)
+    }
+
     fun close() {
         scope.cancel()
     }
@@ -51,9 +78,32 @@ class PlannerSavedValuesStore internal constructor(
         }
     }
 
+    private suspend fun updateValue(
+        key: Preferences.Key<Set<String>>,
+        previousValue: String,
+        newValue: String,
+    ) {
+        val cleanPrevious = previousValue.trim()
+        val cleanNew = newValue.trim()
+        require(cleanNew.isNotEmpty()) { "The value cannot be empty." }
+        dataStore.edit { preferences ->
+            preferences[key] = (preferences[key].orEmpty() - cleanPrevious) + cleanNew
+        }
+    }
+
+    private suspend fun deleteValue(key: Preferences.Key<Set<String>>, value: String) {
+        dataStore.edit { preferences ->
+            preferences[key] = preferences[key].orEmpty() - value.trim()
+        }
+    }
+
+    private fun Collection<String>.cleanValues(): Set<String> =
+        map(String::trim).filter(String::isNotEmpty).toSet()
+
     private companion object {
         val SavedUsersKey = stringSetPreferencesKey("saved_users")
         val SavedDestinationsKey = stringSetPreferencesKey("saved_destinations")
+        val DefaultsInitializedKey = booleanPreferencesKey("defaults_initialized")
     }
 }
 

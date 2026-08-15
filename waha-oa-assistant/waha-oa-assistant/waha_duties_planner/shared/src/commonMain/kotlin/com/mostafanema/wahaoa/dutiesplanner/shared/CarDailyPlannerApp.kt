@@ -24,6 +24,11 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerHoliday
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerDriver
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerTheme
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.sampleDailyPlannerState
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.HolidaysRoute
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.RefuelHistoryRoute
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.SavedListKind
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.SavedListRoute
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.SettingsRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
 
 @Composable
@@ -75,8 +80,10 @@ fun CarDailyPlannerApp(
                 }
             }
             LaunchedEffect(savedValuesStore) {
+                val defaults = sampleDailyPlannerState()
+                savedValuesStore.ensureDefaults(defaults.savedUsers, defaults.savedDestinations)
                 savedValuesStore.values.collect { savedValues ->
-                    plannerState.mergeSavedValues(
+                    plannerState.updateSavedValues(
                         users = savedValues.users,
                         destinations = savedValues.destinations,
                     )
@@ -86,8 +93,7 @@ fun CarDailyPlannerApp(
                 PlannerDestination.DailyPlanner -> DailyPlannerRoute(
                     plannerState = plannerState,
                     savedValuesStore = savedValuesStore,
-                    onOpenDrivers = { destination = PlannerDestination.Drivers },
-                    onOpenCars = { destination = PlannerDestination.Cars },
+                    onOpenSettings = { destination = PlannerDestination.Settings },
                     onDriverDetails = { driverId, wahaId ->
                         detailsBackDestination = PlannerDestination.DailyPlanner
                         destination = PlannerDestination.DriverDetails(
@@ -99,7 +105,7 @@ fun CarDailyPlannerApp(
                 PlannerDestination.Drivers -> DriversListRoute(
                     dao = dao,
                     selectedDate = plannerState.uiState.planDate,
-                    onBack = { destination = PlannerDestination.DailyPlanner },
+                    onBack = { destination = PlannerDestination.Settings },
                     onDriverSelected = { selection ->
                         detailsBackDestination = PlannerDestination.Drivers
                         destination = PlannerDestination.DriverDetails(selection)
@@ -109,7 +115,41 @@ fun CarDailyPlannerApp(
                 PlannerDestination.Cars -> CarsRoute(
                     dao = dao,
                     defaultRefillDate = plannerState.uiState.planDate,
+                    onBack = { destination = PlannerDestination.Settings },
+                )
+
+                PlannerDestination.Settings -> SettingsRoute(
                     onBack = { destination = PlannerDestination.DailyPlanner },
+                    onOpenDrivers = { destination = PlannerDestination.Drivers },
+                    onOpenCars = { destination = PlannerDestination.Cars },
+                    onOpenRefills = { destination = PlannerDestination.Refuels },
+                    onOpenUsers = { destination = PlannerDestination.SavedUsers },
+                    onOpenDestinations = { destination = PlannerDestination.SavedDestinations },
+                    onOpenHolidays = { destination = PlannerDestination.Holidays },
+                )
+
+                PlannerDestination.Refuels -> RefuelHistoryRoute(
+                    dao = dao,
+                    defaultDate = plannerState.uiState.planDate,
+                    onBack = { destination = PlannerDestination.Settings },
+                )
+
+                PlannerDestination.SavedUsers -> SavedListRoute(
+                    store = savedValuesStore,
+                    kind = SavedListKind.USERS,
+                    onBack = { destination = PlannerDestination.Settings },
+                )
+
+                PlannerDestination.SavedDestinations -> SavedListRoute(
+                    store = savedValuesStore,
+                    kind = SavedListKind.DESTINATIONS,
+                    onBack = { destination = PlannerDestination.Settings },
+                )
+
+                PlannerDestination.Holidays -> HolidaysRoute(
+                    dao = dao,
+                    defaultDate = plannerState.uiState.planDate,
+                    onBack = { destination = PlannerDestination.Settings },
                 )
 
                 is PlannerDestination.DriverDetails -> DriverDetailsRoute(
@@ -125,7 +165,12 @@ fun CarDailyPlannerApp(
 
 private sealed interface PlannerDestination {
     data object DailyPlanner : PlannerDestination
+    data object Settings : PlannerDestination
     data object Drivers : PlannerDestination
     data object Cars : PlannerDestination
+    data object Refuels : PlannerDestination
+    data object SavedUsers : PlannerDestination
+    data object SavedDestinations : PlannerDestination
+    data object Holidays : PlannerDestination
     data class DriverDetails(val selection: DriverSelection) : PlannerDestination
 }
