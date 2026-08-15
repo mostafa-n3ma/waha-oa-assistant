@@ -23,7 +23,7 @@ const val PLANNER_DATABASE_FILE_NAME = "waha_duties_planner.db"
         WahaAssignmentHistoryEntity::class,
         RentAssignmentHistoryEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(PlannerTypeConverters::class)
@@ -43,7 +43,7 @@ fun buildWahaDutiesPlannerDatabase(
 ): WahaDutiesPlannerDatabase = builder
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.Default)
-    .addMigrations(PlannerMigration1To2)
+    .addMigrations(PlannerMigration1To2, PlannerMigration2To3)
     .build()
 
 private val PlannerMigration1To2 = object : Migration(1, 2) {
@@ -59,6 +59,16 @@ private val PlannerMigration1To2 = object : Migration(1, 2) {
         )
         connection.execSQL(
             "CREATE UNIQUE INDEX IF NOT EXISTS `index_planner_holidays_date` ON `planner_holidays` (`date`)",
+        )
+    }
+}
+
+private val PlannerMigration2To3 = object : Migration(2, 3) {
+    override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+        connection.execSQL("DROP INDEX IF EXISTS `index_waha_assignment_history_carId_date`")
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_waha_assignment_history_carId_date` " +
+                "ON `waha_assignment_history` (`carId`, `date`)",
         )
     }
 }

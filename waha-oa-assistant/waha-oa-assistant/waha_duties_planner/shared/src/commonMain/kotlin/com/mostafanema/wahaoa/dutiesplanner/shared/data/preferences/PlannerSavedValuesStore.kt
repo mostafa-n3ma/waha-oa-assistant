@@ -50,6 +50,14 @@ class PlannerSavedValuesStore internal constructor(
         }
     }
 
+    suspend fun replaceAll(users: Collection<String>, destinations: Collection<String>) {
+        dataStore.edit { preferences ->
+            preferences[SavedUsersKey] = users.cleanValues()
+            preferences[SavedDestinationsKey] = destinations.cleanValues()
+            preferences[DefaultsInitializedKey] = true
+        }
+    }
+
     suspend fun updateUser(previousValue: String, newValue: String) {
         updateValue(SavedUsersKey, previousValue, newValue)
     }

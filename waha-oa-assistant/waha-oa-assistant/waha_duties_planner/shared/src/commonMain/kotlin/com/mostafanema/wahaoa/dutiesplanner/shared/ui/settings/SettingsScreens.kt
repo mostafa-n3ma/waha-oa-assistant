@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.CarFuelRefillEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.FuelRefillDirectoryEntry
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
@@ -137,6 +138,7 @@ private fun ManagementLink(icon: ImageVector, title: String, subtitle: String, o
 @Composable
 fun SavedListRoute(
     store: PlannerSavedValuesStore,
+    repository: PlannerRepository,
     kind: SavedListKind,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -178,8 +180,8 @@ fun SavedListRoute(
                 scope.launch {
                     runCatching {
                         when (kind) {
-                            SavedListKind.USERS -> if (adding) store.addUser(newValue) else store.updateUser(editedValue.orEmpty(), newValue)
-                            SavedListKind.DESTINATIONS -> if (adding) store.addDestination(newValue) else store.updateDestination(editedValue.orEmpty(), newValue)
+                            SavedListKind.USERS -> if (adding) repository.addSavedUser(newValue) else repository.updateSavedUser(editedValue.orEmpty(), newValue)
+                            SavedListKind.DESTINATIONS -> if (adding) repository.addSavedDestination(newValue) else repository.updateSavedDestination(editedValue.orEmpty(), newValue)
                         }
                     }.onFailure { error = it.message }
                     adding = false
@@ -190,8 +192,8 @@ fun SavedListRoute(
                 {
                     scope.launch {
                         when (kind) {
-                            SavedListKind.USERS -> store.deleteUser(oldValue)
-                            SavedListKind.DESTINATIONS -> store.deleteDestination(oldValue)
+                            SavedListKind.USERS -> repository.deleteSavedUser(oldValue)
+                            SavedListKind.DESTINATIONS -> repository.deleteSavedDestination(oldValue)
                         }
                         editedValue = null
                     }
@@ -205,6 +207,7 @@ fun SavedListRoute(
 @Composable
 fun RefuelHistoryRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     defaultDate: LocalDate,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -248,14 +251,14 @@ fun RefuelHistoryRoute(
             onSave = { carId, date ->
                 scope.launch {
                     runCatching {
-                        dao.upsertFuelRefill(CarFuelRefillEntity(id = edited?.id ?: 0, carId = carId, refillDate = date))
+                        repository.saveFuelRefill(CarFuelRefillEntity(id = edited?.id ?: 0, carId = carId, refillDate = date))
                     }.onFailure { error = it.message ?: "The refuel record could not be saved." }
                     adding = false
                     edited = null
                 }
             },
             onDelete = edited?.let { refill ->
-                { scope.launch { dao.deleteFuelRefill(refill.id); edited = null } }
+                { scope.launch { repository.deleteFuelRefill(refill.id); edited = null } }
             },
         )
     }
@@ -265,6 +268,7 @@ fun RefuelHistoryRoute(
 @Composable
 fun HolidaysRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     defaultDate: LocalDate,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -301,14 +305,14 @@ fun HolidaysRoute(
             onDismiss = { adding = false; edited = null },
             onSave = { name, date ->
                 scope.launch {
-                    runCatching { dao.upsertHoliday(PlannerHolidayEntity(id = edited?.id ?: 0, name = name.trim(), date = date)) }
+                    runCatching { repository.saveHoliday(PlannerHolidayEntity(id = edited?.id ?: 0, name = name.trim(), date = date)) }
                         .onFailure { error = it.message ?: "The holiday could not be saved." }
                     adding = false
                     edited = null
                 }
             },
             onDelete = edited?.let { holiday ->
-                { scope.launch { dao.deleteHoliday(holiday.id); edited = null } }
+                { scope.launch { repository.deleteHoliday(holiday.id); edited = null } }
             },
         )
     }

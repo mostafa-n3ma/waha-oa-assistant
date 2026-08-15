@@ -25,9 +25,22 @@ The existing Waha Assistance launchers and `:shared` module are not dependencies
 
 `PlannerDao.replaceHistoryForDate` maps the future daily-plan UI state into the two history tables in one transaction. Waha overtime is excluded from regular-duty totals, and rental rest is included in attendance totals.
 
-## Sync boundary
+## Remote data and local cache
 
-Room is currently local to each platform. Google Sheets synchronization is intentionally not implemented yet. It should be added behind a shared sync repository after defining remote IDs, conflict resolution, deletion handling, authentication, and the Apps Script API contract.
+Supabase/PostgreSQL is the planned remote source of truth. The initial versioned
+schema is under `supabase/migrations`, with setup instructions in
+`supabase/README.md`. Room remains the on-device cache and query layer while shared
+repositories synchronize it with Supabase. Google Sheets is reserved for exports
+and reporting, not application storage.
+
+The integration authenticates through Supabase Auth, refreshes every remote
+planner table into Room at application launch, and sends screen mutations to
+Supabase before refreshing the local cache. Daily-plan replacement is performed by
+one PostgreSQL RPC transaction so partial plans cannot be committed.
+
+Production startup contains no demo seeding or mock planner rows. The Google Sheet
+import migrations preserve the real Waha and rent assignment history in Supabase;
+Room only caches that remote data on each device.
 
 ## Verification
 

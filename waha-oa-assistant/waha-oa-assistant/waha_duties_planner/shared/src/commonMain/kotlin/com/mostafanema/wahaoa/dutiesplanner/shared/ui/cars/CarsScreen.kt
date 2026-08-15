@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -36,6 +37,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarDirectoryEntry
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
@@ -74,12 +77,14 @@ import kotlinx.datetime.Month
 @Composable
 fun CarsRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     defaultRefillDate: LocalDate,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cars by remember(dao) { dao.observeWahaCarDirectory() }.collectAsState(emptyList())
     var selectedCar by remember { mutableStateOf<WahaCarDirectoryEntry?>(null) }
+    var addingCar by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -87,8 +92,22 @@ fun CarsRoute(
         cars = cars,
         onBack = onBack,
         onCarSelected = { selectedCar = it },
+        onAddCar = { addingCar = true },
         modifier = modifier,
     )
+
+    if (addingCar) {
+        AddCarDialog(
+            onDismiss = { addingCar = false },
+            onSaveCar = { car ->
+                scope.launch {
+                    runCatching { repository.saveWahaCar(car) }
+                        .onSuccess { addingCar = false }
+                        .onFailure { errorMessage = it.message ?: "The car could not be added." }
+                }
+            },
+        )
+    }
 
     selectedCar?.let { car ->
         CarManagementDialog(
@@ -97,14 +116,14 @@ fun CarsRoute(
             onDismiss = { selectedCar = null },
             onSaveCar = { updated ->
                 scope.launch {
-                    runCatching { dao.saveWahaCar(updated) }
+                    runCatching { repository.saveWahaCar(updated) }
                         .onSuccess { selectedCar = null }
                         .onFailure { errorMessage = it.message ?: "The car could not be updated." }
                 }
             },
             onRecordRefill = { date ->
                 scope.launch {
-                    runCatching { dao.recordFuelRefill(car.id, date) }
+                    runCatching { repository.recordFuelRefill(car.id, date) }
                         .onSuccess { selectedCar = null }
                         .onFailure { errorMessage = it.message ?: "The refuel record could not be saved." }
                 }
@@ -127,12 +146,18 @@ fun CarsScreen(
     cars: List<WahaCarDirectoryEntry>,
     onBack: () -> Unit,
     onCarSelected: (WahaCarDirectoryEntry) -> Unit,
+    onAddCar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { CarsTopBar(onBack = onBack) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddCar) {
+                Icon(Icons.Default.Add, contentDescription = "Add Waha car")
+            }
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -153,6 +178,67 @@ fun CarsScreen(
             item(key = "cars-footer") { Spacer(Modifier.padding(PlannerSpacing.medium)) }
         }
     }
+}
+
+@Composable
+private fun AddCarDialog(
+    onDismiss: () -> Unit,
+    onSaveCar: (WahaCarEntity) -> Unit,
+) {
+    var plateNumber by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf(WahaCarType.LAND_CRUISER) }
+    var status by remember { mutableStateOf(WahaCarStatus.ACTIVE) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
+        title = { Text("Add Waha car") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+            ) {
+                OutlinedTextField(
+                    value = plateNumber,
+                    onValueChange = { plateNumber = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Plate number") },
+                    singleLine = true,
+                )
+                CarChoiceGroup(
+                    label = "Car type",
+                    options = WahaCarType.entries,
+                    selected = type,
+                    optionText = WahaCarType::displayName,
+                    onSelected = { type = it },
+                )
+                CarChoiceGroup(
+                    label = "Status",
+                    options = WahaCarStatus.entries,
+                    selected = status,
+                    optionText = WahaCarStatus::displayName,
+                    onSelected = { status = it },
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSaveCar(
+                        WahaCarEntity(
+                            type = type,
+                            plateNumber = plateNumber.trim(),
+                            status = status,
+                        ),
+                    )
+                },
+                enabled = plateNumber.isNotBlank(),
+            ) {
+                Text("Add car")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable

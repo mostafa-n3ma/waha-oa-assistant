@@ -82,10 +82,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
-import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
-import com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences.PlannerSavedValuesStore
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -97,8 +97,8 @@ private val CompactWidth = 700.dp
 @Composable
 fun DailyPlannerRoute(
     plannerState: DailyPlannerState,
-    dao: PlannerDao,
-    savedValuesStore: PlannerSavedValuesStore,
+    repository: PlannerRepository,
+    onPlanSaved: (LocalDate) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onDriverDetails: (Long, String) -> Unit,
@@ -136,13 +136,13 @@ fun DailyPlannerRoute(
             } else {
                 scope.launch {
                     runCatching {
-                        dao.replaceHistoryForDate(
+                        repository.replaceDailyPlan(
                             date = uiState.planDate,
-                            wahaRecords = plannerState.buildWahaHistoryRecords(),
-                            rentRecords = plannerState.buildRentHistoryRecords(),
+                            waha = plannerState.buildWahaHistoryRecords(),
+                            rent = plannerState.buildRentHistoryRecords(),
                         )
                     }.onSuccess {
-                        snackbarHostState.showSnackbar("Plan saved to history for ${shortDate(uiState.planDate)}")
+                        onPlanSaved(uiState.planDate)
                     }.onFailure { error ->
                         snackbarHostState.showSnackbar(error.message ?: "The plan could not be saved")
                     }
@@ -169,7 +169,24 @@ fun DailyPlannerRoute(
         uiState.wahaCars.firstOrNull { it.carId == carId }?.let { car ->
             CarDetailsDialog(
                 car = car,
-                onStatusSelected = { plannerState.updateWahaCarStatus(carId, it) },
+                onStatusSelected = { status ->
+                    scope.launch {
+                        runCatching {
+                            repository.saveWahaCar(
+                                WahaCarEntity(
+                                    id = car.carId,
+                                    type = car.carType,
+                                    plateNumber = car.plateNumber,
+                                    status = status,
+                                ),
+                            )
+                        }.onSuccess {
+                            plannerState.updateWahaCarStatus(carId, status)
+                        }.onFailure { error ->
+                            snackbarHostState.showSnackbar(error.message ?: "Car status could not be updated")
+                        }
+                    }
+                },
                 onDismiss = { selectedCarId = null },
             )
         }
@@ -190,8 +207,8 @@ fun DailyPlannerRoute(
                 plannerState.saveNewValue(target, value)
                 scope.launch {
                     when (target.kind) {
-                        SavedValueKind.USER -> savedValuesStore.addUser(value)
-                        SavedValueKind.DESTINATION -> savedValuesStore.addDestination(value)
+                        SavedValueKind.USER -> repository.addSavedUser(value)
+                        SavedValueKind.DESTINATION -> repository.addSavedDestination(value)
                     }
                 }
                 addValueTarget = null

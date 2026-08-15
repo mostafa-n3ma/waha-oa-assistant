@@ -109,7 +109,9 @@ data class PlannerHolidayEntity(
         Index("carId"),
         Index("date"),
         Index(value = ["driverId", "date"], unique = true),
-        Index(value = ["carId", "date"], unique = true),
+        // Legacy Google Sheet history contains a few same-car/day corrections.
+        // Supabase enforces uniqueness for newly created, non-legacy records.
+        Index(value = ["carId", "date"]),
     ],
 )
 data class WahaAssignmentHistoryEntity(

@@ -82,6 +82,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverDirec
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverLeaveEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.PlannerTimesheetPeriod
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.completedRegularDutyDays
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.isDefaultWeekend
@@ -96,6 +97,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun DriversListRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     selectedDate: LocalDate,
     onBack: () -> Unit,
     onDriverSelected: (DriverSelection) -> Unit,
@@ -134,8 +136,8 @@ fun DriversListRoute(
                 scope.launch {
                     runCatching {
                         when (draft.category) {
-                            DriverCategory.WAHA -> dao.saveWahaDriver(draft.toWahaEntity())
-                            DriverCategory.RENT -> dao.saveRentDriver(draft.toRentEntity())
+                            DriverCategory.WAHA -> repository.saveWahaDriver(draft.toWahaEntity())
+                            DriverCategory.RENT -> repository.saveRentDriver(draft.toRentEntity())
                         }
                     }.onSuccess {
                         editorCategory = null
@@ -267,6 +269,7 @@ fun DriversListScreen(
 @Composable
 fun DriverDetailsRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     selection: DriverSelection,
     selectedDate: LocalDate,
     onBack: () -> Unit,
@@ -341,8 +344,8 @@ fun DriverDetailsRoute(
                 scope.launch {
                     runCatching {
                         when (updated.category) {
-                            DriverCategory.WAHA -> dao.saveWahaDriver(updated.toWahaEntity())
-                            DriverCategory.RENT -> dao.saveRentDriver(updated.toRentEntity())
+                            DriverCategory.WAHA -> repository.saveWahaDriver(updated.toWahaEntity())
+                            DriverCategory.RENT -> repository.saveRentDriver(updated.toRentEntity())
                         }
                     }.onSuccess {
                         editorDraft = null
@@ -360,8 +363,8 @@ fun DriverDetailsRoute(
             onConfirm = {
                 scope.launch {
                     val result = when (draft.category) {
-                        DriverCategory.WAHA -> dao.deleteWahaDriverSafely(draft.id)
-                        DriverCategory.RENT -> dao.deleteRentDriverSafely(draft.id)
+                        DriverCategory.WAHA -> repository.deleteWahaDriver(draft.id)
+                        DriverCategory.RENT -> repository.deleteRentDriver(draft.id)
                     }
                     deleteDraft = null
                     when (result) {

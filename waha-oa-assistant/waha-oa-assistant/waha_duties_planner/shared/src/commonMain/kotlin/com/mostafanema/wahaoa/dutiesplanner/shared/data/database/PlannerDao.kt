@@ -331,7 +331,13 @@ interface PlannerDao {
     suspend fun upsertWahaDriver(driver: WahaDriverEntity): Long
 
     @Upsert
+    suspend fun upsertWahaDrivers(drivers: List<WahaDriverEntity>)
+
+    @Upsert
     suspend fun upsertRentDriver(driver: RentDriverEntity): Long
+
+    @Upsert
+    suspend fun upsertRentDrivers(drivers: List<RentDriverEntity>)
 
     @Query("SELECT EXISTS(SELECT 1 FROM waha_drivers WHERE wahaId = :wahaId AND id != :excludingId)")
     suspend fun isWahaIdUsedByAnotherDriver(wahaId: String, excludingId: Long): Boolean
@@ -357,6 +363,9 @@ interface PlannerDao {
     @Upsert
     suspend fun upsertWahaCar(car: WahaCarEntity): Long
 
+    @Upsert
+    suspend fun upsertWahaCars(cars: List<WahaCarEntity>)
+
     @Query("SELECT EXISTS(SELECT 1 FROM waha_cars WHERE plateNumber = :plateNumber AND id != :excludingId)")
     suspend fun isWahaCarPlateUsedByAnotherCar(plateNumber: String, excludingId: Long): Boolean
 
@@ -364,10 +373,19 @@ interface PlannerDao {
     suspend fun upsertFuelRefill(refill: CarFuelRefillEntity): Long
 
     @Upsert
+    suspend fun upsertFuelRefills(refills: List<CarFuelRefillEntity>)
+
+    @Upsert
     suspend fun upsertWahaDriverLeave(leave: WahaDriverLeaveEntity): Long
 
     @Upsert
+    suspend fun upsertWahaDriverLeaves(leaves: List<WahaDriverLeaveEntity>)
+
+    @Upsert
     suspend fun upsertHoliday(holiday: PlannerHolidayEntity): Long
+
+    @Upsert
+    suspend fun upsertHolidays(holidays: List<PlannerHolidayEntity>)
 
     @Query("SELECT * FROM planner_holidays ORDER BY date DESC")
     fun observeAllHolidays(): Flow<List<PlannerHolidayEntity>>
@@ -398,6 +416,60 @@ interface PlannerDao {
 
     @Query("DELETE FROM rent_assignment_history WHERE id = :recordId")
     suspend fun deleteRentHistoryRecord(recordId: Long): Int
+
+    @Query("DELETE FROM waha_assignment_history")
+    suspend fun clearWahaHistory()
+
+    @Query("DELETE FROM rent_assignment_history")
+    suspend fun clearRentHistory()
+
+    @Query("DELETE FROM car_fuel_refills")
+    suspend fun clearFuelRefills()
+
+    @Query("DELETE FROM waha_driver_leaves")
+    suspend fun clearWahaDriverLeaves()
+
+    @Query("DELETE FROM planner_holidays")
+    suspend fun clearHolidays()
+
+    @Query("DELETE FROM waha_cars")
+    suspend fun clearWahaCars()
+
+    @Query("DELETE FROM waha_drivers")
+    suspend fun clearWahaDrivers()
+
+    @Query("DELETE FROM rent_drivers")
+    suspend fun clearRentDrivers()
+
+    @Transaction
+    suspend fun replaceRemoteCache(
+        wahaDrivers: List<WahaDriverEntity>,
+        rentDrivers: List<RentDriverEntity>,
+        wahaCars: List<WahaCarEntity>,
+        fuelRefills: List<CarFuelRefillEntity>,
+        driverLeaves: List<WahaDriverLeaveEntity>,
+        holidays: List<PlannerHolidayEntity>,
+        wahaHistory: List<WahaAssignmentHistoryEntity>,
+        rentHistory: List<RentAssignmentHistoryEntity>,
+    ) {
+        clearWahaHistory()
+        clearRentHistory()
+        clearFuelRefills()
+        clearWahaDriverLeaves()
+        clearHolidays()
+        clearWahaCars()
+        clearWahaDrivers()
+        clearRentDrivers()
+
+        if (wahaDrivers.isNotEmpty()) upsertWahaDrivers(wahaDrivers)
+        if (rentDrivers.isNotEmpty()) upsertRentDrivers(rentDrivers)
+        if (wahaCars.isNotEmpty()) upsertWahaCars(wahaCars)
+        if (fuelRefills.isNotEmpty()) upsertFuelRefills(fuelRefills)
+        if (driverLeaves.isNotEmpty()) upsertWahaDriverLeaves(driverLeaves)
+        if (holidays.isNotEmpty()) upsertHolidays(holidays)
+        if (wahaHistory.isNotEmpty()) upsertWahaHistory(wahaHistory)
+        if (rentHistory.isNotEmpty()) upsertRentHistory(rentHistory)
+    }
 
     @Transaction
     suspend fun deleteDailyHistory(date: LocalDate) {

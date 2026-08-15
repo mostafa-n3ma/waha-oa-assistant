@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -72,6 +73,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentH
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.displayName
 import kotlinx.coroutines.launch
@@ -169,9 +171,11 @@ private fun DailyHistoryCard(summary: DailyHistorySummary, onClick: () -> Unit) 
 @Composable
 fun DailyHistoryDetailsRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     date: LocalDate,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
+    onPreview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val waha by remember(dao, date) { dao.observeWahaHistory(date) }.collectAsState(emptyList())
@@ -239,6 +243,7 @@ fun DailyHistoryDetailsRoute(
             }
         },
         onDelete = { confirmDelete = true },
+        onPreview = onPreview,
         modifier = modifier,
     )
 
@@ -260,7 +265,7 @@ fun DailyHistoryDetailsRoute(
             onDismiss = { selectedWaha = null },
             onSave = { updated ->
                 scope.launch {
-                    runCatching { dao.saveWahaHistoryRecord(updated) }
+                    runCatching { repository.saveWahaHistory(updated) }
                         .onSuccess { selectedWaha = null }
                         .onFailure { errorMessage = it.message ?: "The Waha record could not be changed." }
                 }
@@ -278,7 +283,7 @@ fun DailyHistoryDetailsRoute(
             onDismiss = { selectedRent = null },
             onSave = { updated ->
                 scope.launch {
-                    runCatching { dao.saveRentHistoryRecord(updated) }
+                    runCatching { repository.saveRentHistory(updated) }
                         .onSuccess { selectedRent = null }
                         .onFailure { errorMessage = it.message ?: "The rent record could not be changed." }
                 }
@@ -291,7 +296,7 @@ fun DailyHistoryDetailsRoute(
         DeleteRecordDialog(
             message = "Remove ${record.driverNameSnapshot} from this Waha plan?",
             onDismiss = { deleteWaha = null },
-            onConfirm = { scope.launch { dao.deleteWahaHistoryRecord(record.id); deleteWaha = null } },
+            onConfirm = { scope.launch { repository.deleteWahaHistory(record.id); deleteWaha = null } },
         )
     }
 
@@ -299,7 +304,7 @@ fun DailyHistoryDetailsRoute(
         DeleteRecordDialog(
             message = "Remove ${record.driverNameSnapshot} from this rent attendance day?",
             onDismiss = { deleteRent = null },
-            onConfirm = { scope.launch { dao.deleteRentHistoryRecord(record.id); deleteRent = null } },
+            onConfirm = { scope.launch { repository.deleteRentHistory(record.id); deleteRent = null } },
         )
     }
 
@@ -322,7 +327,7 @@ fun DailyHistoryDetailsRoute(
                 TextButton(
                     onClick = {
                         scope.launch {
-                            dao.deleteDailyHistory(date)
+                            repository.deleteDailyPlan(date)
                             confirmDelete = false
                             onDeleted()
                         }
@@ -345,12 +350,13 @@ private fun DailyHistoryDetailsScreen(
     onAddWaha: () -> Unit,
     onAddRent: () -> Unit,
     onDelete: () -> Unit,
+    onPreview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HistoryTopBar(date.readableDate(), "Tap a record to edit", onBack, onDelete) },
+        topBar = { HistoryTopBar(date.readableDate(), "Tap a record to edit", onBack, onDelete, onPreview) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -764,6 +770,7 @@ private fun HistoryTopBar(
     subtitle: String,
     onBack: () -> Unit,
     onDelete: (() -> Unit)? = null,
+    onPreview: (() -> Unit)? = null,
 ) {
     Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         Row(
@@ -777,11 +784,20 @@ private fun HistoryTopBar(
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (onDelete == null) {
+            if (onDelete == null && onPreview == null) {
                 Spacer(Modifier.size(48.dp))
             } else {
-                IconButton(onClick = onDelete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete daily history", tint = MaterialTheme.colorScheme.error)
+                Row {
+                    onPreview?.let {
+                        IconButton(onClick = it, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                            Icon(Icons.Default.Image, contentDescription = "Preview plan image", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    onDelete?.let {
+                        IconButton(onClick = it, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete daily history", tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
             }
         }
