@@ -93,6 +93,28 @@ class PlannerDatabaseIntegrationTest {
                 dao.observeRentAttendanceTotals(rentDriverId, date, date).first(),
             )
 
+            val baghdadDate = LocalDate(2026, 8, 10)
+            dao.replaceHistoryForDate(
+                date = baghdadDate,
+                wahaRecords = emptyList(),
+                rentRecords = listOf(
+                    RentAssignmentHistoryEntity(
+                        driverId = rentDriverId,
+                        driverNameSnapshot = "Hadi Saleh",
+                        carPlateSnapshot = "34181",
+                        date = baghdadDate,
+                        usedBy = "Control",
+                        destination = "Baghdad",
+                        dutyStatus = RentDutyStatus.ON_DUTY,
+                        dutyType = RentDutyType.BAGHDAD,
+                    ),
+                ),
+            )
+            val rentDirectory = dao.observeRentDriverDirectory(date, baghdadDate).first().single()
+            assertEquals(0L, rentDirectory.internalDutyDays)
+            assertEquals(1L, rentDirectory.baghdadDutyDays)
+            assertEquals(1L, rentDirectory.onRestDays)
+
             assertFailsWith<IllegalArgumentException> {
                 dao.replaceHistoryForDate(
                     date = holidayDate,

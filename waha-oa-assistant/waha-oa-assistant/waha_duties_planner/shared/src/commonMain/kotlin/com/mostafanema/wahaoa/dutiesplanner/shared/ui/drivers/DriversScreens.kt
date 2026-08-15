@@ -495,6 +495,12 @@ private fun RentDriverDetailsScreen(
     var section by remember { mutableStateOf(DriverDetailSection.ATTENDANCE) }
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
     val onDuty = history.count { it.dutyStatus == RentDutyStatus.ON_DUTY }
+    val internalDuty = history.count {
+        it.dutyStatus == RentDutyStatus.ON_DUTY && it.dutyType == RentDutyType.INTERNAL
+    }
+    val baghdadDuty = history.count {
+        it.dutyStatus == RentDutyStatus.ON_DUTY && it.dutyType == RentDutyType.BAGHDAD
+    }
     val onRest = history.count { it.dutyStatus == RentDutyStatus.ON_REST }
     val absent = history.count { it.dutyStatus == RentDutyStatus.ABSENT }
 
@@ -530,9 +536,9 @@ private fun RentDriverDetailsScreen(
                 item(key = "rent-metrics") {
                     DriverMetricGrid(
                         metrics = listOf(
-                            DriverMetric("On duty", "$onDuty", "Assigned days"),
-                            DriverMetric("On rest", "$onRest", "Still counted"),
-                            DriverMetric("Absent", "$absent", "Not counted"),
+                            DriverMetric("Internal", "$internalDuty", "Standard duty"),
+                            DriverMetric("Baghdad", "$baghdadDuty", "Baghdad duty"),
+                            DriverMetric("Attendance", "${onDuty + onRest}", "$onRest rest · $absent absent"),
                         ),
                     )
                 }
@@ -762,10 +768,15 @@ private fun RentDriverRow(
                 Spacer(Modifier.height(6.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
-                        StatusPill("${driver.onDutyDays} duty", DriverTone.GREEN)
-                        StatusPill("${driver.onRestDays} rest", DriverTone.NEUTRAL)
+                        StatusPill("${driver.internalDutyDays} internal", DriverTone.GREEN)
+                        if (driver.baghdadDutyDays > 0) {
+                            StatusPill("${driver.baghdadDutyDays} Baghdad", DriverTone.ORANGE)
+                        }
                     }
-                    if (driver.absentDays > 0) StatusPill("${driver.absentDays} absent", DriverTone.RED)
+                    Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                        StatusPill("${driver.onRestDays} rest", DriverTone.NEUTRAL)
+                        if (driver.absentDays > 0) StatusPill("${driver.absentDays} absent", DriverTone.RED)
+                    }
                 }
             }
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -923,7 +934,10 @@ private fun RentAttendanceCalendar(
         CalendarCells(period) { date ->
             val record = records[date]
             val tone = when (record?.dutyStatus) {
-                RentDutyStatus.ON_DUTY -> CalendarTone.REGULAR
+                RentDutyStatus.ON_DUTY -> when (record.dutyType) {
+                    RentDutyType.BAGHDAD -> CalendarTone.BAGHDAD
+                    RentDutyType.INTERNAL, null -> CalendarTone.INTERNAL
+                }
                 RentDutyStatus.ON_REST -> CalendarTone.REST
                 RentDutyStatus.ABSENT -> CalendarTone.LEAVE
                 null -> if (date in holidayDates) CalendarTone.HOLIDAY else CalendarTone.EMPTY
@@ -977,7 +991,7 @@ private fun CalendarCells(period: PlannerTimesheetPeriod, dayContent: @Composabl
     }
 }
 
-private enum class CalendarTone { EMPTY, REGULAR, OVERTIME, LEAVE, REST, HOLIDAY, WEEKEND }
+private enum class CalendarTone { EMPTY, REGULAR, INTERNAL, BAGHDAD, OVERTIME, LEAVE, REST, HOLIDAY, WEEKEND }
 
 @Composable
 private fun CalendarDayCell(
@@ -990,6 +1004,8 @@ private fun CalendarDayCell(
 ) {
     val colors = when (tone) {
         CalendarTone.REGULAR -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        CalendarTone.INTERNAL -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        CalendarTone.BAGHDAD -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         CalendarTone.OVERTIME -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         CalendarTone.LEAVE -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
         CalendarTone.REST -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
@@ -1018,10 +1034,23 @@ private fun CalendarDayCell(
 
 @Composable
 private fun CalendarLegend(waha: Boolean, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
-        LegendItem("Duty", MaterialTheme.colorScheme.primaryContainer)
-        if (waha) LegendItem("Overtime", MaterialTheme.colorScheme.secondaryContainer) else LegendItem("Rest", MaterialTheme.colorScheme.tertiaryContainer)
-        LegendItem(if (waha) "Leave" else "Absent", MaterialTheme.colorScheme.errorContainer)
+    if (waha) {
+        Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+            LegendItem("Duty", MaterialTheme.colorScheme.primaryContainer)
+            LegendItem("Overtime", MaterialTheme.colorScheme.secondaryContainer)
+            LegendItem("Leave", MaterialTheme.colorScheme.errorContainer)
+        }
+    } else {
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+                LegendItem("Internal", MaterialTheme.colorScheme.primaryContainer)
+                LegendItem("Baghdad", MaterialTheme.colorScheme.secondaryContainer)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium)) {
+                LegendItem("Rest", MaterialTheme.colorScheme.tertiaryContainer)
+                LegendItem("Absent", MaterialTheme.colorScheme.errorContainer)
+            }
+        }
     }
 }
 
@@ -1116,11 +1145,15 @@ private fun RentDutyHistoryRow(duty: RentAssignmentHistoryEntity, modifier: Modi
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            StatusPill(duty.dutyStatus.displayName(), when (duty.dutyStatus) {
-                RentDutyStatus.ON_DUTY -> DriverTone.GREEN
-                RentDutyStatus.ON_REST -> DriverTone.NEUTRAL
-                RentDutyStatus.ABSENT -> DriverTone.RED
-            })
+            val pill = when (duty.dutyStatus) {
+                RentDutyStatus.ON_DUTY -> when (duty.dutyType) {
+                    RentDutyType.BAGHDAD -> "Baghdad" to DriverTone.ORANGE
+                    RentDutyType.INTERNAL, null -> "Internal" to DriverTone.GREEN
+                }
+                RentDutyStatus.ON_REST -> "On rest" to DriverTone.NEUTRAL
+                RentDutyStatus.ABSENT -> "Absent" to DriverTone.RED
+            }
+            StatusPill(pill.first, pill.second)
         }
     }
 }

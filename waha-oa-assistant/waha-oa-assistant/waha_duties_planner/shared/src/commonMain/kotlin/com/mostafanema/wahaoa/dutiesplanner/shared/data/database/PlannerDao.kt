@@ -38,6 +38,8 @@ data class RentDriverDirectoryEntry(
     val phone: String,
     val carPlateNumber: String,
     val onDutyDays: Long,
+    val internalDutyDays: Long,
+    val baghdadDutyDays: Long,
     val onRestDays: Long,
     val absentDays: Long,
 )
@@ -98,6 +100,12 @@ interface PlannerDao {
             (SELECT COUNT(*) FROM rent_assignment_history h
                 WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
                     AND h.dutyStatus = 'ON_DUTY') AS onDutyDays,
+            (SELECT COUNT(*) FROM rent_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyStatus = 'ON_DUTY' AND h.dutyType = 'INTERNAL') AS internalDutyDays,
+            (SELECT COUNT(*) FROM rent_assignment_history h
+                WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
+                    AND h.dutyStatus = 'ON_DUTY' AND h.dutyType = 'BAGHDAD') AS baghdadDutyDays,
             (SELECT COUNT(*) FROM rent_assignment_history h
                 WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
                     AND h.dutyStatus = 'ON_REST') AS onRestDays,
