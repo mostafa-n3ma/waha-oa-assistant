@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarDirectoryEntry
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import kotlinx.datetime.LocalDate
@@ -160,6 +161,31 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
             wahaCars = uiState.wahaCars.map { car ->
                 val previousWahaId = car.driverId?.let(previousById::get)?.wahaId
                 car.copy(driverId = previousWahaId?.let(currentByWahaId::get)?.id)
+            },
+        )
+    }
+
+    fun updateCars(cars: List<WahaCarDirectoryEntry>) {
+        if (cars.isEmpty()) return
+        uiState = uiState.copy(
+            wahaCars = cars.map { car ->
+                val previous = uiState.wahaCars.firstOrNull { it.carId == car.id }
+                    ?: uiState.wahaCars.firstOrNull { it.plateNumber == car.plateNumber }
+                WahaPlanItem(
+                    carId = car.id,
+                    plateNumber = car.plateNumber,
+                    carType = car.type,
+                    carStatus = car.status,
+                    driverId = if (car.status == WahaCarStatus.IN_REPAIR) null else previous?.driverId,
+                    usedBy = if (car.status == WahaCarStatus.ACTIVE) previous?.usedBy else null,
+                    destination = when (car.status) {
+                        WahaCarStatus.ACTIVE -> previous?.destination
+                        WahaCarStatus.BROKEN -> "Repair shop"
+                        WahaCarStatus.IN_REPAIR -> null
+                    },
+                    dutyType = previous?.dutyType ?: WahaDutyType.ON_DUTY,
+                    lastFuelRefillDate = car.lastFuelRefillDate,
+                )
             },
         )
     }

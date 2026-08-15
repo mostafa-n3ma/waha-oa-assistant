@@ -44,6 +44,14 @@ data class RentDriverDirectoryEntry(
     val absentDays: Long,
 )
 
+data class WahaCarDirectoryEntry(
+    val id: Long,
+    val type: WahaCarType,
+    val plateNumber: String,
+    val status: WahaCarStatus,
+    val lastFuelRefillDate: LocalDate?,
+)
+
 enum class DriverDeleteResult {
     DELETED,
     HAS_HISTORY,
@@ -123,6 +131,22 @@ interface PlannerDao {
 
     @Query("SELECT * FROM waha_cars ORDER BY plateNumber")
     fun observeWahaCars(): Flow<List<WahaCarEntity>>
+
+    @Query(
+        """
+        SELECT
+            c.id,
+            c.type,
+            c.plateNumber,
+            c.status,
+            MAX(r.refillDate) AS lastFuelRefillDate
+        FROM waha_cars c
+        LEFT JOIN car_fuel_refills r ON r.carId = c.id
+        GROUP BY c.id, c.type, c.plateNumber, c.status
+        ORDER BY c.plateNumber
+        """,
+    )
+    fun observeWahaCarDirectory(): Flow<List<WahaCarDirectoryEntry>>
 
     @Query(
         """
@@ -261,6 +285,9 @@ interface PlannerDao {
     @Upsert
     suspend fun upsertWahaCar(car: WahaCarEntity): Long
 
+    @Query("SELECT EXISTS(SELECT 1 FROM waha_cars WHERE plateNumber = :plateNumber AND id != :excludingId)")
+    suspend fun isWahaCarPlateUsedByAnotherCar(plateNumber: String, excludingId: Long): Boolean
+
     @Upsert
     suspend fun upsertFuelRefill(refill: CarFuelRefillEntity): Long
 
@@ -284,6 +311,20 @@ interface PlannerDao {
 
     @Query("DELETE FROM rent_assignment_history WHERE date = :date")
     suspend fun deleteRentHistory(date: LocalDate)
+
+    @Transaction
+    suspend fun saveWahaCar(car: WahaCarEntity): Long {
+        require(car.plateNumber.isNotBlank()) { "Car plate number is required." }
+        require(!isWahaCarPlateUsedByAnotherCar(car.plateNumber.trim(), car.id)) {
+            "Car plate ${car.plateNumber.trim()} is already assigned to another Waha car."
+        }
+        return upsertWahaCar(car.copy(plateNumber = car.plateNumber.trim()))
+    }
+
+    @Transaction
+    suspend fun recordFuelRefill(carId: Long, refillDate: LocalDate): Long {
+        return upsertFuelRefill(CarFuelRefillEntity(carId = carId, refillDate = refillDate))
+    }
 
     @Transaction
     suspend fun saveWahaDriver(driver: WahaDriverEntity): Long {

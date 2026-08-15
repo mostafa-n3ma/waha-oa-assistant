@@ -46,6 +46,20 @@ class PlannerDatabaseIntegrationTest {
 
             dao.upsertFuelRefill(CarFuelRefillEntity(carId = carId, refillDate = date))
             assertEquals(date, dao.observeLatestFuelRefillDate(carId).first())
+            assertEquals(date, dao.observeWahaCarDirectory().first().single().lastFuelRefillDate)
+
+            dao.saveWahaCar(
+                WahaCarEntity(
+                    id = carId,
+                    type = WahaCarType.LAND_CRUISER,
+                    plateNumber = "147",
+                    status = WahaCarStatus.BROKEN,
+                ),
+            )
+            assertEquals(WahaCarStatus.BROKEN, dao.observeWahaCarDirectory().first().single().status)
+            val newerRefillDate = LocalDate(2026, 8, 11)
+            dao.recordFuelRefill(carId, newerRefillDate)
+            assertEquals(newerRefillDate, dao.observeWahaCarDirectory().first().single().lastFuelRefillDate)
 
             val holidayDate = LocalDate(2026, 8, 9)
             dao.upsertHoliday(PlannerHolidayEntity(date = holidayDate, name = "Governorate holiday"))

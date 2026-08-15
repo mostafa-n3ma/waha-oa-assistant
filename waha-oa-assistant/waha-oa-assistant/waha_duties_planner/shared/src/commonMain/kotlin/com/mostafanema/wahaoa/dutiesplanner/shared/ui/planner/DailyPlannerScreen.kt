@@ -97,6 +97,7 @@ fun DailyPlannerRoute(
     plannerState: DailyPlannerState,
     savedValuesStore: PlannerSavedValuesStore,
     onOpenDrivers: () -> Unit,
+    onOpenCars: () -> Unit,
     onDriverDetails: (Long, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -136,6 +137,7 @@ fun DailyPlannerRoute(
             }
         },
         onOpenDrivers = onOpenDrivers,
+        onOpenCars = onOpenCars,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
@@ -204,13 +206,14 @@ fun DailyPlannerScreen(
     onRepairTransfer: (Long) -> Unit,
     onSave: () -> Unit,
     onOpenDrivers: () -> Unit,
+    onOpenCars: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { PlannerTopBar(onSave = onSave, onOpenDrivers = onOpenDrivers) },
+        topBar = { PlannerTopBar(onSave = onSave, onOpenDrivers = onOpenDrivers, onOpenCars = onOpenCars) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { contentPadding ->
         BoxWithConstraints(
@@ -261,6 +264,7 @@ fun DailyPlannerScreen(
 private fun PlannerTopBar(
     onSave: () -> Unit,
     onOpenDrivers: () -> Unit,
+    onOpenCars: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -268,13 +272,18 @@ private fun PlannerTopBar(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 1.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PlannerSpacing.large, vertical = PlannerSpacing.medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
-        ) {
+        BoxWithConstraints {
+            val compact = maxWidth < CompactWidth
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = if (compact) PlannerSpacing.small else PlannerSpacing.large,
+                        vertical = PlannerSpacing.medium,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (compact) PlannerSpacing.small else PlannerSpacing.medium),
+            ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.primary,
@@ -298,20 +307,29 @@ private fun PlannerTopBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(
-                onClick = onOpenDrivers,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-            ) {
-                Icon(Icons.Default.Groups, contentDescription = "Open drivers")
-            }
-            Button(
-                onClick = onSave,
-                modifier = Modifier.sizeIn(minHeight = 48.dp),
-                contentPadding = PaddingValues(horizontal = PlannerSpacing.medium),
-            ) {
-                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(PlannerSpacing.small))
-                Text("Save")
+                IconButton(
+                    onClick = onOpenCars,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Icon(Icons.Default.LocalGasStation, contentDescription = "Open Waha cars")
+                }
+                IconButton(
+                    onClick = onOpenDrivers,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = "Open drivers")
+                }
+                Button(
+                    onClick = onSave,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                    contentPadding = PaddingValues(horizontal = if (compact) PlannerSpacing.small else PlannerSpacing.medium),
+                ) {
+                    Icon(Icons.Default.Save, contentDescription = if (compact) "Save" else null, modifier = Modifier.size(18.dp))
+                    if (!compact) {
+                        Spacer(Modifier.width(PlannerSpacing.small))
+                        Text("Save")
+                    }
+                }
             }
         }
     }

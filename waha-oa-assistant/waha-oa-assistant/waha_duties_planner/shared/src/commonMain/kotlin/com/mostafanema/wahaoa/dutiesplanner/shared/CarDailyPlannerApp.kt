@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutiesPlannerDatabase
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.seedPlannerDemoDataIfEmpty
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences.PlannerSavedValuesStore
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.cars.CarsRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriverCategory
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriverDetailsRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriverSelection
@@ -50,6 +51,9 @@ fun CarDailyPlannerApp(
                     )
                 }
             }
+            LaunchedEffect(dao) {
+                dao.observeWahaCarDirectory().collect(plannerState::updateCars)
+            }
             LaunchedEffect(dao, plannerState.uiState.planDate) {
                 val selectedDate = plannerState.uiState.planDate
                 val period = selectedDate.toPlannerTimesheetPeriod()
@@ -83,6 +87,7 @@ fun CarDailyPlannerApp(
                     plannerState = plannerState,
                     savedValuesStore = savedValuesStore,
                     onOpenDrivers = { destination = PlannerDestination.Drivers },
+                    onOpenCars = { destination = PlannerDestination.Cars },
                     onDriverDetails = { driverId, wahaId ->
                         detailsBackDestination = PlannerDestination.DailyPlanner
                         destination = PlannerDestination.DriverDetails(
@@ -101,6 +106,12 @@ fun CarDailyPlannerApp(
                     },
                 )
 
+                PlannerDestination.Cars -> CarsRoute(
+                    dao = dao,
+                    defaultRefillDate = plannerState.uiState.planDate,
+                    onBack = { destination = PlannerDestination.DailyPlanner },
+                )
+
                 is PlannerDestination.DriverDetails -> DriverDetailsRoute(
                     dao = dao,
                     selection = screen.selection,
@@ -115,5 +126,6 @@ fun CarDailyPlannerApp(
 private sealed interface PlannerDestination {
     data object DailyPlanner : PlannerDestination
     data object Drivers : PlannerDestination
+    data object Cars : PlannerDestination
     data class DriverDetails(val selection: DriverSelection) : PlannerDestination
 }
