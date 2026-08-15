@@ -114,8 +114,16 @@ class PlannerDatabaseIntegrationTest {
                 ),
                 dao.observeDailyHistorySummaries().first().single(),
             )
+            val storedWaha = dao.observeWahaHistory(date).first().single()
+            dao.saveWahaHistoryRecord(storedWaha.copy(usedBy = "Civil", destination = "FSF"))
+            assertEquals("Civil", dao.observeWahaHistory(date).first().single().usedBy)
+
+            val storedRent = dao.observeRentHistory(date).first().single()
+            dao.saveRentHistoryRecord(storedRent.copy(dutyStatus = RentDutyStatus.ABSENT))
+            assertEquals(RentDutyStatus.ABSENT, dao.observeRentHistory(date).first().single().dutyStatus)
+            assertEquals(null, dao.observeRentHistory(date).first().single().usedBy)
             assertEquals(
-                RentAttendanceTotals(countedAttendanceDays = 1, absentDays = 0, baghdadDays = 0),
+                RentAttendanceTotals(countedAttendanceDays = 0, absentDays = 1, baghdadDays = 0),
                 dao.observeRentAttendanceTotals(rentDriverId, date, date).first(),
             )
 
@@ -139,7 +147,8 @@ class PlannerDatabaseIntegrationTest {
             val rentDirectory = dao.observeRentDriverDirectory(date, baghdadDate).first().single()
             assertEquals(0L, rentDirectory.internalDutyDays)
             assertEquals(1L, rentDirectory.baghdadDutyDays)
-            assertEquals(1L, rentDirectory.onRestDays)
+            assertEquals(0L, rentDirectory.onRestDays)
+            assertEquals(1L, rentDirectory.absentDays)
 
             assertFailsWith<IllegalArgumentException> {
                 dao.replaceHistoryForDate(

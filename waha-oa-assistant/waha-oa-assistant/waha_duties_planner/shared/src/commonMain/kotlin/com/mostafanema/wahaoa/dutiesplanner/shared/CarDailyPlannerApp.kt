@@ -145,10 +145,6 @@ fun CarDailyPlannerApp(
                     dao = dao,
                     date = screen.date,
                     onBack = { destination = PlannerDestination.History },
-                    onEdit = { wahaHistory, rentHistory ->
-                        plannerState.loadHistoryPlan(screen.date, wahaHistory, rentHistory)
-                        destination = PlannerDestination.DailyPlanner
-                    },
                     onDeleted = { destination = PlannerDestination.History },
                 )
 

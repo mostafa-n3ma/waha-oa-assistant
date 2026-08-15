@@ -393,10 +393,56 @@ interface PlannerDao {
     @Query("DELETE FROM rent_assignment_history WHERE date = :date")
     suspend fun deleteRentHistory(date: LocalDate)
 
+    @Query("DELETE FROM waha_assignment_history WHERE id = :recordId")
+    suspend fun deleteWahaHistoryRecord(recordId: Long): Int
+
+    @Query("DELETE FROM rent_assignment_history WHERE id = :recordId")
+    suspend fun deleteRentHistoryRecord(recordId: Long): Int
+
     @Transaction
     suspend fun deleteDailyHistory(date: LocalDate) {
         deleteWahaHistory(date)
         deleteRentHistory(date)
+    }
+
+    @Transaction
+    suspend fun saveWahaHistoryRecord(record: WahaAssignmentHistoryEntity) {
+        require(record.usedBy.isNotBlank()) { "Used by is required." }
+        require(record.destination.isNotBlank()) { "Destination is required." }
+        require(!isWahaDriverOnLeave(record.driverId, record.date)) {
+            "The selected driver has approved leave on this date."
+        }
+        val holiday = isHoliday(record.date)
+        val weekend = record.date.dayOfWeek == DayOfWeek.FRIDAY || record.date.dayOfWeek == DayOfWeek.SATURDAY
+        require(!holiday || record.dutyType == WahaDutyType.OVERTIME) {
+            "A government holiday accepts overtime only."
+        }
+        require(holiday || weekend || record.dutyType == WahaDutyType.ON_DUTY) {
+            "A normal working date accepts regular duty only."
+        }
+        upsertWahaHistory(listOf(record.copy(usedBy = record.usedBy.trim(), destination = record.destination.trim())))
+    }
+
+    @Transaction
+    suspend fun saveRentHistoryRecord(record: RentAssignmentHistoryEntity) {
+        require(record.dutyStatus != RentDutyStatus.ON_DUTY || record.dutyType != null) {
+            "An on-duty rent record requires a duty type."
+        }
+        require(record.dutyStatus != RentDutyStatus.ON_DUTY || !record.usedBy.isNullOrBlank()) {
+            "Used by is required for an on-duty rent driver."
+        }
+        require(record.dutyStatus != RentDutyStatus.ON_DUTY || !record.destination.isNullOrBlank()) {
+            "Destination is required for an on-duty rent driver."
+        }
+        upsertRentHistory(
+            listOf(
+                if (record.dutyStatus == RentDutyStatus.ON_DUTY) {
+                    record.copy(usedBy = record.usedBy?.trim(), destination = record.destination?.trim())
+                } else {
+                    record.copy(usedBy = null, destination = null, dutyType = null)
+                },
+            ),
+        )
     }
 
     @Transaction

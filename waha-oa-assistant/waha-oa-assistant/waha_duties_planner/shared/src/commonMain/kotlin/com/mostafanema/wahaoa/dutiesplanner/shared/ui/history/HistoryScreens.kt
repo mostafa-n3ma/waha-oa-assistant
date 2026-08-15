@@ -11,29 +11,39 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,10 +67,13 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentAssignmentH
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.displayName
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
@@ -156,13 +169,21 @@ fun DailyHistoryDetailsRoute(
     dao: PlannerDao,
     date: LocalDate,
     onBack: () -> Unit,
-    onEdit: (List<WahaAssignmentHistoryEntity>, List<RentAssignmentHistoryEntity>) -> Unit,
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val waha by remember(dao, date) { dao.observeWahaHistory(date) }.collectAsState(emptyList())
     val rent by remember(dao, date) { dao.observeRentHistory(date) }.collectAsState(emptyList())
+    val drivers by remember(dao) { dao.observeWahaDrivers() }.collectAsState(emptyList())
+    val cars by remember(dao) { dao.observeWahaCars() }.collectAsState(emptyList())
+    val driverLeaves by remember(dao, date) { dao.observeWahaDriverLeaves(date) }.collectAsState(emptyList())
+    val holidays by remember(dao, date) { dao.observeHolidays(date, date) }.collectAsState(emptyList())
     var confirmDelete by remember { mutableStateOf(false) }
+    var selectedWaha by remember { mutableStateOf<WahaAssignmentHistoryEntity?>(null) }
+    var selectedRent by remember { mutableStateOf<RentAssignmentHistoryEntity?>(null) }
+    var deleteWaha by remember { mutableStateOf<WahaAssignmentHistoryEntity?>(null) }
+    var deleteRent by remember { mutableStateOf<RentAssignmentHistoryEntity?>(null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     DailyHistoryDetailsScreen(
@@ -170,10 +191,78 @@ fun DailyHistoryDetailsRoute(
         waha = waha,
         rent = rent,
         onBack = onBack,
-        onEdit = { onEdit(waha, rent) },
+        onEditWaha = { selectedWaha = it },
+        onEditRent = { selectedRent = it },
         onDelete = { confirmDelete = true },
         modifier = modifier,
     )
+
+    selectedWaha?.let { record ->
+        WahaRecordEditor(
+            record = record,
+            drivers = drivers.filter { driver ->
+                driver.id == record.driverId || (
+                    driverLeaves.none { it.driverId == driver.id } &&
+                        waha.none { it.id != record.id && it.driverId == driver.id }
+                    )
+            },
+            cars = cars.filter { car -> car.id == record.carId || waha.none { it.id != record.id && it.carId == car.id } },
+            allowedDutyTypes = when {
+                holidays.isNotEmpty() -> listOf(WahaDutyType.OVERTIME)
+                date.dayOfWeek == DayOfWeek.FRIDAY || date.dayOfWeek == DayOfWeek.SATURDAY -> WahaDutyType.entries
+                else -> listOf(WahaDutyType.ON_DUTY)
+            },
+            onDismiss = { selectedWaha = null },
+            onSave = { updated ->
+                scope.launch {
+                    runCatching { dao.saveWahaHistoryRecord(updated) }
+                        .onSuccess { selectedWaha = null }
+                        .onFailure { errorMessage = it.message ?: "The Waha record could not be changed." }
+                }
+            },
+            onDelete = { selectedWaha = null; deleteWaha = record },
+        )
+    }
+
+    selectedRent?.let { record ->
+        RentRecordEditor(
+            record = record,
+            onDismiss = { selectedRent = null },
+            onSave = { updated ->
+                scope.launch {
+                    runCatching { dao.saveRentHistoryRecord(updated) }
+                        .onSuccess { selectedRent = null }
+                        .onFailure { errorMessage = it.message ?: "The rent record could not be changed." }
+                }
+            },
+            onDelete = { selectedRent = null; deleteRent = record },
+        )
+    }
+
+    deleteWaha?.let { record ->
+        DeleteRecordDialog(
+            message = "Remove ${record.driverNameSnapshot} from this Waha plan?",
+            onDismiss = { deleteWaha = null },
+            onConfirm = { scope.launch { dao.deleteWahaHistoryRecord(record.id); deleteWaha = null } },
+        )
+    }
+
+    deleteRent?.let { record ->
+        DeleteRecordDialog(
+            message = "Remove ${record.driverNameSnapshot} from this rent attendance day?",
+            onDismiss = { deleteRent = null },
+            onConfirm = { scope.launch { dao.deleteRentHistoryRecord(record.id); deleteRent = null } },
+        )
+    }
+
+    errorMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = { errorMessage = null },
+            title = { Text("Record not changed") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = { errorMessage = null }) { Text("OK") } },
+        )
+    }
 
     if (confirmDelete) {
         AlertDialog(
@@ -203,14 +292,15 @@ private fun DailyHistoryDetailsScreen(
     waha: List<WahaAssignmentHistoryEntity>,
     rent: List<RentAssignmentHistoryEntity>,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
+    onEditWaha: (WahaAssignmentHistoryEntity) -> Unit,
+    onEditRent: (RentAssignmentHistoryEntity) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HistoryTopBar(date.readableDate(), "Daily plan snapshot", onBack, onEdit, onDelete) },
+        topBar = { HistoryTopBar(date.readableDate(), "Tap a record to edit", onBack, onDelete) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -221,10 +311,10 @@ private fun DailyHistoryDetailsScreen(
             item("daily-summary") { DailySnapshotSummary(waha, rent) }
             item("waha-heading") { SectionHeading("Waha assignments", "${waha.size} records", Icons.Default.DirectionsCar) }
             if (waha.isEmpty()) item("waha-empty") { SectionEmpty("No Waha assignments saved for this date.") }
-            items(waha, key = { "waha-${it.id}" }) { WahaHistoryRow(it) }
+            items(waha, key = { "waha-${it.id}" }) { WahaHistoryRow(it, onClick = { onEditWaha(it) }) }
             item("rent-heading") { SectionHeading("Rent attendance", "${rent.size} records", Icons.Default.Person) }
             if (rent.isEmpty()) item("rent-empty") { SectionEmpty("No rent attendance saved for this date.") }
-            items(rent, key = { "rent-${it.id}" }) { RentHistoryRow(it) }
+            items(rent, key = { "rent-${it.id}" }) { RentHistoryRow(it, onClick = { onEditRent(it) }) }
             item("daily-footer") { Spacer(Modifier.padding(PlannerSpacing.medium)) }
         }
     }
@@ -262,8 +352,8 @@ private fun SectionHeading(title: String, count: String, icon: androidx.compose.
 }
 
 @Composable
-private fun WahaHistoryRow(record: WahaAssignmentHistoryEntity) {
-    OutlinedCard(Modifier.widthIn(max = ContentWidth).fillMaxWidth()) {
+private fun WahaHistoryRow(record: WahaAssignmentHistoryEntity, onClick: () -> Unit) {
+    OutlinedCard(Modifier.widthIn(max = ContentWidth).fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.fillMaxWidth().padding(PlannerSpacing.medium), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
                 Text(record.driverNameSnapshot, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -280,7 +370,7 @@ private fun WahaHistoryRow(record: WahaAssignmentHistoryEntity) {
 }
 
 @Composable
-private fun RentHistoryRow(record: RentAssignmentHistoryEntity) {
+private fun RentHistoryRow(record: RentAssignmentHistoryEntity, onClick: () -> Unit) {
     val isBaghdad = record.dutyStatus == RentDutyStatus.ON_DUTY && record.dutyType == RentDutyType.BAGHDAD
     val container = when {
         record.dutyStatus == RentDutyStatus.ABSENT -> MaterialTheme.colorScheme.errorContainer
@@ -294,7 +384,7 @@ private fun RentHistoryRow(record: RentAssignmentHistoryEntity) {
         record.dutyStatus == RentDutyStatus.ON_DUTY -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    OutlinedCard(Modifier.widthIn(max = ContentWidth).fillMaxWidth()) {
+    OutlinedCard(Modifier.widthIn(max = ContentWidth).fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.fillMaxWidth().padding(PlannerSpacing.medium), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
                 Text(record.driverNameSnapshot, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -316,6 +406,248 @@ private fun RentHistoryRow(record: RentAssignmentHistoryEntity) {
             }
         }
     }
+}
+
+@Composable
+private fun WahaRecordEditor(
+    record: WahaAssignmentHistoryEntity,
+    drivers: List<WahaDriverEntity>,
+    cars: List<WahaCarEntity>,
+    allowedDutyTypes: List<WahaDutyType>,
+    onDismiss: () -> Unit,
+    onSave: (WahaAssignmentHistoryEntity) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var driverId by remember(record) { mutableStateOf(record.driverId) }
+    var carId by remember(record) { mutableStateOf(record.carId) }
+    var dutyType by remember(record) { mutableStateOf(record.dutyType) }
+    var usedBy by remember(record) { mutableStateOf(record.usedBy) }
+    var destination by remember(record) { mutableStateOf(record.destination) }
+    val selectedDriver = drivers.firstOrNull { it.id == driverId }
+    val selectedCar = cars.firstOrNull { it.id == carId }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
+        title = { Text("Edit Waha assignment") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+            ) {
+                HistoryDropdownField(
+                    label = "Driver",
+                    selectedText = selectedDriver?.let { "${it.englishName} · ${it.wahaId}" } ?: record.driverNameSnapshot,
+                    options = drivers,
+                    optionText = { "${it.englishName} · ${it.wahaId}" },
+                    onSelected = { driverId = it.id },
+                )
+                HistoryDropdownField(
+                    label = "Waha car",
+                    selectedText = selectedCar?.let { "${it.plateNumber} · ${it.type.displayName()}" } ?: record.carPlateSnapshot,
+                    options = cars,
+                    optionText = { "${it.plateNumber} · ${it.type.displayName()}" },
+                    onSelected = { carId = it.id },
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                    Text("Duty", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                        allowedDutyTypes.forEach { option ->
+                            FilterChip(
+                                selected = option == dutyType,
+                                onClick = { dutyType = option },
+                                label = { Text(option.displayName()) },
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = usedBy,
+                    onValueChange = { usedBy = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Used by") },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = destination,
+                    onValueChange = { destination = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Destination") },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val driver = selectedDriver ?: return@Button
+                    val car = selectedCar ?: return@Button
+                    onSave(
+                        record.copy(
+                            driverId = driver.id,
+                            driverWahaIdSnapshot = driver.wahaId,
+                            driverNameSnapshot = driver.englishName,
+                            carId = car.id,
+                            carPlateSnapshot = car.plateNumber,
+                            carTypeSnapshot = car.type,
+                            usedBy = usedBy,
+                            destination = destination,
+                            dutyType = dutyType,
+                        ),
+                    )
+                },
+                enabled = selectedDriver != null && selectedCar != null && usedBy.isNotBlank() && destination.isNotBlank(),
+            ) { Text("Save record") }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Remove")
+                }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+    )
+}
+
+@Composable
+private fun RentRecordEditor(
+    record: RentAssignmentHistoryEntity,
+    onDismiss: () -> Unit,
+    onSave: (RentAssignmentHistoryEntity) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var status by remember(record) { mutableStateOf(record.dutyStatus) }
+    var dutyType by remember(record) { mutableStateOf(record.dutyType ?: RentDutyType.INTERNAL) }
+    var usedBy by remember(record) { mutableStateOf(record.usedBy.orEmpty()) }
+    var destination by remember(record) { mutableStateOf(record.destination.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Person, contentDescription = null) },
+        title = { Text("Edit ${record.driverNameSnapshot}") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+            ) {
+                Text("Car ${record.carPlateSnapshot}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                    Text("Attendance status", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                        RentDutyStatus.entries.forEach { option ->
+                            FilterChip(
+                                selected = option == status,
+                                onClick = { status = option },
+                                label = { Text(option.displayName()) },
+                            )
+                        }
+                    }
+                }
+                if (status == RentDutyStatus.ON_DUTY) {
+                    Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                        Text("Duty type", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                            RentDutyType.entries.forEach { option ->
+                                FilterChip(
+                                    selected = option == dutyType,
+                                    onClick = { dutyType = option },
+                                    label = { Text(option.displayName()) },
+                                )
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = usedBy,
+                        onValueChange = { usedBy = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Used by") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = destination,
+                        onValueChange = { destination = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Destination") },
+                        singleLine = true,
+                    )
+                } else {
+                    Text(
+                        if (status == RentDutyStatus.ON_REST) "Rest remains counted as attendance." else "Absence is not counted as attendance.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSave(
+                        record.copy(
+                            dutyStatus = status,
+                            dutyType = if (status == RentDutyStatus.ON_DUTY) dutyType else null,
+                            usedBy = if (status == RentDutyStatus.ON_DUTY) usedBy else null,
+                            destination = if (status == RentDutyStatus.ON_DUTY) destination else null,
+                        ),
+                    )
+                },
+                enabled = status != RentDutyStatus.ON_DUTY || (usedBy.isNotBlank() && destination.isNotBlank()),
+            ) { Text("Save record") }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Remove")
+                }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+    )
+}
+
+@Composable
+private fun <T> HistoryDropdownField(
+    label: String,
+    selectedText: String,
+    options: List<T>,
+    optionText: (T) -> String,
+    onSelected: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.xSmall)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 52.dp)) {
+                Text(selectedText, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(optionText(option)) },
+                        onClick = { onSelected(option); expanded = false },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteRecordDialog(message: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+        title = { Text("Remove this record?") },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Remove", color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -352,7 +684,6 @@ private fun HistoryTopBar(
     title: String,
     subtitle: String,
     onBack: () -> Unit,
-    onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
 ) {
     Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
@@ -367,20 +698,11 @@ private fun HistoryTopBar(
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (onEdit == null && onDelete == null) {
+            if (onDelete == null) {
                 Spacer(Modifier.size(48.dp))
             } else {
-                Row {
-                    onEdit?.let { edit ->
-                        IconButton(onClick = edit, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit daily plan")
-                        }
-                    }
-                    onDelete?.let { delete ->
-                        IconButton(onClick = delete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete daily history", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
+                IconButton(onClick = onDelete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                    Icon(Icons.Default.Delete, contentDescription = "Delete daily history", tint = MaterialTheme.colorScheme.error)
                 }
             }
         }

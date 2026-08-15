@@ -13,7 +13,6 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarDirectoryEntry
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
-import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
 import kotlinx.datetime.LocalDate
 
 @Stable
@@ -184,40 +183,6 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
                     dutyType = previous?.dutyType,
                     usedBy = previous?.usedBy,
                     destination = previous?.destination,
-                )
-            },
-        )
-    }
-
-    fun loadHistoryPlan(
-        date: LocalDate,
-        wahaHistory: List<WahaAssignmentHistoryEntity>,
-        rentHistory: List<RentAssignmentHistoryEntity>,
-    ) {
-        val period = date.toPlannerTimesheetPeriod()
-        val wahaByCar = wahaHistory.associateBy { it.carId }
-        val rentByDriver = rentHistory.associateBy { it.driverId }
-        uiState = uiState.copy(
-            planDate = date,
-            periodStart = period.start,
-            periodEnd = period.endInclusive,
-            periodDay = (date.toEpochDays() - period.start.toEpochDays() + 1).toInt(),
-            wahaCars = uiState.wahaCars.map { car ->
-                val record = wahaByCar[car.carId]
-                car.copy(
-                    driverId = record?.driverId,
-                    usedBy = record?.usedBy,
-                    destination = record?.destination,
-                    dutyType = record?.dutyType ?: WahaDutyType.ON_DUTY,
-                )
-            },
-            rentDrivers = uiState.rentDrivers.map { driver ->
-                val record = rentByDriver[driver.driverId]
-                driver.copy(
-                    dutyStatus = record?.dutyStatus ?: RentDutyStatus.ON_REST,
-                    dutyType = record?.dutyType,
-                    usedBy = record?.usedBy,
-                    destination = record?.destination,
                 )
             },
         )
