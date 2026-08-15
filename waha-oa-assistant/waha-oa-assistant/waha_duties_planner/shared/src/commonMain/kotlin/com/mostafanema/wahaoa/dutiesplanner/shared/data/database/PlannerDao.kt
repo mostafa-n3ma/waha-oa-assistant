@@ -60,6 +60,16 @@ data class FuelRefillDirectoryEntry(
     val refillDate: LocalDate,
 )
 
+data class DailyHistorySummary(
+    val date: LocalDate,
+    val wahaAssignments: Long,
+    val wahaOvertime: Long,
+    val rentOnDuty: Long,
+    val rentOnRest: Long,
+    val rentAbsent: Long,
+    val rentBaghdad: Long,
+)
+
 enum class DriverDeleteResult {
     DELETED,
     HAS_HISTORY,
@@ -221,6 +231,45 @@ interface PlannerDao {
 
     @Query(
         """
+        SELECT
+            date,
+            SUM(wahaAssignments) AS wahaAssignments,
+            SUM(wahaOvertime) AS wahaOvertime,
+            SUM(rentOnDuty) AS rentOnDuty,
+            SUM(rentOnRest) AS rentOnRest,
+            SUM(rentAbsent) AS rentAbsent,
+            SUM(rentBaghdad) AS rentBaghdad
+        FROM (
+            SELECT
+                date,
+                COUNT(*) AS wahaAssignments,
+                SUM(CASE WHEN dutyType = 'OVERTIME' THEN 1 ELSE 0 END) AS wahaOvertime,
+                0 AS rentOnDuty,
+                0 AS rentOnRest,
+                0 AS rentAbsent,
+                0 AS rentBaghdad
+            FROM waha_assignment_history
+            GROUP BY date
+            UNION ALL
+            SELECT
+                date,
+                0 AS wahaAssignments,
+                0 AS wahaOvertime,
+                SUM(CASE WHEN dutyStatus = 'ON_DUTY' THEN 1 ELSE 0 END) AS rentOnDuty,
+                SUM(CASE WHEN dutyStatus = 'ON_REST' THEN 1 ELSE 0 END) AS rentOnRest,
+                SUM(CASE WHEN dutyStatus = 'ABSENT' THEN 1 ELSE 0 END) AS rentAbsent,
+                SUM(CASE WHEN dutyStatus = 'ON_DUTY' AND dutyType = 'BAGHDAD' THEN 1 ELSE 0 END) AS rentBaghdad
+            FROM rent_assignment_history
+            GROUP BY date
+        ) daily_records
+        GROUP BY date
+        ORDER BY date DESC
+        """,
+    )
+    fun observeDailyHistorySummaries(): Flow<List<DailyHistorySummary>>
+
+    @Query(
+        """
         SELECT * FROM waha_assignment_history
         WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
         ORDER BY date
@@ -343,6 +392,12 @@ interface PlannerDao {
 
     @Query("DELETE FROM rent_assignment_history WHERE date = :date")
     suspend fun deleteRentHistory(date: LocalDate)
+
+    @Transaction
+    suspend fun deleteDailyHistory(date: LocalDate) {
+        deleteWahaHistory(date)
+        deleteRentHistory(date)
+    }
 
     @Transaction
     suspend fun saveWahaCar(car: WahaCarEntity): Long {

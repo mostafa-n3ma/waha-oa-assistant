@@ -18,6 +18,8 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriverCategory
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriverDetailsRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriverSelection
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.drivers.DriversListRoute
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.history.DailyHistoryDetailsRoute
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.history.HistoryRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.DailyPlannerRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.DailyPlannerState
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerHoliday
@@ -93,6 +95,7 @@ fun CarDailyPlannerApp(
                 PlannerDestination.DailyPlanner -> DailyPlannerRoute(
                     plannerState = plannerState,
                     savedValuesStore = savedValuesStore,
+                    onOpenHistory = { destination = PlannerDestination.History },
                     onOpenSettings = { destination = PlannerDestination.Settings },
                     onDriverDetails = { driverId, wahaId ->
                         detailsBackDestination = PlannerDestination.DailyPlanner
@@ -126,6 +129,19 @@ fun CarDailyPlannerApp(
                     onOpenUsers = { destination = PlannerDestination.SavedUsers },
                     onOpenDestinations = { destination = PlannerDestination.SavedDestinations },
                     onOpenHolidays = { destination = PlannerDestination.Holidays },
+                )
+
+                PlannerDestination.History -> HistoryRoute(
+                    dao = dao,
+                    onBack = { destination = PlannerDestination.DailyPlanner },
+                    onOpenDate = { date -> destination = PlannerDestination.HistoryDetails(date) },
+                )
+
+                is PlannerDestination.HistoryDetails -> DailyHistoryDetailsRoute(
+                    dao = dao,
+                    date = screen.date,
+                    onBack = { destination = PlannerDestination.History },
+                    onDeleted = { destination = PlannerDestination.History },
                 )
 
                 PlannerDestination.Refuels -> RefuelHistoryRoute(
@@ -165,6 +181,7 @@ fun CarDailyPlannerApp(
 
 private sealed interface PlannerDestination {
     data object DailyPlanner : PlannerDestination
+    data object History : PlannerDestination
     data object Settings : PlannerDestination
     data object Drivers : PlannerDestination
     data object Cars : PlannerDestination
@@ -172,5 +189,6 @@ private sealed interface PlannerDestination {
     data object SavedUsers : PlannerDestination
     data object SavedDestinations : PlannerDestination
     data object Holidays : PlannerDestination
+    data class HistoryDetails(val date: kotlinx.datetime.LocalDate) : PlannerDestination
     data class DriverDetails(val selection: DriverSelection) : PlannerDestination
 }

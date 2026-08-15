@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalTaxi
@@ -95,6 +96,7 @@ private val CompactWidth = 700.dp
 fun DailyPlannerRoute(
     plannerState: DailyPlannerState,
     savedValuesStore: PlannerSavedValuesStore,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onDriverDetails: (Long, String) -> Unit,
     modifier: Modifier = Modifier,
@@ -134,6 +136,7 @@ fun DailyPlannerRoute(
                 }
             }
         },
+        onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
         snackbarHostState = snackbarHostState,
         modifier = modifier,
@@ -202,6 +205,7 @@ fun DailyPlannerScreen(
     onCarDetails: (Long) -> Unit,
     onRepairTransfer: (Long) -> Unit,
     onSave: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
@@ -209,7 +213,7 @@ fun DailyPlannerScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { PlannerTopBar(onSave = onSave, onOpenSettings = onOpenSettings) },
+        topBar = { PlannerTopBar(onSave = onSave, onOpenHistory = onOpenHistory, onOpenSettings = onOpenSettings) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { contentPadding ->
         BoxWithConstraints(
@@ -259,6 +263,7 @@ fun DailyPlannerScreen(
 @Composable
 private fun PlannerTopBar(
     onSave: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -302,6 +307,12 @@ private fun PlannerTopBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+                IconButton(
+                    onClick = onOpenHistory,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Icon(Icons.Default.History, contentDescription = "Open plan history")
+                }
                 IconButton(
                     onClick = onOpenSettings,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),

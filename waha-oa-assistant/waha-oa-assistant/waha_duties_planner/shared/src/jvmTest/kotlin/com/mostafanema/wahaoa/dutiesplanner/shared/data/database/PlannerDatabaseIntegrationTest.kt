@@ -103,6 +103,18 @@ class PlannerDatabaseIntegrationTest {
 
             assertEquals(WahaDutyTotals(regularDutyDays = 0, overtimeDays = 1), dao.observeWahaDutyTotals(wahaDriverId, date, date).first())
             assertEquals(
+                DailyHistorySummary(
+                    date = date,
+                    wahaAssignments = 1,
+                    wahaOvertime = 1,
+                    rentOnDuty = 0,
+                    rentOnRest = 1,
+                    rentAbsent = 0,
+                    rentBaghdad = 0,
+                ),
+                dao.observeDailyHistorySummaries().first().single(),
+            )
+            assertEquals(
                 RentAttendanceTotals(countedAttendanceDays = 1, absentDays = 0, baghdadDays = 0),
                 dao.observeRentAttendanceTotals(rentDriverId, date, date).first(),
             )
