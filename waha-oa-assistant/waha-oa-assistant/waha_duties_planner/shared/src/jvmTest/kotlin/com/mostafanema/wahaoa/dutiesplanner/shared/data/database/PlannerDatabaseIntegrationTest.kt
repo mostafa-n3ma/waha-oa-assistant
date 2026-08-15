@@ -116,12 +116,29 @@ class PlannerDatabaseIntegrationTest {
             )
             val storedWaha = dao.observeWahaHistory(date).first().single()
             dao.saveWahaHistoryRecord(storedWaha.copy(usedBy = "Civil", destination = "FSF"))
-            assertEquals("Civil", dao.observeWahaHistory(date).first().single().usedBy)
+            val editedWaha = dao.observeWahaHistory(date).first().single()
+            assertEquals("Civil", editedWaha.usedBy)
 
             val storedRent = dao.observeRentHistory(date).first().single()
             dao.saveRentHistoryRecord(storedRent.copy(dutyStatus = RentDutyStatus.ABSENT))
             assertEquals(RentDutyStatus.ABSENT, dao.observeRentHistory(date).first().single().dutyStatus)
             assertEquals(null, dao.observeRentHistory(date).first().single().usedBy)
+
+            val addedRecordDate = LocalDate(2026, 8, 11)
+            dao.saveWahaHistoryRecord(
+                editedWaha.copy(id = 0, date = addedRecordDate, dutyType = WahaDutyType.ON_DUTY),
+            )
+            val addedWaha = dao.observeWahaHistory(addedRecordDate).first().single()
+            assertEquals("Civil", addedWaha.usedBy)
+            dao.deleteWahaHistoryRecord(addedWaha.id)
+            assertTrue(dao.observeWahaHistory(addedRecordDate).first().isEmpty())
+
+            dao.saveRentHistoryRecord(
+                storedRent.copy(id = 0, date = addedRecordDate, dutyStatus = RentDutyStatus.ON_REST),
+            )
+            val addedRent = dao.observeRentHistory(addedRecordDate).first().single()
+            dao.deleteRentHistoryRecord(addedRent.id)
+            assertTrue(dao.observeRentHistory(addedRecordDate).first().isEmpty())
             assertEquals(
                 RentAttendanceTotals(countedAttendanceDays = 0, absentDays = 1, baghdadDays = 0),
                 dao.observeRentAttendanceTotals(rentDriverId, date, date).first(),

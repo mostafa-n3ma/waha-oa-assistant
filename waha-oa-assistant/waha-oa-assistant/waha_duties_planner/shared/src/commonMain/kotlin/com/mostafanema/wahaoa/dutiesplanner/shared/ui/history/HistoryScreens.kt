@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
@@ -66,6 +67,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentAssignmentHistoryEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentHistoryEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntity
@@ -176,6 +178,7 @@ fun DailyHistoryDetailsRoute(
     val rent by remember(dao, date) { dao.observeRentHistory(date) }.collectAsState(emptyList())
     val drivers by remember(dao) { dao.observeWahaDrivers() }.collectAsState(emptyList())
     val cars by remember(dao) { dao.observeWahaCars() }.collectAsState(emptyList())
+    val rentDrivers by remember(dao) { dao.observeRentDrivers() }.collectAsState(emptyList())
     val driverLeaves by remember(dao, date) { dao.observeWahaDriverLeaves(date) }.collectAsState(emptyList())
     val holidays by remember(dao, date) { dao.observeHolidays(date, date) }.collectAsState(emptyList())
     var confirmDelete by remember { mutableStateOf(false) }
@@ -193,6 +196,48 @@ fun DailyHistoryDetailsRoute(
         onBack = onBack,
         onEditWaha = { selectedWaha = it },
         onEditRent = { selectedRent = it },
+        onAddWaha = {
+            val driver = drivers.firstOrNull { candidate ->
+                driverLeaves.none { it.driverId == candidate.id } && waha.none { it.driverId == candidate.id }
+            }
+            val car = cars.firstOrNull { candidate -> waha.none { it.carId == candidate.id } }
+            if (driver == null || car == null) {
+                errorMessage = "No unused Waha driver and car combination is available for this date."
+            } else {
+                selectedWaha = WahaAssignmentHistoryEntity(
+                    driverId = driver.id,
+                    driverWahaIdSnapshot = driver.wahaId,
+                    driverNameSnapshot = driver.englishName,
+                    date = date,
+                    carId = car.id,
+                    carPlateSnapshot = car.plateNumber,
+                    carTypeSnapshot = car.type,
+                    usedBy = "",
+                    destination = "",
+                    dutyType = when {
+                        holidays.isNotEmpty() -> WahaDutyType.OVERTIME
+                        else -> WahaDutyType.ON_DUTY
+                    },
+                )
+            }
+        },
+        onAddRent = {
+            val driver = rentDrivers.firstOrNull { candidate -> rent.none { it.driverId == candidate.id } }
+            if (driver == null) {
+                errorMessage = "Every rent driver already has a record for this date."
+            } else {
+                selectedRent = RentAssignmentHistoryEntity(
+                    driverId = driver.id,
+                    driverNameSnapshot = driver.englishName,
+                    carPlateSnapshot = driver.carPlateNumber,
+                    date = date,
+                    usedBy = null,
+                    destination = null,
+                    dutyStatus = RentDutyStatus.ON_REST,
+                    dutyType = null,
+                )
+            }
+        },
         onDelete = { confirmDelete = true },
         modifier = modifier,
     )
@@ -220,13 +265,16 @@ fun DailyHistoryDetailsRoute(
                         .onFailure { errorMessage = it.message ?: "The Waha record could not be changed." }
                 }
             },
-            onDelete = { selectedWaha = null; deleteWaha = record },
+            onDelete = if (record.id == 0L) null else ({ selectedWaha = null; deleteWaha = record }),
         )
     }
 
     selectedRent?.let { record ->
         RentRecordEditor(
             record = record,
+            drivers = rentDrivers.filter { driver ->
+                driver.id == record.driverId || rent.none { it.id != record.id && it.driverId == driver.id }
+            },
             onDismiss = { selectedRent = null },
             onSave = { updated ->
                 scope.launch {
@@ -235,7 +283,7 @@ fun DailyHistoryDetailsRoute(
                         .onFailure { errorMessage = it.message ?: "The rent record could not be changed." }
                 }
             },
-            onDelete = { selectedRent = null; deleteRent = record },
+            onDelete = if (record.id == 0L) null else ({ selectedRent = null; deleteRent = record }),
         )
     }
 
@@ -294,6 +342,8 @@ private fun DailyHistoryDetailsScreen(
     onBack: () -> Unit,
     onEditWaha: (WahaAssignmentHistoryEntity) -> Unit,
     onEditRent: (RentAssignmentHistoryEntity) -> Unit,
+    onAddWaha: () -> Unit,
+    onAddRent: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -309,10 +359,10 @@ private fun DailyHistoryDetailsScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item("daily-summary") { DailySnapshotSummary(waha, rent) }
-            item("waha-heading") { SectionHeading("Waha assignments", "${waha.size} records", Icons.Default.DirectionsCar) }
+            item("waha-heading") { SectionHeading("Waha assignments", "${waha.size} records", Icons.Default.DirectionsCar, onAddWaha) }
             if (waha.isEmpty()) item("waha-empty") { SectionEmpty("No Waha assignments saved for this date.") }
             items(waha, key = { "waha-${it.id}" }) { WahaHistoryRow(it, onClick = { onEditWaha(it) }) }
-            item("rent-heading") { SectionHeading("Rent attendance", "${rent.size} records", Icons.Default.Person) }
+            item("rent-heading") { SectionHeading("Rent attendance", "${rent.size} records", Icons.Default.Person, onAddRent) }
             if (rent.isEmpty()) item("rent-empty") { SectionEmpty("No rent attendance saved for this date.") }
             items(rent, key = { "rent-${it.id}" }) { RentHistoryRow(it, onClick = { onEditRent(it) }) }
             item("daily-footer") { Spacer(Modifier.padding(PlannerSpacing.medium)) }
@@ -339,7 +389,12 @@ private fun DailySnapshotSummary(waha: List<WahaAssignmentHistoryEntity>, rent: 
 }
 
 @Composable
-private fun SectionHeading(title: String, count: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+private fun SectionHeading(
+    title: String,
+    count: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onAdd: () -> Unit,
+) {
     Row(
         modifier = Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = PlannerSpacing.medium, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -348,6 +403,9 @@ private fun SectionHeading(title: String, count: String, icon: androidx.compose.
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(count, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        IconButton(onClick = onAdd, modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp)) {
+            Icon(Icons.Default.Add, contentDescription = "Add $title")
+        }
     }
 }
 
@@ -416,7 +474,7 @@ private fun WahaRecordEditor(
     allowedDutyTypes: List<WahaDutyType>,
     onDismiss: () -> Unit,
     onSave: (WahaAssignmentHistoryEntity) -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
 ) {
     var driverId by remember(record) { mutableStateOf(record.driverId) }
     var carId by remember(record) { mutableStateOf(record.carId) }
@@ -429,7 +487,7 @@ private fun WahaRecordEditor(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
-        title = { Text("Edit Waha assignment") },
+        title = { Text(if (record.id == 0L) "Add Waha assignment" else "Edit Waha assignment") },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
@@ -501,10 +559,12 @@ private fun WahaRecordEditor(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Remove")
+                onDelete?.let { delete ->
+                    TextButton(onClick = delete) {
+                        Icon(Icons.Default.Delete, contentDescription = null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Remove")
+                    }
                 }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
@@ -515,25 +575,38 @@ private fun WahaRecordEditor(
 @Composable
 private fun RentRecordEditor(
     record: RentAssignmentHistoryEntity,
+    drivers: List<RentDriverEntity>,
     onDismiss: () -> Unit,
     onSave: (RentAssignmentHistoryEntity) -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
 ) {
+    var driverId by remember(record) { mutableStateOf(record.driverId) }
     var status by remember(record) { mutableStateOf(record.dutyStatus) }
     var dutyType by remember(record) { mutableStateOf(record.dutyType ?: RentDutyType.INTERNAL) }
     var usedBy by remember(record) { mutableStateOf(record.usedBy.orEmpty()) }
     var destination by remember(record) { mutableStateOf(record.destination.orEmpty()) }
+    val selectedDriver = drivers.firstOrNull { it.id == driverId }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.Person, contentDescription = null) },
-        title = { Text("Edit ${record.driverNameSnapshot}") },
+        title = { Text(if (record.id == 0L) "Add rent record" else "Edit ${record.driverNameSnapshot}") },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
             ) {
-                Text("Car ${record.carPlateSnapshot}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (record.id == 0L) {
+                    HistoryDropdownField(
+                        label = "Rent driver",
+                        selectedText = selectedDriver?.let { "${it.englishName} · Car ${it.carPlateNumber}" } ?: record.driverNameSnapshot,
+                        options = drivers,
+                        optionText = { "${it.englishName} · Car ${it.carPlateNumber}" },
+                        onSelected = { driverId = it.id },
+                    )
+                } else {
+                    Text("Car ${record.carPlateSnapshot}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
                     Text("Attendance status", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
@@ -585,8 +658,12 @@ private fun RentRecordEditor(
         confirmButton = {
             Button(
                 onClick = {
+                    val driver = selectedDriver ?: return@Button
                     onSave(
                         record.copy(
+                            driverId = driver.id,
+                            driverNameSnapshot = driver.englishName,
+                            carPlateSnapshot = driver.carPlateNumber,
                             dutyStatus = status,
                             dutyType = if (status == RentDutyStatus.ON_DUTY) dutyType else null,
                             usedBy = if (status == RentDutyStatus.ON_DUTY) usedBy else null,
@@ -594,15 +671,17 @@ private fun RentRecordEditor(
                         ),
                     )
                 },
-                enabled = status != RentDutyStatus.ON_DUTY || (usedBy.isNotBlank() && destination.isNotBlank()),
+                enabled = selectedDriver != null && (status != RentDutyStatus.ON_DUTY || (usedBy.isNotBlank() && destination.isNotBlank())),
             ) { Text("Save record") }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Remove")
+                onDelete?.let { delete ->
+                    TextButton(onClick = delete) {
+                        Icon(Icons.Default.Delete, contentDescription = null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Remove")
+                    }
                 }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
