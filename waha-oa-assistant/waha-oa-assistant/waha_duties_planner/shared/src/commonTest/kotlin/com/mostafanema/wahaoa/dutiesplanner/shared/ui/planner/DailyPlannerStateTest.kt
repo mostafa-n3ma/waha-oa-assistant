@@ -2,6 +2,9 @@ package com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner
 
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import kotlinx.datetime.LocalDate
@@ -167,5 +170,44 @@ class DailyPlannerStateTest {
 
         assertEquals("Updated Driver", state.uiState.drivers.first { it.wahaId == original.wahaId }.englishName)
         assertEquals(900L, state.uiState.wahaCars.first { it.driverId == 900L }.driverId)
+    }
+
+    @Test
+    fun historyPlanLoadsIntoEditorAndBuildsReplacementRecords() {
+        val state = DailyPlannerState(sampleDailyPlannerState())
+        val date = LocalDate(2026, 8, 10)
+        val waha = WahaAssignmentHistoryEntity(
+            id = 44,
+            driverId = 1,
+            driverWahaIdSnapshot = "1310",
+            driverNameSnapshot = "Adel Khayoon Meraid",
+            date = date,
+            carId = 1,
+            carPlateSnapshot = "147",
+            carTypeSnapshot = WahaCarType.LAND_CRUISER,
+            usedBy = "Civil",
+            destination = "FSF",
+            dutyType = WahaDutyType.ON_DUTY,
+        )
+        val rent = RentAssignmentHistoryEntity(
+            id = 55,
+            driverId = 1,
+            driverNameSnapshot = "Abbas Adnan",
+            carPlateSnapshot = "91645",
+            date = date,
+            usedBy = "Control",
+            destination = "Baghdad",
+            dutyStatus = RentDutyStatus.ON_DUTY,
+            dutyType = RentDutyType.BAGHDAD,
+        )
+
+        state.loadHistoryPlan(date, listOf(waha), listOf(rent))
+
+        assertEquals(date, state.uiState.planDate)
+        assertEquals(1, state.uiState.wahaCars.count { it.driverId != null })
+        assertEquals("Civil", state.uiState.wahaCars.first { it.carId == 1L }.usedBy)
+        assertEquals(RentDutyType.BAGHDAD, state.uiState.rentDrivers.first { it.driverId == 1L }.dutyType)
+        assertEquals("FSF", state.buildWahaHistoryRecords().single().destination)
+        assertEquals("Baghdad", state.buildRentHistoryRecords().first { it.driverId == 1L }.destination)
     }
 }

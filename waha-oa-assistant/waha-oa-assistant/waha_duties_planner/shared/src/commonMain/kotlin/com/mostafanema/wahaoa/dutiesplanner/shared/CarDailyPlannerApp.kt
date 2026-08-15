@@ -61,6 +61,9 @@ fun CarDailyPlannerApp(
             LaunchedEffect(dao) {
                 dao.observeWahaCarDirectory().collect(plannerState::updateCars)
             }
+            LaunchedEffect(dao) {
+                dao.observeRentDrivers().collect(plannerState::updateRentDrivers)
+            }
             LaunchedEffect(dao, plannerState.uiState.planDate) {
                 val selectedDate = plannerState.uiState.planDate
                 val period = selectedDate.toPlannerTimesheetPeriod()
@@ -94,6 +97,7 @@ fun CarDailyPlannerApp(
             when (val screen = destination) {
                 PlannerDestination.DailyPlanner -> DailyPlannerRoute(
                     plannerState = plannerState,
+                    dao = dao,
                     savedValuesStore = savedValuesStore,
                     onOpenHistory = { destination = PlannerDestination.History },
                     onOpenSettings = { destination = PlannerDestination.Settings },
@@ -141,6 +145,10 @@ fun CarDailyPlannerApp(
                     dao = dao,
                     date = screen.date,
                     onBack = { destination = PlannerDestination.History },
+                    onEdit = { wahaHistory, rentHistory ->
+                        plannerState.loadHistoryPlan(screen.date, wahaHistory, rentHistory)
+                        destination = PlannerDestination.DailyPlanner
+                    },
                     onDeleted = { destination = PlannerDestination.History },
                 )
 

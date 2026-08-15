@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
@@ -155,6 +156,7 @@ fun DailyHistoryDetailsRoute(
     dao: PlannerDao,
     date: LocalDate,
     onBack: () -> Unit,
+    onEdit: (List<WahaAssignmentHistoryEntity>, List<RentAssignmentHistoryEntity>) -> Unit,
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -168,6 +170,7 @@ fun DailyHistoryDetailsRoute(
         waha = waha,
         rent = rent,
         onBack = onBack,
+        onEdit = { onEdit(waha, rent) },
         onDelete = { confirmDelete = true },
         modifier = modifier,
     )
@@ -200,13 +203,14 @@ private fun DailyHistoryDetailsScreen(
     waha: List<WahaAssignmentHistoryEntity>,
     rent: List<RentAssignmentHistoryEntity>,
     onBack: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HistoryTopBar(date.readableDate(), "Daily plan snapshot", onBack, onDelete) },
+        topBar = { HistoryTopBar(date.readableDate(), "Daily plan snapshot", onBack, onEdit, onDelete) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -348,6 +352,7 @@ private fun HistoryTopBar(
     title: String,
     subtitle: String,
     onBack: () -> Unit,
+    onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
 ) {
     Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
@@ -362,11 +367,20 @@ private fun HistoryTopBar(
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (onDelete == null) {
+            if (onEdit == null && onDelete == null) {
                 Spacer(Modifier.size(48.dp))
             } else {
-                IconButton(onClick = onDelete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete daily history", tint = MaterialTheme.colorScheme.error)
+                Row {
+                    onEdit?.let { edit ->
+                        IconButton(onClick = edit, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit daily plan")
+                        }
+                    }
+                    onDelete?.let { delete ->
+                        IconButton(onClick = delete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete daily history", tint = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
             }
         }

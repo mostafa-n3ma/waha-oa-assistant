@@ -82,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences.PlannerSavedValuesStore
@@ -96,6 +97,7 @@ private val CompactWidth = 700.dp
 @Composable
 fun DailyPlannerRoute(
     plannerState: DailyPlannerState,
+    dao: PlannerDao,
     savedValuesStore: PlannerSavedValuesStore,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -133,7 +135,17 @@ fun DailyPlannerRoute(
                 validationIssues = issues
             } else {
                 scope.launch {
-                    snackbarHostState.showSnackbar("Plan is valid and ready to save into assignment history")
+                    runCatching {
+                        dao.replaceHistoryForDate(
+                            date = uiState.planDate,
+                            wahaRecords = plannerState.buildWahaHistoryRecords(),
+                            rentRecords = plannerState.buildRentHistoryRecords(),
+                        )
+                    }.onSuccess {
+                        snackbarHostState.showSnackbar("Plan saved to history for ${shortDate(uiState.planDate)}")
+                    }.onFailure { error ->
+                        snackbarHostState.showSnackbar(error.message ?: "The plan could not be saved")
+                    }
                 }
             }
         },
@@ -572,7 +584,7 @@ private fun DateSummaryCard(
                     fontWeight = FontWeight.Medium,
                 )
             }
-            StatusBadge(text = "Tomorrow", tone = BadgeTone.GREEN)
+            StatusBadge(text = "Plan date", tone = BadgeTone.GREEN)
         }
     }
 }

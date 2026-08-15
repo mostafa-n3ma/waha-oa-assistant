@@ -6,10 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentAssignmentHistoryEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDriverEntity
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaAssignmentHistoryEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarDirectoryEntry
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
 import kotlinx.datetime.LocalDate
 
 @Stable
@@ -162,6 +166,92 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
                 val previousWahaId = car.driverId?.let(previousById::get)?.wahaId
                 car.copy(driverId = previousWahaId?.let(currentByWahaId::get)?.id)
             },
+        )
+    }
+
+    fun updateRentDrivers(drivers: List<RentDriverEntity>) {
+        if (drivers.isEmpty()) return
+        val previousById = uiState.rentDrivers.associateBy { it.driverId }
+        uiState = uiState.copy(
+            rentDrivers = drivers.map { driver ->
+                val previous = previousById[driver.id]
+                RentPlanItem(
+                    driverId = driver.id,
+                    englishName = driver.englishName,
+                    arabicName = driver.arabicName,
+                    carPlateNumber = driver.carPlateNumber,
+                    dutyStatus = previous?.dutyStatus ?: RentDutyStatus.ON_REST,
+                    dutyType = previous?.dutyType,
+                    usedBy = previous?.usedBy,
+                    destination = previous?.destination,
+                )
+            },
+        )
+    }
+
+    fun loadHistoryPlan(
+        date: LocalDate,
+        wahaHistory: List<WahaAssignmentHistoryEntity>,
+        rentHistory: List<RentAssignmentHistoryEntity>,
+    ) {
+        val period = date.toPlannerTimesheetPeriod()
+        val wahaByCar = wahaHistory.associateBy { it.carId }
+        val rentByDriver = rentHistory.associateBy { it.driverId }
+        uiState = uiState.copy(
+            planDate = date,
+            periodStart = period.start,
+            periodEnd = period.endInclusive,
+            periodDay = (date.toEpochDays() - period.start.toEpochDays() + 1).toInt(),
+            wahaCars = uiState.wahaCars.map { car ->
+                val record = wahaByCar[car.carId]
+                car.copy(
+                    driverId = record?.driverId,
+                    usedBy = record?.usedBy,
+                    destination = record?.destination,
+                    dutyType = record?.dutyType ?: WahaDutyType.ON_DUTY,
+                )
+            },
+            rentDrivers = uiState.rentDrivers.map { driver ->
+                val record = rentByDriver[driver.driverId]
+                driver.copy(
+                    dutyStatus = record?.dutyStatus ?: RentDutyStatus.ON_REST,
+                    dutyType = record?.dutyType,
+                    usedBy = record?.usedBy,
+                    destination = record?.destination,
+                )
+            },
+        )
+    }
+
+    fun buildWahaHistoryRecords(): List<WahaAssignmentHistoryEntity> {
+        val driversById = uiState.drivers.associateBy { it.id }
+        return uiState.wahaCars.mapNotNull { car ->
+            val driver = car.driverId?.let(driversById::get) ?: return@mapNotNull null
+            WahaAssignmentHistoryEntity(
+                driverId = driver.id,
+                driverWahaIdSnapshot = driver.wahaId,
+                driverNameSnapshot = driver.englishName,
+                date = uiState.planDate,
+                carId = car.carId,
+                carPlateSnapshot = car.plateNumber,
+                carTypeSnapshot = car.carType,
+                usedBy = car.usedBy.orEmpty(),
+                destination = car.destination.orEmpty(),
+                dutyType = car.dutyType,
+            )
+        }
+    }
+
+    fun buildRentHistoryRecords(): List<RentAssignmentHistoryEntity> = uiState.rentDrivers.map { driver ->
+        RentAssignmentHistoryEntity(
+            driverId = driver.driverId,
+            driverNameSnapshot = driver.englishName,
+            carPlateSnapshot = driver.carPlateNumber,
+            date = uiState.planDate,
+            usedBy = driver.usedBy,
+            destination = driver.destination,
+            dutyStatus = driver.dutyStatus,
+            dutyType = driver.dutyType,
         )
     }
 
