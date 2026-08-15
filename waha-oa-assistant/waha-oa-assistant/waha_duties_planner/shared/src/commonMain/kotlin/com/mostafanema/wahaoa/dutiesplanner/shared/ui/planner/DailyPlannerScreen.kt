@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalTaxi
 import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -317,7 +318,7 @@ private fun PlannerTopBar(
                     onClick = onOpenSettings,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Icon(Icons.Default.DirectionsCar, contentDescription = "Open settings and management")
+                    Icon(Icons.Default.Settings, contentDescription = "Open settings and management")
                 }
                 Button(
                     onClick = onSave,
