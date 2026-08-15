@@ -25,11 +25,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +46,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -233,6 +238,7 @@ private fun CarDirectoryRow(car: WahaCarDirectoryEntry, onClick: () -> Unit, mod
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CarManagementDialog(
     car: WahaCarDirectoryEntry,
@@ -244,9 +250,33 @@ private fun CarManagementDialog(
     var plateNumber by remember(car) { mutableStateOf(car.plateNumber) }
     var type by remember(car) { mutableStateOf(car.type) }
     var status by remember(car) { mutableStateOf(car.status) }
-    var refillDateText by remember(car, defaultRefillDate) { mutableStateOf(defaultRefillDate.toString()) }
-    var dateError by remember { mutableStateOf<String?>(null) }
-    val parsedRefillDate = runCatching { LocalDate.parse(refillDateText.trim()) }.getOrNull()
+    var refillDate by remember(car, defaultRefillDate) { mutableStateOf(defaultRefillDate) }
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = refillDate.toEpochDays() * MillisecondsPerDay,
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { milliseconds ->
+                            refillDate = LocalDate.fromEpochDays((milliseconds / MillisecondsPerDay).toInt())
+                        }
+                        showDatePicker = false
+                    },
+                ) {
+                    Text("Select")
+                }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } },
+        ) {
+            DatePicker(state = datePickerState)
+        }
+        return
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -285,26 +315,16 @@ private fun CarManagementDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(
-                        value = refillDateText,
-                        onValueChange = {
-                            refillDateText = it
-                            dateError = null
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Refill date") },
-                        supportingText = { Text(dateError ?: "Use YYYY-MM-DD") },
-                        isError = dateError != null,
-                        singleLine = true,
-                    )
                     OutlinedButton(
-                        onClick = {
-                            if (parsedRefillDate == null) {
-                                dateError = "Enter a valid date as YYYY-MM-DD"
-                            } else {
-                                onRecordRefill(parsedRefillDate)
-                            }
-                        },
+                        onClick = { showDatePicker = true },
+                        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 52.dp),
+                    ) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(PlannerSpacing.small))
+                        Text("Refill date: ${refillDate.readableDate()}")
+                    }
+                    OutlinedButton(
+                        onClick = { onRecordRefill(refillDate) },
                         modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp),
                     ) {
                         Icon(Icons.Default.LocalGasStation, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -407,3 +427,5 @@ private fun WahaCarType.displayName(): String = when (this) {
 private fun LocalDate.readableDate(): String = "$day ${month.shortName()} $year"
 
 private fun Month.shortName(): String = name.take(3).lowercase().replaceFirstChar(Char::uppercase)
+
+private const val MillisecondsPerDay = 86_400_000L
