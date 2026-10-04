@@ -2,13 +2,22 @@
 
 ## Request and current state
 
-The user wants a ready-to-install Windows package (`.msi` or `.exe`) that can be transferred to the Windows machine. They do not want to fetch source and run a full build manually on Windows. The Mac-side attempt to start the existing VMware Fusion Windows VM was stopped at the user's request. **Do not resume that VM or a Windows build based solely on this handoff.**
+The user wants a ready-to-install Windows package (`.msi` or `.exe`) that can be transferred to the Windows machine. They do not want to fetch source and run a full build manually on Windows. The Mac-side attempt to start the existing VMware Fusion Windows VM was stopped at the user's request. This handoff describes what to do when the user asks the Windows Codex chat to proceed.
 
-The implementation is committed on `main` as `f8d2734` (`Add cross-device OA submission queue and planner updates`). At the time of this handoff, local `main` is one commit ahead of `origin/main`; the user has not pushed it yet. This handoff file is a subsequent local commit. After the user pushes, a Windows checkout can obtain both commits from `origin/main`.
+The implementation is committed on `main` as `f8d2734` (`Add cross-device OA submission queue and planner updates`). This handoff and later cleanup commits are also on `main`. Before building, fetch the newest `origin/main` and verify that the working checkout contains the implementation and this handoff. Do not assume a local checkout is current merely because it has this file.
 
 The Mac OA app was rebuilt with `./gradlew :desktopApp:packageDmg` and installed at `/Applications/WahaOAAssistance.app`. No Windows MSI or EXE has been built from the new source, and no live phone-to-Windows OA submission has been verified.
 
 ## Repository layout and build
+
+### Required sequence for Windows Codex
+
+1. Check the VM's power state. Preserve any existing Windows checkout changes; inspect `git status` before updating it.
+2. Fetch the latest repository updates. If the Windows checkout is clean and on `main`, run `git fetch origin` followed by `git pull --ff-only origin main`. Verify that `git log -1` matches the remote head and that commit `f8d2734` is in history. If no checkout exists, clone the repository once from `https://github.com/mostafa-n3ma/waha-oa-assistant.git`.
+3. Supply the ignored Supabase configuration described below; verify that both values are present without printing either value. Inspect the already installed Signed Forms version and choose a newer installer version if the current package version would prevent an upgrade.
+4. Build the release MSI using the script below. Check that the package actually contains the updated Windows app, both agents, and `IEDriverServer.exe`.
+5. **Install that exact MSI inside the Windows VM**, replacing/upgrading the old Signed Forms installation. Launch the installed app and verify basic startup, Supabase sign-in, read-only OA access/session import, and queue connection. Do not trigger a real OA submission without the user's chosen draft.
+6. Copy the tested MSI to an easy-to-transfer location, then report its path, size, SHA-256 hash, installed app version, and what verification passed or remains untested. The user's goal is to transfer and run the installer on another Windows machine without building from source there.
 
 From the repository root, the Windows application is in `waha-oa-assistant/waha-oa-assistant/signedFormsDesktopApp`. The packaging script is `waha-oa-assistant/waha-oa-assistant/build-windows-signed-forms.ps1`; run it in PowerShell from its own directory after the checkout and local configuration are ready:
 
