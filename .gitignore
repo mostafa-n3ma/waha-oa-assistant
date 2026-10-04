@@ -1,2 +1,5 @@
 .DS_Store
 .tmp-attendance-inspect/
+/outputs/
+/tmp/
+/waha-oa-assistant/waha-oa-assistant/tmp/
