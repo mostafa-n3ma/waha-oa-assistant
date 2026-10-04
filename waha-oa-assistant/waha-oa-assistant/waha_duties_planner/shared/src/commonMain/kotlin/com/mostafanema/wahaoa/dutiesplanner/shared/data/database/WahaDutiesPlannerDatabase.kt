@@ -23,7 +23,7 @@ const val PLANNER_DATABASE_FILE_NAME = "waha_duties_planner.db"
         WahaAssignmentHistoryEntity::class,
         RentAssignmentHistoryEntity::class,
     ],
-    version = 3,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(PlannerTypeConverters::class)
@@ -43,7 +43,7 @@ fun buildWahaDutiesPlannerDatabase(
 ): WahaDutiesPlannerDatabase = builder
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.Default)
-    .addMigrations(PlannerMigration1To2, PlannerMigration2To3)
+    .addMigrations(PlannerMigration1To2, PlannerMigration2To3, PlannerMigration3To4, PlannerMigration4To5)
     .build()
 
 private val PlannerMigration1To2 = object : Migration(1, 2) {
@@ -70,5 +70,18 @@ private val PlannerMigration2To3 = object : Migration(2, 3) {
             "CREATE INDEX IF NOT EXISTS `index_waha_assignment_history_carId_date` " +
                 "ON `waha_assignment_history` (`carId`, `date`)",
         )
+    }
+}
+
+private val PlannerMigration3To4 = object : Migration(3, 4) {
+    override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `waha_cars` ADD COLUMN `displayOrder` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+private val PlannerMigration4To5 = object : Migration(4, 5) {
+    override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `waha_drivers` ADD COLUMN `displayOrder` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE `rent_drivers` ADD COLUMN `displayOrder` INTEGER NOT NULL DEFAULT 0")
     }
 }

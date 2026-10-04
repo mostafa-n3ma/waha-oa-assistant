@@ -70,6 +70,7 @@ fun HomeRoute(
     onExportTimesheetEvents: () -> Unit,
     readOnlySignedForms: Boolean = false,
     onOpenSignedFormsTodo: () -> Unit = {},
+    onOpenSubmissionRequests: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -92,6 +93,7 @@ fun HomeRoute(
         onExportTimesheetEvents = onExportTimesheetEvents,
         readOnlySignedForms = readOnlySignedForms,
         onOpenSignedFormsTodo = onOpenSignedFormsTodo,
+        onOpenSubmissionRequests = onOpenSubmissionRequests,
     )
 }
 
@@ -109,6 +111,7 @@ fun HomeScreen(
     onExportTimesheetEvents: () -> Unit,
     readOnlySignedForms: Boolean = false,
     onOpenSignedFormsTodo: () -> Unit = {},
+    onOpenSubmissionRequests: () -> Unit = {},
 ) {
     var accountMenuExpanded by remember { mutableStateOf(false) }
     var quickActionsExpanded by remember { mutableStateOf(false) }
@@ -230,9 +233,9 @@ fun HomeScreen(
                     )
                 }
 
-                if (!readOnlySignedForms) Box {
+                Box {
                     TextButton(onClick = { quickActionsExpanded = true }) {
-                        Text("Quick actions")
+                        Text("Actions")
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
                             contentDescription = null,
@@ -243,23 +246,32 @@ fun HomeScreen(
                         onDismissRequest = { quickActionsExpanded = false },
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Check employee balances") },
+                            text = { Text("Submission requests") },
                             onClick = {
                                 quickActionsExpanded = false
-                                onCheckOvertimeAbility()
+                                onOpenSubmissionRequests()
                             },
                         )
-                        if (isEventCsvExportSupported()) {
+                        if (!readOnlySignedForms) {
                             DropdownMenuItem(
-                                text = { Text("Export timesheet events") },
-                                leadingIcon = {
-                                    Icon(Icons.Default.Download, contentDescription = null)
-                                },
+                                text = { Text("Check employee balances") },
                                 onClick = {
                                     quickActionsExpanded = false
-                                    onExportTimesheetEvents()
+                                    onCheckOvertimeAbility()
                                 },
                             )
+                            if (isEventCsvExportSupported()) {
+                                DropdownMenuItem(
+                                    text = { Text("Export timesheet events") },
+                                    leadingIcon = {
+                                        Icon(Icons.Default.Download, contentDescription = null)
+                                    },
+                                    onClick = {
+                                        quickActionsExpanded = false
+                                        onExportTimesheetEvents()
+                                    },
+                                )
+                            }
                         }
                     }
                 }

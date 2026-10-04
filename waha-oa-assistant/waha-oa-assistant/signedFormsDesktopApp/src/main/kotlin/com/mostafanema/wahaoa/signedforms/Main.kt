@@ -17,6 +17,7 @@ fun main() {
     initKoinDesktop()
     val capture = WindowsSignedCaptureCoordinator()
     val submit = WindowsOaSubmitCoordinator()
+    WindowsSubmissionQueueWorker(submit).start()
     application {
         Window(
             onCloseRequest = ::exitApplication,

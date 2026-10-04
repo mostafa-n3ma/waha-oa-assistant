@@ -14,6 +14,12 @@ data class LoginUiState(
     val errorMessage: String? = null,
     val savedAccounts: List<SavedAccount> = emptyList(),
     val fillSavedPassword: Boolean = true,
+    val supabaseEmail: String = "",
+    val supabasePassword: String = "",
+    val isSupabaseSignedIn: Boolean = false,
+    val isSyncConfigured: Boolean = false,
+    val isSyncingSession: Boolean = false,
+    val syncMessage: String? = null,
 ) {
     val canSubmit: Boolean
         get() = username.isNotBlank() &&

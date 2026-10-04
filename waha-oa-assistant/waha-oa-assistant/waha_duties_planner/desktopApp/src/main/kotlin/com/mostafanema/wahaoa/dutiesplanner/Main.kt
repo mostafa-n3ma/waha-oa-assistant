@@ -7,6 +7,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.CarDailyPlannerApp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PLANNER_DATABASE_FILE_NAME
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.createWahaDutiesPlannerDatabase
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences.createDesktopPlannerSavedValuesStore
+import com.mostafanema.wahaoa.dutiesplanner.shared.report.DesktopRentDriverWorkbookExporter
 import java.io.File
 
 fun main() {
@@ -19,7 +20,11 @@ fun main() {
             title = "Car Daily Planner",
             icon = painterResource("car_daily_planner_icon.png"),
         ) {
-            CarDailyPlannerApp(database = database, savedValuesStore = savedValuesStore)
+            CarDailyPlannerApp(
+                database = database,
+                savedValuesStore = savedValuesStore,
+                rentDriverWorkbookExporter = DesktopRentDriverWorkbookExporter(),
+            )
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.datasource.RuntimeCookieStore
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
+import com.mostafanema.wahaoa.domain.usecase.RestoreSharedOaSessionUseCase
 import com.mostafanema.wahaoa.domain.model.ApplicationType
 import com.mostafanema.wahaoa.domain.model.DraftDocument
 import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingDraftType
@@ -27,12 +28,14 @@ enum class AppDestination {
     EVENT_EXPORT,
     URGENT_WORK,
     SIGNED_FORMS_TODO,
+    SUBMISSION_REQUESTS,
 }
 
 class AppViewModel(
     private val sessionDataSource: CookieSessionDataSource,
     private val authRepository: AuthRepository,
     private val runtimeCookieStore: RuntimeCookieStore,
+    private val restoreSharedSession: RestoreSharedOaSessionUseCase? = null,
 ) : ViewModel() {
     private val _destination = MutableStateFlow(AppDestination.LOADING)
     val destination: StateFlow<AppDestination> = _destination.asStateFlow()
@@ -65,14 +68,19 @@ class AppViewModel(
             _destination.value = runCatching {
                 val session = sessionDataSource.getSession()
                 val hasSavedSession = !session?.cookies.isNullOrEmpty()
-                if (!hasSavedSession || !authRepository.isSessionValid()) {
+                val localValid = hasSavedSession && authRepository.isSessionValid()
+                val restored = if (!localValid && !session?.username.isNullOrBlank()) {
+                    runCatching { restoreSharedSession?.invoke(checkNotNull(session.username)) == true }
+                        .getOrDefault(false)
+                } else false
+                if (!localValid && !restored) {
                     if (hasSavedSession) {
                         sessionDataSource.clearSession()
                         runtimeCookieStore.clearRuntimeCookies()
                     }
                     AppDestination.LOGIN
                 } else {
-                    _activeUsername.value = session.username
+                    _activeUsername.value = sessionDataSource.getSession()?.username
                     AppDestination.HOME
                 }
             }.getOrElse {
@@ -138,6 +146,10 @@ class AppViewModel(
 
     fun openSignedFormsTodo() {
         _destination.value = AppDestination.SIGNED_FORMS_TODO
+    }
+
+    fun openSubmissionRequests() {
+        _destination.value = AppDestination.SUBMISSION_REQUESTS
     }
 
     fun useIncomingPdf(type: IncomingDraftType) {

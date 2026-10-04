@@ -37,8 +37,9 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +51,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -75,6 +77,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntit
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.components.SearchableDropdownMenu
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.displayName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
@@ -84,25 +87,92 @@ import kotlinx.datetime.Month
 @Composable
 fun HistoryRoute(
     dao: PlannerDao,
+    repository: PlannerRepository,
     onBack: () -> Unit,
     onOpenDate: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val summaries by remember(dao) { dao.observeDailyHistorySummaries() }.collectAsState(emptyList())
-    HistoryScreen(summaries, onBack, onOpenDate, modifier)
+    val periods = remember(summaries) { groupHistoryByMonth(summaries) }
+    var pendingDelete by remember { mutableStateOf<HistoryMonthPeriod?>(null) }
+    var deletingPeriodKey by remember { mutableStateOf<String?>(null) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    HistoryScreen(
+        periods = periods,
+        savedDayCount = summaries.size,
+        onBack = onBack,
+        onOpenDate = onOpenDate,
+        onDeletePeriod = { pendingDelete = it },
+        modifier = modifier,
+    )
+
+    pendingDelete?.let { period ->
+        val isDeleting = deletingPeriodKey == period.key
+        AlertDialog(
+            onDismissRequest = { if (!isDeleting) pendingDelete = null },
+            icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+            title = { Text("Delete ${period.title} history?") },
+            text = {
+                Text(
+                    "This will permanently delete all ${period.plans.size} saved daily plans from " +
+                        "${period.startDate.readableDate()} through ${period.endDate.readableDate()}, including every " +
+                        "Waha assignment and rent attendance record. This cannot be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        deletingPeriodKey = period.key
+                        scope.launch {
+                            runCatching { repository.deleteHistoryPeriod(period.startDate, period.endDate) }
+                                .onSuccess {
+                                    deletingPeriodKey = null
+                                    pendingDelete = null
+                                }
+                                .onFailure {
+                                    deletingPeriodKey = null
+                                    pendingDelete = null
+                                    deleteError = it.message ?: "The monthly history could not be deleted."
+                                }
+                        }
+                    },
+                ) { Text(if (isDeleting) "Deleting…" else "Delete month", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }, enabled = !isDeleting) { Text("Cancel") }
+            },
+        )
+    }
+
+    deleteError?.let { message ->
+        AlertDialog(
+            onDismissRequest = { deleteError = null },
+            title = { Text("History not deleted") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = { deleteError = null }) { Text("OK") } },
+        )
+    }
 }
 
 @Composable
 private fun HistoryScreen(
-    summaries: List<DailyHistorySummary>,
+    periods: List<HistoryMonthPeriod>,
+    savedDayCount: Int,
     onBack: () -> Unit,
     onOpenDate: (LocalDate) -> Unit,
+    onDeletePeriod: (HistoryMonthPeriod) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var expandedPeriods by remember(periods.firstOrNull()?.key) {
+        mutableStateOf(periods.firstOrNull()?.let { setOf(it.key) }.orEmpty())
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HistoryTopBar("Plan history", "${summaries.size} saved days", onBack) },
+        topBar = { HistoryTopBar("Plan history", "${periods.size} monthly periods · $savedDayCount saved days", onBack) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -112,20 +182,85 @@ private fun HistoryScreen(
         ) {
             item("history-intro") {
                 Text(
-                    "Open a date to review the exact daily plan saved in history.",
+                    "Expand a month to review its saved daily plans. You can remove a complete month from its delete button.",
                     modifier = Modifier.widthIn(max = ContentWidth).fillMaxWidth(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (summaries.isEmpty()) {
+            if (periods.isEmpty()) {
                 item("history-empty") { EmptyHistory() }
             } else {
-                items(summaries, key = { "history-${it.date}" }) { summary ->
-                    DailyHistoryCard(summary, onClick = { onOpenDate(summary.date) })
+                items(periods, key = { "history-period-${it.key}" }) { period ->
+                    val expanded = period.key in expandedPeriods
+                    HistoryPeriodCard(
+                        period = period,
+                        expanded = expanded,
+                        onToggle = {
+                            expandedPeriods = if (expanded) expandedPeriods - period.key else expandedPeriods + period.key
+                        },
+                        onDelete = { onDeletePeriod(period) },
+                        onOpenDate = onOpenDate,
+                    )
                 }
             }
             item("history-footer") { Spacer(Modifier.padding(PlannerSpacing.medium)) }
+        }
+    }
+}
+
+@Composable
+private fun HistoryPeriodCard(
+    period: HistoryMonthPeriod,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onDelete: () -> Unit,
+    onOpenDate: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedCard(
+        modifier = modifier.widthIn(max = ContentWidth).fillMaxWidth(),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(PlannerSpacing.medium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+        ) {
+            Icon(
+                if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.ChevronRight,
+                contentDescription = if (expanded) "Collapse ${period.title}" else "Expand ${period.title}",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(period.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "${period.plans.size} saved days · ${period.startDate.readableDate()} – ${period.endDate.readableDate()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onDelete, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = "Delete ${period.title} history",
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+        if (expanded) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(
+                    start = PlannerSpacing.medium,
+                    end = PlannerSpacing.medium,
+                    bottom = PlannerSpacing.medium,
+                ),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+            ) {
+                period.plans.forEach { summary ->
+                    DailyHistoryCard(summary, onClick = { onOpenDate(summary.date) })
+                }
+            }
         }
     }
 }
@@ -175,6 +310,7 @@ fun DailyHistoryDetailsRoute(
     date: LocalDate,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
+    onDateChanged: (LocalDate) -> Unit,
     onPreview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -190,6 +326,8 @@ fun DailyHistoryDetailsRoute(
     var selectedRent by remember { mutableStateOf<RentAssignmentHistoryEntity?>(null) }
     var deleteWaha by remember { mutableStateOf<WahaAssignmentHistoryEntity?>(null) }
     var deleteRent by remember { mutableStateOf<RentAssignmentHistoryEntity?>(null) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var isChangingDate by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -242,10 +380,38 @@ fun DailyHistoryDetailsRoute(
                 )
             }
         },
+        onEditDate = { showDatePicker = true },
         onDelete = { confirmDelete = true },
         onPreview = onPreview,
         modifier = modifier,
     )
+
+    if (showDatePicker) {
+        PlanDatePickerDialog(
+            initialDate = date,
+            enabled = !isChangingDate,
+            onDismiss = { showDatePicker = false },
+            onSave = { newDate ->
+                if (newDate == date) {
+                    showDatePicker = false
+                } else {
+                    isChangingDate = true
+                    scope.launch {
+                        runCatching { repository.moveDailyPlanDate(date, newDate) }
+                            .onSuccess {
+                                showDatePicker = false
+                                onDateChanged(newDate)
+                            }
+                            .onFailure {
+                                isChangingDate = false
+                                showDatePicker = false
+                                errorMessage = it.message ?: "The plan date could not be changed."
+                            }
+                    }
+                }
+            },
+        )
+    }
 
     selectedWaha?.let { record ->
         WahaRecordEditor(
@@ -311,7 +477,7 @@ fun DailyHistoryDetailsRoute(
     errorMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { errorMessage = null },
-            title = { Text("Record not changed") },
+            title = { Text("History not changed") },
             text = { Text(message) },
             confirmButton = { TextButton(onClick = { errorMessage = null }) { Text("OK") } },
         )
@@ -349,6 +515,7 @@ private fun DailyHistoryDetailsScreen(
     onEditRent: (RentAssignmentHistoryEntity) -> Unit,
     onAddWaha: () -> Unit,
     onAddRent: () -> Unit,
+    onEditDate: () -> Unit,
     onDelete: () -> Unit,
     onPreview: () -> Unit,
     modifier: Modifier = Modifier,
@@ -356,7 +523,16 @@ private fun DailyHistoryDetailsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HistoryTopBar(date.readableDate(), "Tap a record to edit", onBack, onDelete, onPreview) },
+        topBar = {
+            HistoryTopBar(
+                title = date.readableDate(),
+                subtitle = "Tap a record to edit",
+                onBack = onBack,
+                onEditDate = onEditDate,
+                onDelete = onDelete,
+                onPreview = onPreview,
+            )
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -711,14 +887,13 @@ private fun <T> HistoryDropdownField(
                 Text(selectedText, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
             }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(optionText(option)) },
-                        onClick = { onSelected(option); expanded = false },
-                    )
-                }
-            }
+            SearchableDropdownMenu(
+                expanded = expanded,
+                options = options,
+                optionText = optionText,
+                onSelected = onSelected,
+                onDismissRequest = { expanded = false },
+            )
         }
     }
 }
@@ -769,6 +944,7 @@ private fun HistoryTopBar(
     title: String,
     subtitle: String,
     onBack: () -> Unit,
+    onEditDate: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onPreview: (() -> Unit)? = null,
 ) {
@@ -784,10 +960,15 @@ private fun HistoryTopBar(
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (onDelete == null && onPreview == null) {
+            if (onEditDate == null && onDelete == null && onPreview == null) {
                 Spacer(Modifier.size(48.dp))
             } else {
                 Row {
+                    onEditDate?.let {
+                        IconButton(onClick = it, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+                            Icon(Icons.Default.CalendarMonth, contentDescription = "Change plan date", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                     onPreview?.let {
                         IconButton(onClick = it, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                             Icon(Icons.Default.Image, contentDescription = "Preview plan image", tint = MaterialTheme.colorScheme.primary)
@@ -804,8 +985,36 @@ private fun HistoryTopBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlanDatePickerDialog(
+    initialDate: LocalDate,
+    enabled: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (LocalDate) -> Unit,
+) {
+    val state = rememberDatePickerState(initialSelectedDateMillis = initialDate.toEpochDays() * MillisecondsPerDay)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    state.selectedDateMillis?.let { millis ->
+                        onSave(LocalDate.fromEpochDays((millis / MillisecondsPerDay).toInt()))
+                    }
+                },
+                enabled = enabled && state.selectedDateMillis != null,
+            ) { Text(if (enabled) "Save date" else "Saving…") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = enabled) { Text("Cancel") } },
+    ) {
+        DatePicker(state = state)
+    }
+}
+
 private fun LocalDate.readableDate(): String = "$day ${month.shortName()} $year"
 private fun Month.shortName(): String = name.take(3).lowercase().replaceFirstChar(Char::uppercase)
+private const val MillisecondsPerDay = 86_400_000L
 private val ContentWidth = 900.dp
 private val BaghdadContainer = Color(0xFF4B3A1B)
 private val BaghdadContent = Color(0xFFFFDFA3)

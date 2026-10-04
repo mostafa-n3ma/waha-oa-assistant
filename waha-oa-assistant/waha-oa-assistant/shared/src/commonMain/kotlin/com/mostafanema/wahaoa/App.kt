@@ -30,6 +30,7 @@ import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkRoute
 import com.mostafanema.wahaoa.domain.model.OaApplication
 import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdfChooser
 import com.mostafanema.wahaoa.presentation.incomingpdf.IncomingPdfErrorDialog
+import com.mostafanema.wahaoa.presentation.submissionrequests.SubmissionRequestsRoute
 import org.koin.compose.viewmodel.koinViewModel
 
 private val DarkColors = darkColorScheme(
@@ -101,6 +102,7 @@ fun App(
                 onExportTimesheetEvents = viewModel::openEventExport,
                 readOnlySignedForms = mode == AppMode.SIGNED_FORMS,
                 onOpenSignedFormsTodo = viewModel::openSignedFormsTodo,
+                onOpenSubmissionRequests = viewModel::openSubmissionRequests,
             )
             AppDestination.APPLICATIONS -> ApplicationsRoute(
                 type = selectedApplicationType,
@@ -141,6 +143,9 @@ fun App(
             AppDestination.SIGNED_FORMS_TODO -> signedFormsTodoContent(
                 activeUsername,
                 viewModel::returnHome,
+            )
+            AppDestination.SUBMISSION_REQUESTS -> SubmissionRequestsRoute(
+                onBack = viewModel::returnHome,
             )
         }
         if (destination != AppDestination.LOADING && destination != AppDestination.LOGIN) {

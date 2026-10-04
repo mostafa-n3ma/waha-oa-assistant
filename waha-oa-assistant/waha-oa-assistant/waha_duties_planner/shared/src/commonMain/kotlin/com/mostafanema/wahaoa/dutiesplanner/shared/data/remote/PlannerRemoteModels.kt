@@ -37,8 +37,9 @@ internal data class RemoteWahaDriver(
     @SerialName("english_name") val englishName: String,
     @SerialName("arabic_name") val arabicName: String,
     val phone: String,
+    @SerialName("display_order") val displayOrder: Int = 0,
 ) {
-    fun toEntity() = WahaDriverEntity(id, wahaId, englishName, arabicName, phone)
+    fun toEntity() = WahaDriverEntity(id, wahaId, englishName, arabicName, phone, displayOrder)
 }
 
 @Serializable
@@ -48,8 +49,9 @@ internal data class RemoteRentDriver(
     @SerialName("arabic_name") val arabicName: String,
     val phone: String,
     @SerialName("car_plate_number") val carPlateNumber: String,
+    @SerialName("display_order") val displayOrder: Int = 0,
 ) {
-    fun toEntity() = RentDriverEntity(id, englishName, arabicName, phone, carPlateNumber)
+    fun toEntity() = RentDriverEntity(id, englishName, arabicName, phone, carPlateNumber, displayOrder)
 }
 
 @Serializable
@@ -58,8 +60,9 @@ internal data class RemoteWahaCar(
     val type: WahaCarType,
     @SerialName("plate_number") val plateNumber: String,
     val status: WahaCarStatus,
+    @SerialName("display_order") val displayOrder: Int = 0,
 ) {
-    fun toEntity() = WahaCarEntity(id, type, plateNumber, status)
+    fun toEntity() = WahaCarEntity(id, type, plateNumber, status, displayOrder)
 }
 
 @Serializable
@@ -155,6 +158,7 @@ internal data class WahaDriverWrite(
     @SerialName("english_name") val englishName: String,
     @SerialName("arabic_name") val arabicName: String,
     val phone: String,
+    @SerialName("display_order") val displayOrder: Int,
 )
 
 @Serializable
@@ -163,6 +167,7 @@ internal data class RentDriverWrite(
     @SerialName("arabic_name") val arabicName: String,
     val phone: String,
     @SerialName("car_plate_number") val carPlateNumber: String,
+    @SerialName("display_order") val displayOrder: Int,
 )
 
 @Serializable
@@ -170,6 +175,7 @@ internal data class WahaCarWrite(
     val type: WahaCarType,
     @SerialName("plate_number") val plateNumber: String,
     val status: WahaCarStatus,
+    @SerialName("display_order") val displayOrder: Int,
 )
 
 @Serializable
@@ -226,9 +232,20 @@ internal data class ReplaceDailyPlanParameters(
     @SerialName("p_rent") val rent: List<RentHistoryWrite>,
 )
 
-internal fun WahaDriverEntity.toRemoteWrite() = WahaDriverWrite(wahaId, englishName, arabicName, phone)
-internal fun RentDriverEntity.toRemoteWrite() = RentDriverWrite(englishName, arabicName, phone, carPlateNumber)
-internal fun WahaCarEntity.toRemoteWrite() = WahaCarWrite(type, plateNumber, status)
+@Serializable
+internal data class MoveDailyPlanDateParameters(
+    @SerialName("p_from_date") val fromDate: String,
+    @SerialName("p_to_date") val toDate: String,
+)
+
+@Serializable
+internal data class DeleteHistoryMonthParameters(
+    @SerialName("p_month_start") val monthStart: String,
+)
+
+internal fun WahaDriverEntity.toRemoteWrite() = WahaDriverWrite(wahaId, englishName, arabicName, phone, displayOrder)
+internal fun RentDriverEntity.toRemoteWrite() = RentDriverWrite(englishName, arabicName, phone, carPlateNumber, displayOrder)
+internal fun WahaCarEntity.toRemoteWrite() = WahaCarWrite(type, plateNumber, status, displayOrder)
 internal fun CarFuelRefillEntity.toRemoteWrite() = FuelRefillWrite(carId, refillDate.toString())
 internal fun WahaDriverLeaveEntity.toRemoteWrite() = DriverLeaveWrite(driverId, date.toString())
 internal fun PlannerHolidayEntity.toRemoteWrite() = HolidayWrite(date.toString(), name)

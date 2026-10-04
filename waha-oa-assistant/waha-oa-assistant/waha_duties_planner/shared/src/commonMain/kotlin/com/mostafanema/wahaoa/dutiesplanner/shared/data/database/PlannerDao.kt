@@ -25,6 +25,7 @@ data class WahaDriverDirectoryEntry(
     val englishName: String,
     val arabicName: String,
     val phone: String,
+    val displayOrder: Int,
     val regularDutyDays: Long,
     val overtimeDays: Long,
     val leaveDays: Long,
@@ -37,6 +38,7 @@ data class RentDriverDirectoryEntry(
     val arabicName: String,
     val phone: String,
     val carPlateNumber: String,
+    val displayOrder: Int,
     val onDutyDays: Long,
     val internalDutyDays: Long,
     val baghdadDutyDays: Long,
@@ -49,6 +51,7 @@ data class WahaCarDirectoryEntry(
     val type: WahaCarType,
     val plateNumber: String,
     val status: WahaCarStatus,
+    val displayOrder: Int,
     val lastFuelRefillDate: LocalDate?,
 )
 
@@ -81,10 +84,10 @@ interface PlannerDao {
     @Query("SELECT COUNT(*) FROM waha_drivers")
     suspend fun countWahaDrivers(): Long
 
-    @Query("SELECT * FROM waha_drivers ORDER BY englishName, arabicName")
+    @Query("SELECT * FROM waha_drivers ORDER BY displayOrder, englishName, arabicName")
     fun observeWahaDrivers(): Flow<List<WahaDriverEntity>>
 
-    @Query("SELECT * FROM rent_drivers ORDER BY englishName, arabicName")
+    @Query("SELECT * FROM rent_drivers ORDER BY displayOrder, englishName, arabicName")
     fun observeRentDrivers(): Flow<List<RentDriverEntity>>
 
     @Query(
@@ -95,6 +98,7 @@ interface PlannerDao {
             d.englishName,
             d.arabicName,
             d.phone,
+            d.displayOrder,
             (SELECT COUNT(*) FROM waha_assignment_history h
                 WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
                     AND h.dutyType = 'ON_DUTY') AS regularDutyDays,
@@ -106,7 +110,7 @@ interface PlannerDao {
             EXISTS(SELECT 1 FROM waha_driver_leaves l
                 WHERE l.driverId = d.id AND l.date = :selectedDate) AS isOnLeave
         FROM waha_drivers d
-        ORDER BY d.englishName, d.arabicName
+        ORDER BY d.displayOrder, d.englishName, d.arabicName
         """,
     )
     fun observeWahaDriverDirectory(
@@ -123,6 +127,7 @@ interface PlannerDao {
             d.arabicName,
             d.phone,
             d.carPlateNumber,
+            d.displayOrder,
             (SELECT COUNT(*) FROM rent_assignment_history h
                 WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
                     AND h.dutyStatus = 'ON_DUTY') AS onDutyDays,
@@ -139,7 +144,7 @@ interface PlannerDao {
                 WHERE h.driverId = d.id AND h.date BETWEEN :startDate AND :endDate
                     AND h.dutyStatus = 'ABSENT') AS absentDays
         FROM rent_drivers d
-        ORDER BY d.englishName, d.arabicName
+        ORDER BY d.displayOrder, d.englishName, d.arabicName
         """,
     )
     fun observeRentDriverDirectory(
@@ -147,7 +152,7 @@ interface PlannerDao {
         endDate: LocalDate,
     ): Flow<List<RentDriverDirectoryEntry>>
 
-    @Query("SELECT * FROM waha_cars ORDER BY plateNumber")
+    @Query("SELECT * FROM waha_cars ORDER BY displayOrder, plateNumber")
     fun observeWahaCars(): Flow<List<WahaCarEntity>>
 
     @Query(
@@ -157,11 +162,12 @@ interface PlannerDao {
             c.type,
             c.plateNumber,
             c.status,
+            c.displayOrder,
             MAX(r.refillDate) AS lastFuelRefillDate
         FROM waha_cars c
         LEFT JOIN car_fuel_refills r ON r.carId = c.id
-        GROUP BY c.id, c.type, c.plateNumber, c.status
-        ORDER BY c.plateNumber
+        GROUP BY c.id, c.type, c.plateNumber, c.status, c.displayOrder
+        ORDER BY c.displayOrder, c.plateNumber
         """,
     )
     fun observeWahaCarDirectory(): Flow<List<WahaCarDirectoryEntry>>
@@ -172,7 +178,7 @@ interface PlannerDao {
         WHERE id NOT IN (
             SELECT driverId FROM waha_driver_leaves WHERE date = :date
         )
-        ORDER BY englishName, arabicName
+        ORDER BY displayOrder, englishName, arabicName
         """,
     )
     fun observeAvailableWahaDrivers(date: LocalDate): Flow<List<WahaDriverEntity>>
@@ -182,6 +188,9 @@ interface PlannerDao {
 
     @Query("SELECT * FROM waha_driver_leaves WHERE date = :date ORDER BY driverId")
     fun observeWahaDriverLeaves(date: LocalDate): Flow<List<WahaDriverLeaveEntity>>
+
+    @Query("SELECT * FROM waha_driver_leaves ORDER BY date DESC, driverId")
+    fun observeAllWahaDriverLeaves(): Flow<List<WahaDriverLeaveEntity>>
 
     @Query(
         """
@@ -223,11 +232,50 @@ interface PlannerDao {
     @Query("SELECT MAX(refillDate) FROM car_fuel_refills WHERE carId = :carId")
     fun observeLatestFuelRefillDate(carId: Long): Flow<LocalDate?>
 
-    @Query("SELECT * FROM waha_assignment_history WHERE date = :date ORDER BY carPlateSnapshot")
+    @Query(
+        """
+        SELECT h.* FROM waha_assignment_history h
+        LEFT JOIN waha_cars c ON c.id = h.carId
+        WHERE h.date = :date
+        ORDER BY COALESCE(c.displayOrder, 2147483647), h.carPlateSnapshot
+        """,
+    )
     fun observeWahaHistory(date: LocalDate): Flow<List<WahaAssignmentHistoryEntity>>
 
-    @Query("SELECT * FROM rent_assignment_history WHERE date = :date ORDER BY driverNameSnapshot")
+    @Query("SELECT * FROM waha_assignment_history WHERE driverId = :driverId AND date = :date LIMIT 1")
+    suspend fun getWahaHistoryRecord(driverId: Long, date: LocalDate): WahaAssignmentHistoryEntity?
+
+    @Query(
+        """
+        SELECT * FROM waha_assignment_history
+        WHERE driverId = :driverId AND date BETWEEN :startDate AND :endDate
+        ORDER BY date
+        """,
+    )
+    suspend fun getWahaHistoryRecords(
+        driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): List<WahaAssignmentHistoryEntity>
+
+    @Query(
+        """
+        SELECT h.* FROM rent_assignment_history h
+        LEFT JOIN rent_drivers d ON d.id = h.driverId
+        WHERE h.date = :date
+        ORDER BY COALESCE(d.displayOrder, 2147483647), h.driverNameSnapshot
+        """,
+    )
     fun observeRentHistory(date: LocalDate): Flow<List<RentAssignmentHistoryEntity>>
+
+    @Query(
+        """
+        SELECT DISTINCT substr(date, 1, 7) AS monthKey
+        FROM rent_assignment_history
+        ORDER BY monthKey DESC
+        """,
+    )
+    fun observeRentHistoryMonthKeys(): Flow<List<String>>
 
     @Query(
         """
@@ -290,6 +338,18 @@ interface PlannerDao {
     )
     fun observeRentHistory(
         driverId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Flow<List<RentAssignmentHistoryEntity>>
+
+    @Query(
+        """
+        SELECT * FROM rent_assignment_history
+        WHERE date BETWEEN :startDate AND :endDate
+        ORDER BY date, driverNameSnapshot
+        """,
+    )
+    fun observeRentHistory(
         startDate: LocalDate,
         endDate: LocalDate,
     ): Flow<List<RentAssignmentHistoryEntity>>

@@ -33,6 +33,7 @@ data class WahaPlanItem(
     val destination: String? = null,
     val dutyType: WahaDutyType = WahaDutyType.ON_DUTY,
     val lastFuelRefillDate: LocalDate? = null,
+    val displayOrder: Int = 0,
 ) {
     val isRepairTransfer: Boolean
         get() = carStatus == WahaCarStatus.BROKEN && driverId != null
@@ -65,6 +66,7 @@ data class DailyPlannerUiState(
     val savedUsers: List<String>,
     val savedDestinations: List<String>,
     val holidays: List<PlannerHoliday> = emptyList(),
+    val requests: List<PlannerRequestItem> = emptyList(),
 ) {
     val allowedWahaDutyTypes: Set<WahaDutyType>
         get() = planDate.wahaDutyDateRule(holidays.mapTo(mutableSetOf()) { it.date }).allowedDutyTypes()
@@ -80,6 +82,14 @@ data class PlannerHoliday(
 data class PlannerValidationIssue(
     val title: String,
     val description: String,
+)
+
+@Immutable
+data class PlannerRequestItem(
+    val id: Int,
+    val requesterName: String,
+    val message: String,
+    val isCompleted: Boolean = false,
 )
 
 enum class PlannerSection {
@@ -123,6 +133,15 @@ fun DailyPlannerUiState.availableDriversFor(carId: Long): List<PlannerDriver> {
     return drivers.filter { driver ->
         !driver.isOnLeave && (driver.id == currentDriverId || driver.id !in assignedElsewhere)
     }
+}
+
+fun DailyPlannerUiState.driversForSelector(carId: Long): List<PlannerDriver> {
+    val currentDriverId = wahaCars.firstOrNull { it.carId == carId }?.driverId
+    val assignedElsewhere = wahaCars.asSequence()
+        .filter { it.carId != carId }
+        .mapNotNull { it.driverId }
+        .toSet()
+    return drivers.filter { it.id == currentDriverId || it.id !in assignedElsewhere }
 }
 
 fun WahaCarType.displayName(): String = when (this) {

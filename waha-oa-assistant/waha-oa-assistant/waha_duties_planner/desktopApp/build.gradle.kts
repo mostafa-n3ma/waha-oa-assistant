@@ -12,13 +12,20 @@ dependencies {
     implementation(libs.kotlinx.coroutinesSwing)
 }
 
+sourceSets {
+    main {
+        resources.srcDir(rootProject.file("shared/src/commonMain/composeResources/drawable"))
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.mostafanema.wahaoa.dutiesplanner.MainKt"
         nativeDistributions {
+            modules("jdk.unsupported", "java.desktop", "java.logging", "java.naming", "java.xml")
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "CarDailyPlanner"
-            packageVersion = "1.0.0"
+            packageVersion = "1.0.3"
             linux {
                 iconFile.set(project.file("src/main/resources/car_daily_planner_icon.png"))
             }

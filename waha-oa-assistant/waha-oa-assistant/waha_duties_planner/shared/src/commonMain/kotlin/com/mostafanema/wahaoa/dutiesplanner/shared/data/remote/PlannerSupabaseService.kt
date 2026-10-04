@@ -17,6 +17,7 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -49,34 +50,34 @@ class PlannerSupabaseService private constructor(
 
     suspend fun fetchSnapshot(): PlannerRemoteSnapshot = coroutineScope {
         val wahaDrivers = async {
-            client.from("waha_drivers").select().decodeList<RemoteWahaDriver>().map { it.toEntity() }
+            fetchAllRows("waha_drivers", RemoteWahaDriver::toEntity)
         }
         val rentDrivers = async {
-            client.from("rent_drivers").select().decodeList<RemoteRentDriver>().map { it.toEntity() }
+            fetchAllRows("rent_drivers", RemoteRentDriver::toEntity)
         }
         val wahaCars = async {
-            client.from("waha_cars").select().decodeList<RemoteWahaCar>().map { it.toEntity() }
+            fetchAllRows("waha_cars", RemoteWahaCar::toEntity)
         }
         val fuelRefills = async {
-            client.from("car_fuel_refills").select().decodeList<RemoteFuelRefill>().map { it.toEntity() }
+            fetchAllRows("car_fuel_refills", RemoteFuelRefill::toEntity)
         }
         val driverLeaves = async {
-            client.from("waha_driver_leaves").select().decodeList<RemoteDriverLeave>().map { it.toEntity() }
+            fetchAllRows("waha_driver_leaves", RemoteDriverLeave::toEntity)
         }
         val holidays = async {
-            client.from("planner_holidays").select().decodeList<RemoteHoliday>().map { it.toEntity() }
+            fetchAllRows("planner_holidays", RemoteHoliday::toEntity)
         }
         val wahaHistory = async {
-            client.from("waha_assignment_history").select().decodeList<RemoteWahaHistory>().map { it.toEntity() }
+            fetchAllRows("waha_assignment_history", RemoteWahaHistory::toEntity)
         }
         val rentHistory = async {
-            client.from("rent_assignment_history").select().decodeList<RemoteRentHistory>().map { it.toEntity() }
+            fetchAllRows("rent_assignment_history", RemoteRentHistory::toEntity)
         }
         val users = async {
-            client.from("saved_users").select().decodeList<RemoteSavedValue>().map { it.value }
+            fetchAllRows("saved_users") { it: RemoteSavedValue -> it.value }
         }
         val destinations = async {
-            client.from("saved_destinations").select().decodeList<RemoteSavedValue>().map { it.value }
+            fetchAllRows("saved_destinations") { it: RemoteSavedValue -> it.value }
         }
 
         PlannerRemoteSnapshot(
@@ -101,11 +102,38 @@ class PlannerSupabaseService private constructor(
         upsertById("rent_drivers", driver.id, driver.toRemoteWrite())
     }
 
+    suspend fun saveWahaDriverOrder(drivers: List<WahaDriverEntity>) {
+        drivers.forEach { driver ->
+            require(driver.id > 0) { "A saved driver is required before it can be reordered." }
+            client.from("waha_drivers").update(driver.toRemoteWrite()) {
+                filter { eq("id", driver.id) }
+            }
+        }
+    }
+
+    suspend fun saveRentDriverOrder(drivers: List<RentDriverEntity>) {
+        drivers.forEach { driver ->
+            require(driver.id > 0) { "A saved driver is required before it can be reordered." }
+            client.from("rent_drivers").update(driver.toRemoteWrite()) {
+                filter { eq("id", driver.id) }
+            }
+        }
+    }
+
     suspend fun deleteWahaDriver(driverId: Long) = deleteById("waha_drivers", driverId)
     suspend fun deleteRentDriver(driverId: Long) = deleteById("rent_drivers", driverId)
 
     suspend fun saveWahaCar(car: WahaCarEntity) {
         upsertById("waha_cars", car.id, car.toRemoteWrite())
+    }
+
+    suspend fun saveWahaCarOrder(cars: List<WahaCarEntity>) {
+        cars.forEach { car ->
+            require(car.id > 0) { "A saved car is required before it can be reordered." }
+            client.from("waha_cars").update(WahaCarWrite(car.type, car.plateNumber, car.status, car.displayOrder)) {
+                filter { eq("id", car.id) }
+            }
+        }
     }
 
     suspend fun saveFuelRefill(refill: CarFuelRefillEntity) {
@@ -116,6 +144,14 @@ class PlannerSupabaseService private constructor(
 
     suspend fun saveDriverLeave(leave: WahaDriverLeaveEntity) {
         upsertById("waha_driver_leaves", leave.id, leave.toRemoteWrite())
+    }
+
+    suspend fun saveDriverLeaves(leaves: List<WahaDriverLeaveEntity>) {
+        if (leaves.isEmpty()) return
+        client.from("waha_driver_leaves").upsert(leaves.map(WahaDriverLeaveEntity::toRemoteWrite)) {
+            onConflict = "driver_id,date"
+            ignoreDuplicates = true
+        }
     }
 
     suspend fun deleteDriverLeave(driverId: Long, date: LocalDate) {
@@ -149,6 +185,14 @@ class PlannerSupabaseService private constructor(
         client.from("rent_assignment_history").delete { filter { eq("date", date.toString()) } }
     }
 
+    suspend fun deleteHistoryMonth(monthStart: LocalDate) {
+        val parameters = DeleteHistoryMonthParameters(monthStart = monthStart.toString())
+        client.postgrest.rpc(
+            function = "delete_history_month",
+            parameters = Json.encodeToJsonElement(parameters).jsonObject,
+        )
+    }
+
     suspend fun replaceDailyPlan(
         date: LocalDate,
         waha: List<WahaAssignmentHistoryEntity>,
@@ -161,6 +205,36 @@ class PlannerSupabaseService private constructor(
         )
         client.postgrest.rpc(
             function = "replace_daily_plan",
+            parameters = Json.encodeToJsonElement(parameters).jsonObject,
+        )
+
+        // Older deployments of replace_daily_plan accepted p_rent but did not persist it.
+        // Verify the remote source of truth before the repository refreshes and replaces the
+        // local cache. The direct repair keeps existing installations usable while the SQL
+        // migration that restores atomic rent insertion is rolled out.
+        if (!rentPlanMatches(fetchRentHistory(date), rent)) {
+            replaceRentHistory(date, rent)
+            check(rentPlanMatches(fetchRentHistory(date), rent)) {
+                "The Waha plan was saved, but the rent plan could not be verified in Supabase. Please save again."
+            }
+        }
+    }
+
+    suspend fun fetchDailyPlan(
+        date: LocalDate,
+    ): Pair<List<WahaAssignmentHistoryEntity>, List<RentAssignmentHistoryEntity>> = coroutineScope {
+        val waha = async { fetchWahaHistory(date) }
+        val rent = async { fetchRentHistory(date) }
+        waha.await() to rent.await()
+    }
+
+    suspend fun moveDailyPlanDate(fromDate: LocalDate, toDate: LocalDate) {
+        val parameters = MoveDailyPlanDateParameters(
+            fromDate = fromDate.toString(),
+            toDate = toDate.toString(),
+        )
+        client.postgrest.rpc(
+            function = "move_daily_plan_date",
             parameters = Json.encodeToJsonElement(parameters).jsonObject,
         )
     }
@@ -185,6 +259,40 @@ class PlannerSupabaseService private constructor(
     private suspend fun deleteById(table: String, id: Long) {
         require(id > 0) { "A saved remote ID is required." }
         client.from(table).delete { filter { eq("id", id) } }
+    }
+
+    private suspend fun fetchWahaHistory(date: LocalDate): List<WahaAssignmentHistoryEntity> =
+        client.from("waha_assignment_history").select {
+            filter { eq("date", date.toString()) }
+        }.decodeList<RemoteWahaHistory>().map(RemoteWahaHistory::toEntity)
+
+    private suspend fun fetchRentHistory(date: LocalDate): List<RentAssignmentHistoryEntity> =
+        client.from("rent_assignment_history").select {
+            filter { eq("date", date.toString()) }
+        }.decodeList<RemoteRentHistory>().map(RemoteRentHistory::toEntity)
+
+    private suspend fun replaceRentHistory(
+        date: LocalDate,
+        records: List<RentAssignmentHistoryEntity>,
+    ) {
+        client.from("rent_assignment_history").delete {
+            filter { eq("date", date.toString()) }
+        }
+        if (records.isNotEmpty()) {
+            client.from("rent_assignment_history").insert(
+                records.map { it.toRemoteWrite(includeDate = true) },
+            )
+        }
+    }
+
+    private suspend inline fun <reified Remote : Any, Entity> fetchAllRows(
+        table: String,
+        crossinline toEntity: (Remote) -> Entity,
+    ): List<Entity> = collectAllPages { offset, pageSize ->
+        client.from(table).select {
+            order("id", Order.ASCENDING)
+            range(offset.toLong(), (offset + pageSize - 1).toLong())
+        }.decodeList<Remote>().map(toEntity)
     }
 
     private suspend fun insertSavedValue(table: String, value: String) {
@@ -222,3 +330,48 @@ class PlannerSupabaseService private constructor(
         }
     }
 }
+
+private const val REMOTE_PAGE_SIZE = 1_000
+
+internal suspend fun <T> collectAllPages(
+    pageSize: Int = REMOTE_PAGE_SIZE,
+    fetchPage: suspend (offset: Int, pageSize: Int) -> List<T>,
+): List<T> {
+    require(pageSize > 0) { "Page size must be positive." }
+    val result = mutableListOf<T>()
+    var offset = 0
+    do {
+        val page = fetchPage(offset, pageSize)
+        result += page
+        offset += page.size
+    } while (page.size == pageSize)
+    return result
+}
+
+internal fun rentPlanMatches(
+    actual: List<RentAssignmentHistoryEntity>,
+    expected: List<RentAssignmentHistoryEntity>,
+): Boolean = actual.map(RentAssignmentHistoryEntity::remotePlanValue).sortedBy { it.driverId } ==
+    expected.map(RentAssignmentHistoryEntity::remotePlanValue).sortedBy { it.driverId }
+
+private data class RemoteRentPlanValue(
+    val driverId: Long,
+    val driverNameSnapshot: String,
+    val carPlateSnapshot: String,
+    val date: LocalDate,
+    val usedBy: String?,
+    val destination: String?,
+    val dutyStatus: com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus,
+    val dutyType: com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyType?,
+)
+
+private fun RentAssignmentHistoryEntity.remotePlanValue() = RemoteRentPlanValue(
+    driverId = driverId,
+    driverNameSnapshot = driverNameSnapshot.trim(),
+    carPlateSnapshot = carPlateSnapshot.trim(),
+    date = date,
+    usedBy = usedBy?.trim()?.ifEmpty { null },
+    destination = destination?.trim()?.ifEmpty { null },
+    dutyStatus = dutyStatus,
+    dutyType = dutyType,
+)

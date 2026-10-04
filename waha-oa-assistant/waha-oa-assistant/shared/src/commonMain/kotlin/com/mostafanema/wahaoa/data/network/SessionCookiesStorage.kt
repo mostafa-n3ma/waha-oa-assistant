@@ -34,7 +34,7 @@ internal class SessionCookiesStorage(
         restoreMutex.withLock {
             delegate.close()
             delegate = AcceptAllCookiesStorage()
-            isRestored = true
+            isRestored = false
         }
     }
 

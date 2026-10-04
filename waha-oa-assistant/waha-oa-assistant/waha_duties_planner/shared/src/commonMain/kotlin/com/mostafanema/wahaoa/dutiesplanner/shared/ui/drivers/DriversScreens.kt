@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -22,23 +24,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalTaxi
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.WorkHistory
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -50,6 +59,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -67,6 +77,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
@@ -87,46 +99,115 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.domain.PlannerTimesheetPeriod
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.completedRegularDutyDays
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.isDefaultWeekend
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.requiredRegularDutyDays
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toCalendarMonthPeriod
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
+import com.mostafanema.wahaoa.dutiesplanner.shared.report.RentDriverWorkbookData
+import com.mostafanema.wahaoa.dutiesplanner.shared.report.RentDriverWorkbookExporter
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun DriversListRoute(
     dao: PlannerDao,
     repository: PlannerRepository,
     selectedDate: LocalDate,
+    rentDriverWorkbookExporter: RentDriverWorkbookExporter?,
     onBack: () -> Unit,
     onDriverSelected: (DriverSelection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var editorCategory by remember { mutableStateOf<DriverCategory?>(null) }
+    var reorderingCategory by remember { mutableStateOf<DriverCategory?>(null) }
     var mutationError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    val period = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
-    val wahaDrivers by remember(period, selectedDate) {
-        dao.observeWahaDriverDirectory(period.start, period.endInclusive, selectedDate)
+    val wahaPeriod = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
+    val rentPeriod = remember(selectedDate) { selectedDate.toCalendarMonthPeriod() }
+    val wahaDrivers by remember(wahaPeriod, selectedDate) {
+        dao.observeWahaDriverDirectory(wahaPeriod.start, wahaPeriod.endInclusive, selectedDate)
     }.collectAsState(emptyList())
-    val rentDrivers by remember(period) {
-        dao.observeRentDriverDirectory(period.start, period.endInclusive)
+    val rentDrivers by remember(rentPeriod) {
+        dao.observeRentDriverDirectory(rentPeriod.start, rentPeriod.endInclusive)
     }.collectAsState(emptyList())
-    val holidays by remember(period) {
-        dao.observeHolidays(period.start, period.endInclusive)
+    val holidays by remember(wahaPeriod) {
+        dao.observeHolidays(wahaPeriod.start, wahaPeriod.endInclusive)
     }.collectAsState(emptyList())
+    val availableRentMonthKeys by remember(dao) {
+        dao.observeRentHistoryMonthKeys()
+    }.collectAsState(emptyList())
+    val availableRentReportPeriods = remember(availableRentMonthKeys) {
+        availableRentMonthKeys.mapNotNull(::calendarMonthPeriodFromKey)
+    }
+    var isExportingRentReport by remember { mutableStateOf(false) }
+    var exportedReportPath by remember { mutableStateOf<String?>(null) }
+    var showRentReportMonthPicker by remember { mutableStateOf(false) }
+    var selectedRentReportPeriod by remember { mutableStateOf<PlannerTimesheetPeriod?>(null) }
 
     DriversListScreen(
         wahaDrivers = wahaDrivers,
         rentDrivers = rentDrivers,
-        period = period,
+        wahaPeriod = wahaPeriod,
+        rentPeriod = rentPeriod,
         holidays = holidays,
         onBack = onBack,
         onDriverSelected = onDriverSelected,
         onAddDriver = { editorCategory = it },
+        onReorderDrivers = { reorderingCategory = it },
+        canExportRentReport = rentDriverWorkbookExporter != null && availableRentReportPeriods.isNotEmpty(),
+        isExportingRentReport = isExportingRentReport,
+        onExportRentReport = {
+            selectedRentReportPeriod = availableRentReportPeriods.firstOrNull()
+            showRentReportMonthPicker = true
+        },
         modifier = modifier,
     )
+
+    if (showRentReportMonthPicker) {
+        RentReportMonthDialog(
+            periods = availableRentReportPeriods,
+            selectedPeriod = selectedRentReportPeriod,
+            onPeriodSelected = { selectedRentReportPeriod = it },
+            onDismiss = { showRentReportMonthPicker = false },
+            onExport = {
+                val exporter = rentDriverWorkbookExporter ?: return@RentReportMonthDialog
+                val reportPeriod = selectedRentReportPeriod ?: return@RentReportMonthDialog
+                showRentReportMonthPicker = false
+                isExportingRentReport = true
+                scope.launch {
+                    runCatching {
+                        val reportDrivers = dao.observeRentDriverDirectory(
+                            reportPeriod.start,
+                            reportPeriod.endInclusive,
+                        ).first()
+                        val reportHistory = dao.observeRentHistory(
+                            reportPeriod.start,
+                            reportPeriod.endInclusive,
+                        ).first()
+                        val reportHolidays = dao.observeHolidays(
+                            reportPeriod.start,
+                            reportPeriod.endInclusive,
+                        ).first()
+                        exporter.export(
+                            RentDriverWorkbookData(
+                                period = reportPeriod,
+                                drivers = reportDrivers,
+                                history = reportHistory,
+                                holidays = reportHolidays,
+                            ),
+                        )
+                    }.onSuccess { path ->
+                        exportedReportPath = path
+                    }.onFailure { error ->
+                        mutationError = error.message ?: "The Excel report could not be created."
+                    }
+                    isExportingRentReport = false
+                }
+            },
+        )
+    }
 
     editorCategory?.let { category ->
         DriverEditorDialog(
@@ -136,8 +217,16 @@ fun DriversListRoute(
                 scope.launch {
                     runCatching {
                         when (draft.category) {
-                            DriverCategory.WAHA -> repository.saveWahaDriver(draft.toWahaEntity())
-                            DriverCategory.RENT -> repository.saveRentDriver(draft.toRentEntity())
+                            DriverCategory.WAHA -> repository.saveWahaDriver(
+                                draft.copy(
+                                    displayOrder = (wahaDrivers.maxOfOrNull { it.displayOrder } ?: -1) + 1,
+                                ).toWahaEntity(),
+                            )
+                            DriverCategory.RENT -> repository.saveRentDriver(
+                                draft.copy(
+                                    displayOrder = (rentDrivers.maxOfOrNull { it.displayOrder } ?: -1) + 1,
+                                ).toRentEntity(),
+                            )
                         }
                     }.onSuccess {
                         editorCategory = null
@@ -148,9 +237,111 @@ fun DriversListRoute(
             },
         )
     }
+    reorderingCategory?.let { category ->
+        val items = when (category) {
+            DriverCategory.WAHA -> wahaDrivers.map {
+                DriverOrderItem(it.id, it.englishName, "Waha ID ${it.wahaId}")
+            }
+            DriverCategory.RENT -> rentDrivers.map {
+                DriverOrderItem(it.id, it.englishName, "Car ${it.carPlateNumber}")
+            }
+        }
+        DriverOrderDialog(
+            category = category,
+            initialDrivers = items,
+            onDismiss = { reorderingCategory = null },
+            onSave = { orderedDrivers ->
+                scope.launch {
+                    runCatching {
+                        when (category) {
+                            DriverCategory.WAHA -> {
+                                val byId = wahaDrivers.associateBy { it.id }
+                                repository.saveWahaDriverOrder(
+                                    orderedDrivers.mapNotNull { byId[it.id]?.toEntity() },
+                                )
+                            }
+                            DriverCategory.RENT -> {
+                                val byId = rentDrivers.associateBy { it.id }
+                                repository.saveRentDriverOrder(
+                                    orderedDrivers.mapNotNull { byId[it.id]?.toEntity() },
+                                )
+                            }
+                        }
+                    }.onSuccess {
+                        reorderingCategory = null
+                    }.onFailure { error ->
+                        mutationError = error.message ?: "The driver order could not be saved."
+                    }
+                }
+            },
+        )
+    }
     mutationError?.let { message ->
         DriverMutationErrorDialog(message = message, onDismiss = { mutationError = null })
     }
+    exportedReportPath?.let { path ->
+        AlertDialog(
+            onDismissRequest = { exportedReportPath = null },
+            icon = { Icon(Icons.Default.FileDownload, contentDescription = null) },
+            title = { Text("Monthly report created") },
+            text = { Text("The rent-driver workbook was saved to:\n$path") },
+            confirmButton = {
+                TextButton(onClick = { exportedReportPath = null }) { Text("Done") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun RentReportMonthDialog(
+    periods: List<PlannerTimesheetPeriod>,
+    selectedPeriod: PlannerTimesheetPeriod?,
+    onPeriodSelected: (PlannerTimesheetPeriod) -> Unit,
+    onDismiss: () -> Unit,
+    onExport: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+        title = { Text("Select report month") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                Text(
+                    "Only months containing saved rent-driver data are available. Reports run from day 1 to the end of the selected month.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                    verticalArrangement = Arrangement.spacedBy(PlannerSpacing.xSmall),
+                ) {
+                    items(periods, key = { it.start.toString() }) { reportPeriod ->
+                        FilterChip(
+                            selected = reportPeriod == selectedPeriod,
+                            onClick = { onPeriodSelected(reportPeriod) },
+                            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp),
+                            label = {
+                                Text(
+                                    "${reportPeriod.start.month.displayName()} ${reportPeriod.start.year}  •  " +
+                                        "1–${reportPeriod.endInclusive.day} ${reportPeriod.start.month.shortName()}",
+                                )
+                            },
+                            leadingIcon = if (reportPeriod == selectedPeriod) {
+                                { Icon(Icons.Default.EventAvailable, contentDescription = null) }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onExport, enabled = selectedPeriod != null) { Text("Export Excel") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -158,17 +349,22 @@ fun DriversListRoute(
 fun DriversListScreen(
     wahaDrivers: List<WahaDriverDirectoryEntry>,
     rentDrivers: List<RentDriverDirectoryEntry>,
-    period: PlannerTimesheetPeriod,
+    wahaPeriod: PlannerTimesheetPeriod,
+    rentPeriod: PlannerTimesheetPeriod,
     holidays: List<PlannerHolidayEntity>,
     onBack: () -> Unit,
     onDriverSelected: (DriverSelection) -> Unit,
     onAddDriver: (DriverCategory) -> Unit,
+    onReorderDrivers: (DriverCategory) -> Unit,
+    canExportRentReport: Boolean,
+    isExportingRentReport: Boolean,
+    onExportRentReport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var category by remember { mutableStateOf(DriverCategory.WAHA) }
     var query by remember { mutableStateOf("") }
-    val requiredDays = remember(period, holidays) {
-        period.requiredRegularDutyDays(holidays.mapTo(mutableSetOf()) { it.date })
+    val requiredDays = remember(wahaPeriod, holidays) {
+        wahaPeriod.requiredRegularDutyDays(holidays.mapTo(mutableSetOf()) { it.date })
     }
     val normalizedQuery = query.trim()
     val visibleWaha = remember(wahaDrivers, normalizedQuery) {
@@ -190,7 +386,12 @@ fun DriversListScreen(
         topBar = {
             DriversTopBar(
                 title = "Drivers",
-                subtitle = "${shortDate(period.start)} – ${shortDate(period.endInclusive)}",
+                subtitle = if (category == DriverCategory.WAHA) {
+                    "${shortDate(wahaPeriod.start)} – ${shortDate(wahaPeriod.endInclusive)}"
+                } else {
+                    "${rentPeriod.start.month.displayName()} ${rentPeriod.start.year}  •  " +
+                        "${shortDate(rentPeriod.start)} – ${shortDate(rentPeriod.endInclusive)}"
+                },
                 onBack = onBack,
                 actions = {
                     IconButton(
@@ -237,6 +438,33 @@ fun DriversListScreen(
                 }
             }
 
+            item(key = "driver-order-${category.name}") {
+                Column(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 900.dp),
+                    verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+                ) {
+                    if (category == DriverCategory.RENT && canExportRentReport) {
+                        Button(
+                            onClick = onExportRentReport,
+                            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp),
+                            enabled = !isExportingRentReport,
+                        ) {
+                            Icon(Icons.Default.FileDownload, contentDescription = null)
+                            Spacer(Modifier.width(PlannerSpacing.small))
+                            Text(if (isExportingRentReport) "Creating Excel report…" else "Export monthly Excel report")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { onReorderDrivers(category) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Default.SwapVert, contentDescription = null)
+                        Spacer(Modifier.width(PlannerSpacing.small))
+                        Text(if (category == DriverCategory.WAHA) "Rearrange Waha drivers" else "Rearrange rent drivers")
+                    }
+                }
+            }
+
             if (category == DriverCategory.WAHA) {
                 if (visibleWaha.isEmpty()) {
                     item(key = "empty-waha") { EmptyDriversMessage("No Waha drivers match this search.") }
@@ -279,32 +507,32 @@ fun DriverDetailsRoute(
     var deleteDraft by remember { mutableStateOf<DriverEditorDraft?>(null) }
     var mutationError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    val period = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
-    val holidays by remember(period) {
-        dao.observeHolidays(period.start, period.endInclusive)
+    val wahaPeriod = remember(selectedDate) { selectedDate.toPlannerTimesheetPeriod() }
+    val wahaHolidays by remember(wahaPeriod) {
+        dao.observeHolidays(wahaPeriod.start, wahaPeriod.endInclusive)
     }.collectAsState(emptyList())
 
     when (selection.category) {
         DriverCategory.WAHA -> {
-            val drivers by remember(period, selectedDate) {
-                dao.observeWahaDriverDirectory(period.start, period.endInclusive, selectedDate)
+            val drivers by remember(wahaPeriod, selectedDate) {
+                dao.observeWahaDriverDirectory(wahaPeriod.start, wahaPeriod.endInclusive, selectedDate)
             }.collectAsState(emptyList())
             val driver = drivers.firstOrNull { candidate ->
                 selection.wahaId?.let { candidate.wahaId == it } ?: (candidate.id == selection.id)
             }
             driver?.let {
-                val history by remember(it.id, period) {
-                    dao.observeWahaHistory(it.id, period.start, period.endInclusive)
+                val history by remember(it.id, wahaPeriod) {
+                    dao.observeWahaHistory(it.id, wahaPeriod.start, wahaPeriod.endInclusive)
                 }.collectAsState(emptyList())
-                val leaves by remember(it.id, period) {
-                    dao.observeWahaDriverLeaves(it.id, period.start, period.endInclusive)
+                val leaves by remember(it.id, wahaPeriod) {
+                    dao.observeWahaDriverLeaves(it.id, wahaPeriod.start, wahaPeriod.endInclusive)
                 }.collectAsState(emptyList())
                 WahaDriverDetailsScreen(
                     driver = it,
                     history = history,
                     leaves = leaves,
-                    holidays = holidays,
-                    period = period,
+                    holidays = wahaHolidays,
+                    period = wahaPeriod,
                     selectedDate = selectedDate,
                     onBack = onBack,
                     onEdit = { editorDraft = it.toEditorDraft() },
@@ -315,18 +543,22 @@ fun DriverDetailsRoute(
         }
 
         DriverCategory.RENT -> {
-            val drivers by remember(period) {
-                dao.observeRentDriverDirectory(period.start, period.endInclusive)
+            val rentPeriod = remember(selectedDate) { selectedDate.toCalendarMonthPeriod() }
+            val rentHolidays by remember(rentPeriod) {
+                dao.observeHolidays(rentPeriod.start, rentPeriod.endInclusive)
             }.collectAsState(emptyList())
-            val history by remember(selection.id, period) {
-                dao.observeRentHistory(selection.id, period.start, period.endInclusive)
+            val drivers by remember(rentPeriod) {
+                dao.observeRentDriverDirectory(rentPeriod.start, rentPeriod.endInclusive)
+            }.collectAsState(emptyList())
+            val history by remember(selection.id, rentPeriod) {
+                dao.observeRentHistory(selection.id, rentPeriod.start, rentPeriod.endInclusive)
             }.collectAsState(emptyList())
             drivers.firstOrNull { it.id == selection.id }?.let { driver ->
                 RentDriverDetailsScreen(
                     driver = driver,
                     history = history,
-                    holidays = holidays,
-                    period = period,
+                    holidays = rentHolidays,
+                    period = rentPeriod,
                     onBack = onBack,
                     onEdit = { editorDraft = it.toEditorDraft() },
                     onDelete = { deleteDraft = it.toEditorDraft() },
@@ -1291,6 +1523,7 @@ private fun DriverEditorDialog(
             DriverCategory.RENT -> value.carPlateNumber.isNotBlank()
         }
     AlertDialog(
+        modifier = Modifier.imePadding(),
         onDismissRequest = onDismiss,
         icon = { Icon(if (draft.id == 0L) Icons.Default.Add else Icons.Default.Edit, contentDescription = null) },
         title = {
@@ -1303,7 +1536,10 @@ private fun DriverEditorDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+            Column(
+                modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).imePadding(),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+            ) {
                 if (value.category == DriverCategory.WAHA) {
                     DriverEditorField(
                         value = value.wahaId,
@@ -1325,6 +1561,7 @@ private fun DriverEditorDialog(
                     value = value.phone,
                     onValueChange = { value = value.copy(phone = it) },
                     label = "Phone number",
+                    keyboardType = KeyboardType.Phone,
                 )
                 if (value.category == DriverCategory.RENT) {
                     DriverEditorField(
@@ -1355,6 +1592,7 @@ private fun DriverEditorField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     OutlinedTextField(
         value = value,
@@ -1362,8 +1600,83 @@ private fun DriverEditorField(
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Next),
     )
 }
+
+private data class DriverOrderItem(
+    val id: Long,
+    val name: String,
+    val detail: String,
+)
+
+@Composable
+private fun DriverOrderDialog(
+    category: DriverCategory,
+    initialDrivers: List<DriverOrderItem>,
+    onDismiss: () -> Unit,
+    onSave: (List<DriverOrderItem>) -> Unit,
+) {
+    var drivers by remember(initialDrivers) { mutableStateOf(initialDrivers) }
+    val categoryName = if (category == DriverCategory.WAHA) "Waha" else "rent"
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.SwapVert, contentDescription = null) },
+        title = { Text("Rearrange $categoryName drivers") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.xSmall),
+            ) {
+                Text(
+                    "This order is used in the drivers screen and planner driver lists on every device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                drivers.forEachIndexed { index, driver ->
+                    OutlinedCard(Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "${index + 1}",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.width(PlannerSpacing.small))
+                            Column(Modifier.weight(1f)) {
+                                Text(driver.name, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    driver.detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            IconButton(
+                                enabled = index > 0,
+                                onClick = { drivers = drivers.move(index, index - 1) },
+                            ) {
+                                Icon(Icons.Default.ArrowUpward, contentDescription = "Move ${driver.name} up")
+                            }
+                            IconButton(
+                                enabled = index < drivers.lastIndex,
+                                onClick = { drivers = drivers.move(index, index + 1) },
+                            ) {
+                                Icon(Icons.Default.ArrowDownward, contentDescription = "Move ${driver.name} down")
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { onSave(drivers) }) { Text("Save order") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+private fun List<DriverOrderItem>.move(from: Int, to: Int): List<DriverOrderItem> =
+    toMutableList().apply { add(to, removeAt(from)) }
 
 @Composable
 private fun DeleteDriverDialog(
@@ -1404,6 +1717,7 @@ private fun DriverEditorDraft.toWahaEntity(): WahaDriverEntity = WahaDriverEntit
     englishName = englishName,
     arabicName = arabicName,
     phone = phone,
+    displayOrder = displayOrder,
 )
 
 private fun DriverEditorDraft.toRentEntity(): RentDriverEntity = RentDriverEntity(
@@ -1412,6 +1726,7 @@ private fun DriverEditorDraft.toRentEntity(): RentDriverEntity = RentDriverEntit
     arabicName = arabicName,
     phone = phone,
     carPlateNumber = carPlateNumber,
+    displayOrder = displayOrder,
 )
 
 private fun WahaDriverDirectoryEntry.toEditorDraft(): DriverEditorDraft = DriverEditorDraft(
@@ -1421,6 +1736,7 @@ private fun WahaDriverDirectoryEntry.toEditorDraft(): DriverEditorDraft = Driver
     englishName = englishName,
     arabicName = arabicName,
     phone = phone,
+    displayOrder = displayOrder,
 )
 
 private fun RentDriverDirectoryEntry.toEditorDraft(): DriverEditorDraft = DriverEditorDraft(
@@ -1430,6 +1746,25 @@ private fun RentDriverDirectoryEntry.toEditorDraft(): DriverEditorDraft = Driver
     arabicName = arabicName,
     phone = phone,
     carPlateNumber = carPlateNumber,
+    displayOrder = displayOrder,
+)
+
+private fun WahaDriverDirectoryEntry.toEntity(): WahaDriverEntity = WahaDriverEntity(
+    id = id,
+    wahaId = wahaId,
+    englishName = englishName,
+    arabicName = arabicName,
+    phone = phone,
+    displayOrder = displayOrder,
+)
+
+private fun RentDriverDirectoryEntry.toEntity(): RentDriverEntity = RentDriverEntity(
+    id = id,
+    englishName = englishName,
+    arabicName = arabicName,
+    phone = phone,
+    carPlateNumber = carPlateNumber,
+    displayOrder = displayOrder,
 )
 
 private fun DriverDetailSection.displayName(): String = when (this) {
@@ -1447,6 +1782,12 @@ private fun RentDutyStatus.displayName(): String = when (this) {
 }
 
 private fun RentDutyType.displayName(): String = if (this == RentDutyType.INTERNAL) "Internal" else "Baghdad"
+
+private fun calendarMonthPeriodFromKey(monthKey: String): PlannerTimesheetPeriod? = runCatching {
+    LocalDate.parse("$monthKey-01").toCalendarMonthPeriod()
+}.getOrNull()
+
+private fun Month.displayName(): String = name.lowercase().replaceFirstChar(Char::uppercase)
 
 private fun Month.shortName(): String = name.take(3).lowercase().replaceFirstChar(Char::uppercase)
 

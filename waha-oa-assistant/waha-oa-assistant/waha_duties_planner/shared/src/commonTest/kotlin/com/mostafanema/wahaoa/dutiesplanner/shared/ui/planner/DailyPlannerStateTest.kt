@@ -13,6 +13,52 @@ import kotlin.test.assertTrue
 
 class DailyPlannerStateTest {
     @Test
+    fun whatsAppRequestsRemoveTimestampsAndKeepMultilineMessagesTogether() {
+        val requests = parseWhatsAppRequests(
+            """
+            [16/08/2026, 4:44:28 PM] طاهر بحلوك Se 😈: السلام عليكم
+            سياره مستأجره بلا زحمه
+
+            [16/08/2026, 4:45:09 PM] محمد مطر SE: السلام عليكم، احتاج سيارة باجر ان شاء الله
+            """.trimIndent(),
+        )
+
+        assertEquals(2, requests.size)
+        assertEquals("طاهر بحلوك Se 😈", requests[0].requesterName)
+        assertEquals("السلام عليكم\nسياره مستأجره بلا زحمه", requests[0].message)
+        assertEquals("محمد مطر SE", requests[1].requesterName)
+        assertFalse(requests.any { it.message.contains("16/08/2026") })
+    }
+
+    @Test
+    fun importedRequestsAreTemporaryChecklistStateAndDuplicatesAreIgnored() {
+        val state = DailyPlannerState(sampleDailyPlannerState())
+        val text = "[16/08/2026, 4:45:09 PM] محمد مطر SE: احتاج سيارة باجر"
+
+        assertEquals(1, state.importWhatsAppRequests(text))
+        assertEquals(0, state.importWhatsAppRequests(text))
+        val request = state.uiState.requests.single()
+        state.toggleRequest(request.id)
+
+        assertTrue(state.uiState.requests.single().isCompleted)
+    }
+
+    @Test
+    fun whatsAppIosDirectionMarksAndParagraphSeparatorsDoNotHideLaterMessages() {
+        val copiedText =
+            "[16/08/2026, 4:44:28 PM] First Person: First request" +
+                '\u2028' +
+                "\u200E[16/08/2026, 4:45:09 PM] Second Person: Second request" +
+                '\u2029' +
+                "\u2067[16/08/2026, 4:49:55 PM] Third Person: Third request"
+
+        val requests = parseWhatsAppRequests(copiedText)
+
+        assertEquals(3, requests.size)
+        assertEquals(listOf("First Person", "Second Person", "Third Person"), requests.map { it.requesterName })
+    }
+
+    @Test
     fun completeSamplePlanPassesSaveValidation() {
         val state = DailyPlannerState(sampleDailyPlannerState())
 
@@ -120,13 +166,15 @@ class DailyPlannerStateTest {
     }
 
     @Test
-    fun newSavedDestinationIsSharedAndSelected() {
+    fun newSavedDestinationsAreSharedAndAddedToTheSelection() {
         val state = DailyPlannerState(sampleDailyPlannerState())
 
         state.saveNewValue(SavedValueTarget.WahaDestination(carId = 7), "New Yard")
+        state.saveNewValue(SavedValueTarget.WahaDestination(carId = 7), "CPF")
 
         assertTrue("New Yard" in state.uiState.savedDestinations)
-        assertEquals("New Yard", state.uiState.wahaCars.first { it.carId == 7L }.destination)
+        assertTrue("CPF" in state.uiState.savedDestinations)
+        assertEquals("New Yard, CPF", state.uiState.wahaCars.first { it.carId == 7L }.destination)
     }
 
     @Test

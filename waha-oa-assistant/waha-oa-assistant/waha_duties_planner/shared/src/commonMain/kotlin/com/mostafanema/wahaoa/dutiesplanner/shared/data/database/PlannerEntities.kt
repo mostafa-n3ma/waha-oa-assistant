@@ -16,6 +16,7 @@ data class WahaDriverEntity(
     val englishName: String,
     val arabicName: String,
     val phone: String,
+    val displayOrder: Int = 0,
 )
 
 @Entity(tableName = "rent_drivers")
@@ -25,6 +26,7 @@ data class RentDriverEntity(
     val arabicName: String,
     val phone: String,
     val carPlateNumber: String,
+    val displayOrder: Int = 0,
 )
 
 @Entity(
@@ -36,6 +38,7 @@ data class WahaCarEntity(
     val type: WahaCarType,
     val plateNumber: String,
     val status: WahaCarStatus,
+    val displayOrder: Int = 0,
 )
 
 @Entity(

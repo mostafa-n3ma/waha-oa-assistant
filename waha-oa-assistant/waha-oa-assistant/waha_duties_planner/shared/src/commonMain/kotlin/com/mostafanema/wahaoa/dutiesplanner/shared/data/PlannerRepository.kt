@@ -12,7 +12,11 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntit
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverLeaveEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.remote.PlannerRemoteSynchronizer
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.remote.PlannerSupabaseService
+import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toCalendarMonthPeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 
 class PlannerRepository(
     val dao: PlannerDao,
@@ -51,6 +55,14 @@ class PlannerRepository(
         )
     }
 
+    suspend fun saveWahaDriverOrder(drivers: List<WahaDriverEntity>) = mutate {
+        remote.saveWahaDriverOrder(drivers.mapIndexed { index, driver -> driver.copy(displayOrder = index) })
+    }
+
+    suspend fun saveRentDriverOrder(drivers: List<RentDriverEntity>) = mutate {
+        remote.saveRentDriverOrder(drivers.mapIndexed { index, driver -> driver.copy(displayOrder = index) })
+    }
+
     suspend fun deleteWahaDriver(driverId: Long): DriverDeleteResult {
         if (dao.countWahaDriverHistory(driverId) > 0 || dao.countWahaDriverLeaves(driverId) > 0) {
             return DriverDeleteResult.HAS_HISTORY
@@ -72,14 +84,54 @@ class PlannerRepository(
         remote.saveWahaCar(car.copy(plateNumber = car.plateNumber.trim()))
     }
 
+    suspend fun saveWahaCarOrder(cars: List<WahaCarEntity>) = mutate {
+        remote.saveWahaCarOrder(cars.mapIndexed { index, car -> car.copy(displayOrder = index) })
+    }
+
     suspend fun saveFuelRefill(refill: CarFuelRefillEntity) = mutate { remote.saveFuelRefill(refill) }
     suspend fun recordFuelRefill(carId: Long, date: LocalDate) =
         saveFuelRefill(CarFuelRefillEntity(carId = carId, refillDate = date))
     suspend fun deleteFuelRefill(id: Long) = mutate { remote.deleteFuelRefill(id) }
 
-    suspend fun saveDriverLeave(leave: WahaDriverLeaveEntity) = mutate { remote.saveDriverLeave(leave) }
+    suspend fun saveDriverLeave(leave: WahaDriverLeaveEntity) {
+        require(dao.getWahaHistoryRecord(leave.driverId, leave.date) == null) {
+            "This driver already has a duty on the selected date. Remove that duty before registering leave."
+        }
+        require(!dao.isWahaDriverOnLeave(leave.driverId, leave.date)) {
+            "Leave is already registered for this driver on the selected date."
+        }
+        mutate { remote.saveDriverLeave(leave) }
+    }
+
+
+    suspend fun saveDriverLeavePeriod(driverId: Long, startDate: LocalDate, endDate: LocalDate) {
+        require(startDate <= endDate) { "Leave end date cannot be before the start date." }
+        val conflictingDuties = dao.getWahaHistoryRecords(driverId, startDate, endDate)
+        require(conflictingDuties.isEmpty()) {
+            val dates = conflictingDuties.joinToString(", ") { it.date.toString() }
+            "This driver already has saved duties on: $dates. Remove those duties before registering the leave period."
+        }
+        val leaveDays = buildList {
+            var date = startDate
+            while (date <= endDate) {
+                add(WahaDriverLeaveEntity(driverId = driverId, date = date))
+                date = date.plus(1, DateTimeUnit.DAY)
+            }
+        }
+        mutate { remote.saveDriverLeaves(leaveDays) }
+    }
     suspend fun deleteDriverLeave(driverId: Long, date: LocalDate) = mutate {
         remote.deleteDriverLeave(driverId, date)
+    }
+
+
+    suspend fun registerWahaOvertime(driverId: Long, date: LocalDate) {
+        val isAllowedDay = dao.isHoliday(date) ||
+            date.dayOfWeek == DayOfWeek.FRIDAY || date.dayOfWeek == DayOfWeek.SATURDAY
+        require(isAllowedDay) { "Overtime can only be registered on Friday, Saturday, or a government holiday." }
+        val existing = dao.getWahaHistoryRecord(driverId, date)
+            ?: error("No Waha duty exists for this driver on the selected date. Add the duty from the daily planner first.")
+        mutate { remote.saveWahaHistory(existing.copy(dutyType = com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType.OVERTIME)) }
     }
 
     suspend fun saveHoliday(holiday: PlannerHolidayEntity) = mutate {
@@ -105,9 +157,29 @@ class PlannerRepository(
         date: LocalDate,
         waha: List<WahaAssignmentHistoryEntity>,
         rent: List<RentAssignmentHistoryEntity>,
-    ) = mutate { remote.replaceDailyPlan(date, waha, rent) }
+    ) {
+        remote.replaceDailyPlan(date, waha, rent)
+
+        // A full snapshot fetched immediately after a write can briefly lag behind the
+        // verified date-specific response. Cache the exact server-confirmed plan instead,
+        // including its remote row IDs, so History and Preview cannot open with stale rows.
+        val (savedWaha, savedRent) = remote.fetchDailyPlan(date)
+        dao.replaceHistoryForDate(date, savedWaha, savedRent)
+    }
 
     suspend fun deleteDailyPlan(date: LocalDate) = replaceDailyPlan(date, emptyList(), emptyList())
+
+    suspend fun deleteHistoryPeriod(startDate: LocalDate, endDate: LocalDate) = mutate {
+        require(startDate.day == 1 && startDate.toCalendarMonthPeriod().endInclusive == endDate) {
+            "Only one complete calendar month can be deleted at a time."
+        }
+        remote.deleteHistoryMonth(startDate)
+    }
+
+    suspend fun moveDailyPlanDate(fromDate: LocalDate, toDate: LocalDate) {
+        require(fromDate != toDate) { "Choose a different date for this plan." }
+        mutate { remote.moveDailyPlanDate(fromDate, toDate) }
+    }
 
     suspend fun addSavedUser(value: String) = mutate { remote.addSavedUser(value) }
     suspend fun addSavedDestination(value: String) = mutate { remote.addSavedDestination(value) }

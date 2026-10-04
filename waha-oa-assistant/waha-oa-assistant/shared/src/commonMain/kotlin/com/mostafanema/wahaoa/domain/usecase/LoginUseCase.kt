@@ -8,6 +8,8 @@ import com.mostafanema.wahaoa.domain.model.LoginRequest
 import com.mostafanema.wahaoa.domain.model.SavedAccount
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.repository.SavedAccountRepository
+import com.mostafanema.wahaoa.data.remote.OaSessionSyncService
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Clock
 
 class LoginUseCase(
@@ -15,6 +17,7 @@ class LoginUseCase(
     private val cookieSessionDataSource: CookieSessionDataSource,
     private val savedAccountRepository: SavedAccountRepository,
     private val runtimeCookieStore: RuntimeCookieStore,
+    private val sessionSync: OaSessionSyncService? = null,
 ) {
     suspend fun getCaptcha(): Result<CaptchaImage> = runCatching {
         // A CAPTCHA belongs to the server-side session that requested it. Always
@@ -51,6 +54,7 @@ class LoginUseCase(
                             lastUsedAt = Clock.System.now().toEpochMilliseconds(),
                         ),
                     )
+                    runCatching { withTimeout(3_000) { sessionSync?.publish(authenticatedSession) } }
                     authenticatedSession
                 }
             },

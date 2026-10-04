@@ -36,6 +36,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.SavedListKind
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.SavedListRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.SettingsRoute
 import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeriod
+import com.mostafanema.wahaoa.dutiesplanner.shared.report.RentDriverWorkbookExporter
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.auth.PlannerConnectionScreen
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.auth.PlannerConnectionState
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -51,6 +52,7 @@ import kotlin.time.Clock
 fun CarDailyPlannerApp(
     database: WahaDutiesPlannerDatabase,
     savedValuesStore: PlannerSavedValuesStore,
+    rentDriverWorkbookExporter: RentDriverWorkbookExporter? = null,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         PlannerTheme(
@@ -112,6 +114,7 @@ fun CarDailyPlannerApp(
                     database = database,
                     savedValuesStore = savedValuesStore,
                     repository = checkNotNull(repository),
+                    rentDriverWorkbookExporter = rentDriverWorkbookExporter,
                 )
             } else {
                 PlannerConnectionScreen(
@@ -153,6 +156,7 @@ private fun PlannerContent(
     database: WahaDutiesPlannerDatabase,
     savedValuesStore: PlannerSavedValuesStore,
     repository: PlannerRepository,
+    rentDriverWorkbookExporter: RentDriverWorkbookExporter?,
 ) {
             val plannerState = remember {
                 val tomorrow = Clock.System.now()
@@ -229,6 +233,7 @@ private fun PlannerContent(
                     dao = dao,
                     repository = repository,
                     selectedDate = plannerState.uiState.planDate,
+                    rentDriverWorkbookExporter = rentDriverWorkbookExporter,
                     onBack = { destination = PlannerDestination.Settings },
                     onDriverSelected = { selection ->
                         detailsBackDestination = PlannerDestination.Drivers
@@ -244,6 +249,9 @@ private fun PlannerContent(
                 )
 
                 PlannerDestination.Settings -> SettingsRoute(
+                    dao = dao,
+                    repository = repository,
+                    defaultDate = plannerState.uiState.planDate,
                     onBack = { destination = PlannerDestination.DailyPlanner },
                     onOpenDrivers = { destination = PlannerDestination.Drivers },
                     onOpenCars = { destination = PlannerDestination.Cars },
@@ -255,6 +263,7 @@ private fun PlannerContent(
 
                 PlannerDestination.History -> HistoryRoute(
                     dao = dao,
+                    repository = repository,
                     onBack = { destination = PlannerDestination.DailyPlanner },
                     onOpenDate = { date -> destination = PlannerDestination.HistoryDetails(date) },
                 )
@@ -265,6 +274,7 @@ private fun PlannerContent(
                     date = screen.date,
                     onBack = { destination = PlannerDestination.History },
                     onDeleted = { destination = PlannerDestination.History },
+                    onDateChanged = { newDate -> destination = PlannerDestination.HistoryDetails(newDate) },
                     onPreview = {
                         previewBackDestination = screen
                         destination = PlannerDestination.PlanPreview(screen.date)

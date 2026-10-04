@@ -1,7 +1,6 @@
 package com.mostafanema.wahaoa.dutiesplanner.shared.ui.preview
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -20,32 +20,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,8 +46,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,8 +100,7 @@ private fun PlanImagePreviewScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var sharing by remember { mutableStateOf(false) }
-    var displayedPlan by remember(plan) { mutableStateOf(plan) }
-    var showReorderDialog by remember { mutableStateOf(false) }
+    val displayedPlan = plan
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -169,46 +158,33 @@ private fun PlanImagePreviewScreen(
             }
         },
     ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentAlignment = Alignment.Center,
         ) {
-            OutlinedButton(
-                onClick = { showReorderDialog = true },
-                modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(bottom = 10.dp),
+            Surface(
+                modifier = Modifier.fillMaxWidth(.94f).fillMaxHeight(.88f).widthIn(max = 800.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(18.dp),
+                shadowElevation = 8.dp,
             ) {
-                Icon(Icons.Default.SwapVert, contentDescription = null)
-                Spacer(Modifier.size(8.dp))
-                Text("Reorder plan")
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    DailyDutiesPlanDocument(
+                        plan = displayedPlan,
+                        modifier = Modifier
+                            .widthIn(max = 760.dp)
+                            .fillMaxWidth()
+                            .drawWithContent {
+                                graphicsLayer.record { this@drawWithContent.drawContent() }
+                                drawLayer(graphicsLayer)
+                            },
+                    )
+                }
             }
-            DailyDutiesPlanDocument(
-                plan = displayedPlan,
-                modifier = Modifier
-                    .widthIn(max = 760.dp)
-                    .fillMaxWidth()
-                    .drawWithContent {
-                        graphicsLayer.record { this@drawWithContent.drawContent() }
-                        drawLayer(graphicsLayer)
-                    },
-            )
         }
-    }
-
-    if (showReorderDialog) {
-        PlanReorderDialog(
-            plan = displayedPlan,
-            onMoveWaha = { key, direction ->
-                displayedPlan = displayedPlan.copy(
-                    waha = displayedPlan.waha.moveBy(key, direction) { it.key },
-                )
-            },
-            onMoveRent = { key, direction ->
-                displayedPlan = displayedPlan.copy(
-                    rent = displayedPlan.rent.moveBy(key, direction) { it.key },
-                )
-            },
-            onDismiss = { showReorderDialog = false },
-        )
     }
 }
 
@@ -338,7 +314,7 @@ private fun WahaPlanRow(
         }
         Column(Modifier.weight(0.35f), horizontalAlignment = Alignment.End) {
             if (row.dutyType == WahaDutyType.OVERTIME) PlanBadge("OVERTIME", PlanAmber)
-            Text("${row.usedBy}  →  ${row.destination}", color = PlanWhite, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.End, maxLines = 2)
+            Text("${row.usedBy}  →  ${row.destination}", color = PlanWhite, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, maxLines = 2)
         }
     }
 }
@@ -363,7 +339,7 @@ private fun RentPlanRow(
         }
         Column(Modifier.weight(0.35f), horizontalAlignment = Alignment.End) {
             if (row.dutyType == RentDutyType.BAGHDAD) PlanBadge("BAGHDAD", RentOrange)
-            Text("${row.usedBy}  →  ${row.destination}", color = PlanWhite, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.End, maxLines = 2)
+            Text("${row.usedBy}  →  ${row.destination}", color = PlanWhite, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, maxLines = 2)
         }
     }
 }
@@ -384,118 +360,6 @@ private fun PlanEmptyRow(text: String) {
     Text(text, modifier = Modifier.fillMaxWidth().background(PlanSurface).padding(16.dp), color = PlanMuted, style = MaterialTheme.typography.bodyMedium)
 }
 
-@Composable
-private fun PlanReorderDialog(
-    plan: PlanImageModel,
-    onMoveWaha: (Long, Int) -> Unit,
-    onMoveRent: (Long, Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var section by remember { mutableStateOf(PreviewOrderSection.WAHA) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.SwapVert, contentDescription = null) },
-        title = { Text("Reorder daily plan") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = section == PreviewOrderSection.WAHA,
-                        onClick = { section = PreviewOrderSection.WAHA },
-                        label = { Text("Waha (${plan.waha.size})") },
-                    )
-                    FilterChip(
-                        selected = section == PreviewOrderSection.RENT,
-                        onClick = { section = PreviewOrderSection.RENT },
-                        label = { Text("Rent (${plan.rent.size})") },
-                    )
-                }
-                Text(
-                    "Drag a row up or down. This list does not scroll.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                when (section) {
-                    PreviewOrderSection.WAHA -> plan.waha.forEachIndexed { index, row ->
-                        ReorderDialogRow(
-                            key = row.key,
-                            car = row.carPlate,
-                            driver = row.name,
-                            accent = PlanGreen,
-                            alternate = index % 2 == 1,
-                            onMove = { direction -> onMoveWaha(row.key, direction) },
-                        )
-                    }
-                    PreviewOrderSection.RENT -> plan.rent.forEachIndexed { index, row ->
-                        ReorderDialogRow(
-                            key = row.key,
-                            car = row.carPlate,
-                            driver = row.name,
-                            accent = RentOrange,
-                            alternate = index % 2 == 1,
-                            onMove = { direction -> onMoveRent(row.key, direction) },
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
-    )
-}
-
-@Composable
-private fun ReorderDialogRow(
-    key: Long,
-    car: String,
-    driver: String,
-    accent: Color,
-    alternate: Boolean,
-    onMove: (Int) -> Unit,
-) {
-    val currentOnMove by rememberUpdatedState(onMove)
-    val threshold = with(LocalDensity.current) { 30.dp.toPx() }
-    var accumulatedDrag by remember(key) { mutableFloatStateOf(0f) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (alternate) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface)
-            .pointerInput(key, threshold) {
-                detectVerticalDragGestures(
-                    onDragStart = { accumulatedDrag = 0f },
-                    onDragCancel = { accumulatedDrag = 0f },
-                    onDragEnd = { accumulatedDrag = 0f },
-                    onVerticalDrag = { change, amount ->
-                        change.consume()
-                        accumulatedDrag += amount
-                        while (accumulatedDrag >= threshold) {
-                            currentOnMove(1)
-                            accumulatedDrag -= threshold
-                        }
-                        while (accumulatedDrag <= -threshold) {
-                            currentOnMove(-1)
-                            accumulatedDrag += threshold
-                        }
-                    },
-                )
-            }
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Default.DragHandle,
-            contentDescription = "Drag to reorder",
-            tint = accent,
-            modifier = Modifier.size(20.dp),
-        )
-        Text(car, color = accent, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-        Text(driver, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-private enum class PreviewOrderSection { WAHA, RENT }
-
 private data class PlanImageModel(
     val date: LocalDate,
     val waha: List<WahaPlanImageRow>,
@@ -503,7 +367,6 @@ private data class PlanImageModel(
 )
 
 private data class WahaPlanImageRow(
-    val key: Long,
     val name: String,
     val phone: String,
     val carPlate: String,
@@ -514,7 +377,6 @@ private data class WahaPlanImageRow(
 )
 
 private data class RentPlanImageRow(
-    val key: Long,
     val name: String,
     val phone: String,
     val carPlate: String,
@@ -536,8 +398,7 @@ private fun buildPlanImageModel(
         date = date,
         waha = waha.map { record ->
             WahaPlanImageRow(
-                key = record.id,
-                name = record.driverNameSnapshot,
+                name = record.driverNameSnapshot.firstTwoWords(),
                 phone = wahaDirectory[record.driverId]?.phone.orEmpty(),
                 carPlate = record.carPlateSnapshot,
                 carType = record.carTypeSnapshot.name.replace('_', ' ').lowercase().replaceFirstChar(Char::uppercase),
@@ -546,10 +407,16 @@ private fun buildPlanImageModel(
                 dutyType = record.dutyType,
             )
         },
-        rent = rent.filter { it.dutyStatus == RentDutyStatus.ON_DUTY }.map { record ->
+        rent = rent
+            .filter { it.dutyStatus == RentDutyStatus.ON_DUTY }
+            .sortedWith(
+                compareBy<RentAssignmentHistoryEntity> {
+                    rentDirectory[it.driverId]?.displayOrder ?: Int.MAX_VALUE
+                }.thenBy { it.driverNameSnapshot },
+            )
+            .map { record ->
             RentPlanImageRow(
-                key = record.id,
-                name = record.driverNameSnapshot,
+                name = record.driverNameSnapshot.firstTwoWords(),
                 phone = rentDirectory[record.driverId]?.phone.orEmpty(),
                 carPlate = record.carPlateSnapshot,
                 usedBy = record.usedBy.orEmpty(),
@@ -560,15 +427,7 @@ private fun buildPlanImageModel(
     )
 }
 
-private inline fun <T> List<T>.moveBy(key: Long, direction: Int, keyOf: (T) -> Long): List<T> {
-    val from = indexOfFirst { keyOf(it) == key }
-    if (from == -1) return this
-    val to = (from + direction).coerceIn(indices)
-    if (from == to) return this
-    return toMutableList().apply {
-        add(to, removeAt(from))
-    }
-}
+private fun String.firstTwoWords(): String = trim().split(Regex("\\s+")).take(2).joinToString(" ")
 
 private fun LocalDate.displayDate(): String = "${dayOfWeek.name.lowercase().replaceFirstChar(Char::uppercase)}, $day ${month.name.take(3).lowercase().replaceFirstChar(Char::uppercase)} $year"
 private fun LocalDate.compactDate(): String = "$day ${month.name.take(3).lowercase().replaceFirstChar(Char::uppercase)} $year"

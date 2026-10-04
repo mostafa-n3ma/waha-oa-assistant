@@ -9,6 +9,7 @@ import com.mostafanema.wahaoa.data.network.OaApplicationRemoteDataSource
 import com.mostafanema.wahaoa.data.network.SessionCookiesStorage
 import com.mostafanema.wahaoa.data.network.createOaHttpClient
 import com.mostafanema.wahaoa.data.preferences.DataStoreCookieSessionDataSource
+import com.mostafanema.wahaoa.data.remote.OaSessionSyncService
 import com.mostafanema.wahaoa.data.repository.ApplicationRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AuthRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.BiometricEmployeeRepositoryImpl
@@ -34,6 +35,7 @@ import com.mostafanema.wahaoa.domain.usecase.GetAnnualLeaveBalanceUseCase
 import com.mostafanema.wahaoa.domain.usecase.GetEmployeesUseCase
 import com.mostafanema.wahaoa.domain.usecase.GenerateTimesheetEventsCsvUseCase
 import com.mostafanema.wahaoa.domain.usecase.LoginUseCase
+import com.mostafanema.wahaoa.domain.usecase.RestoreSharedOaSessionUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveDashboardUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveApplicationsUseCase
 import com.mostafanema.wahaoa.domain.usecase.ObserveSavedAccountsUseCase
@@ -53,6 +55,7 @@ import com.mostafanema.wahaoa.presentation.annualleave.AnnualLeaveViewModel
 import com.mostafanema.wahaoa.presentation.overtime.OvertimeViewModel
 import com.mostafanema.wahaoa.presentation.overtimeability.OvertimeAbilityViewModel
 import com.mostafanema.wahaoa.presentation.urgentwork.UrgentWorkViewModel
+import com.mostafanema.wahaoa.presentation.submissionrequests.SubmissionRequestsViewModel
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.cookies.CookiesStorage
 import kotlinx.serialization.json.Json
@@ -75,6 +78,7 @@ internal val appModule = module {
             json = get(),
         )
     }
+    single { OaSessionSyncService() }
     single { SessionCookiesStorage(get()) }
     single<CookiesStorage> { get<SessionCookiesStorage>() }
     single<RuntimeCookieStore> { get<SessionCookiesStorage>() }
@@ -92,7 +96,8 @@ internal val appModule = module {
     single<OvertimeRepository> { OvertimeRepositoryImpl(get(), get()) }
     single<UrgentWorkRepository> { UrgentWorkRepositoryImpl(get(), get()) }
     single<SavedAccountRepository> { SavedAccountRepositoryImpl(get()) }
-    factory { LoginUseCase(get(), get(), get(), get()) }
+    factory { LoginUseCase(get(), get(), get(), get(), get()) }
+    factory { RestoreSharedOaSessionUseCase(get(), get(), get(), get()) }
     factory { ObserveSavedAccountsUseCase(get()) }
     factory { ObserveDashboardUseCase(get()) }
     factory { ObserveApplicationsUseCase(get()) }
@@ -116,6 +121,7 @@ internal val appModule = module {
     viewModelOf(::OvertimeViewModel)
     viewModelOf(::OvertimeAbilityViewModel)
     viewModelOf(::UrgentWorkViewModel)
+    viewModelOf(::SubmissionRequestsViewModel)
 }
 
 internal fun initKoin(platformModule: Module) {

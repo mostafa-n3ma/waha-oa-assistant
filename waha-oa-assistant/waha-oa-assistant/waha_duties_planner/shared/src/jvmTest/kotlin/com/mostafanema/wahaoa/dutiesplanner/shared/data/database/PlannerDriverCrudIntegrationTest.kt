@@ -10,6 +10,92 @@ import kotlin.test.assertFailsWith
 
 class PlannerDriverCrudIntegrationTest {
     @Test
+    fun rentHistoryUsesPersistedDriverOrderForPreviewAndImages() = runBlocking {
+        val databasePath = "${System.getProperty("java.io.tmpdir")}/planner-rent-order-${System.nanoTime()}.db"
+        val database = createWahaDutiesPlannerDatabase(databasePath)
+        try {
+            val dao = database.plannerDao()
+            val alphabeticFirstId = dao.saveRentDriver(
+                RentDriverEntity(
+                    englishName = "Alpha Driver",
+                    arabicName = "الفا",
+                    phone = "1",
+                    carPlateNumber = "R-1",
+                    displayOrder = 1,
+                ),
+            )
+            val arrangedFirstId = dao.saveRentDriver(
+                RentDriverEntity(
+                    englishName = "Zulu Driver",
+                    arabicName = "زولو",
+                    phone = "2",
+                    carPlateNumber = "R-2",
+                    displayOrder = 0,
+                ),
+            )
+            val date = LocalDate(2026, 8, 17)
+            dao.replaceHistoryForDate(
+                date = date,
+                wahaRecords = emptyList(),
+                rentRecords = listOf(
+                    RentAssignmentHistoryEntity(
+                        driverId = alphabeticFirstId,
+                        driverNameSnapshot = "Alpha Driver",
+                        carPlateSnapshot = "R-1",
+                        date = date,
+                        usedBy = "Team",
+                        destination = "Site",
+                        dutyStatus = RentDutyStatus.ON_DUTY,
+                        dutyType = RentDutyType.INTERNAL,
+                    ),
+                    RentAssignmentHistoryEntity(
+                        driverId = arrangedFirstId,
+                        driverNameSnapshot = "Zulu Driver",
+                        carPlateSnapshot = "R-2",
+                        date = date,
+                        usedBy = "Team",
+                        destination = "Site",
+                        dutyStatus = RentDutyStatus.ON_DUTY,
+                        dutyType = RentDutyType.INTERNAL,
+                    ),
+                ),
+            )
+
+            assertEquals(
+                listOf("Zulu Driver", "Alpha Driver"),
+                dao.observeRentHistory(date).first().map { it.driverNameSnapshot },
+            )
+
+            val nextMonthDate = LocalDate(2026, 9, 1)
+            dao.replaceHistoryForDate(
+                date = nextMonthDate,
+                wahaRecords = emptyList(),
+                rentRecords = listOf(
+                    RentAssignmentHistoryEntity(
+                        driverId = arrangedFirstId,
+                        driverNameSnapshot = "Zulu Driver",
+                        carPlateSnapshot = "R-2",
+                        date = nextMonthDate,
+                        usedBy = null,
+                        destination = null,
+                        dutyStatus = RentDutyStatus.ON_REST,
+                        dutyType = null,
+                    ),
+                ),
+            )
+            assertEquals(
+                listOf("2026-09", "2026-08"),
+                dao.observeRentHistoryMonthKeys().first(),
+            )
+        } finally {
+            database.close()
+            File(databasePath).delete()
+            File("$databasePath-shm").delete()
+            File("$databasePath-wal").delete()
+        }
+    }
+
+    @Test
     fun createsEditsValidatesAndSafelyDeletesDrivers() = runBlocking {
         val databasePath = "${System.getProperty("java.io.tmpdir")}/planner-crud-${System.nanoTime()}.db"
         val database = createWahaDutiesPlannerDatabase(databasePath)

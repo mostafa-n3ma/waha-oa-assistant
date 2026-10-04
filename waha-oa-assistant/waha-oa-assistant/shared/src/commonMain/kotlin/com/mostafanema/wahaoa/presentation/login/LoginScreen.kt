@@ -77,6 +77,10 @@ fun LoginRoute(
         onFillSavedPasswordChanged = viewModel::onFillSavedPasswordChanged,
         onRefreshCaptcha = viewModel::refreshCaptcha,
         onLogin = viewModel::login,
+        onSupabaseEmailChanged = viewModel::onSupabaseEmailChanged,
+        onSupabasePasswordChanged = viewModel::onSupabasePasswordChanged,
+        onSupabaseSignIn = viewModel::signInToSync,
+        onUseSharedSession = viewModel::useSharedSession,
     )
 }
 
@@ -90,6 +94,10 @@ fun LoginScreen(
     onFillSavedPasswordChanged: (Boolean) -> Unit,
     onRefreshCaptcha: () -> Unit,
     onLogin: () -> Unit,
+    onSupabaseEmailChanged: (String) -> Unit = {},
+    onSupabasePasswordChanged: (String) -> Unit = {},
+    onSupabaseSignIn: () -> Unit = {},
+    onUseSharedSession: () -> Unit = {},
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     var accountsExpanded by remember { mutableStateOf(false) }
@@ -205,6 +213,41 @@ fun LoginScreen(
                 },
                 shape = RoundedCornerShape(6.dp),
             )
+
+            Text("Shared OA session", style = MaterialTheme.typography.titleMedium)
+            if (!state.isSyncConfigured) {
+                Text("Session sync is unavailable in this build.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (state.isSupabaseSignedIn) {
+                Text("Sync connected. A CAPTCHA login here will share this OA session with your other devices.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FilledTonalButton(
+                    onClick = onUseSharedSession,
+                    enabled = state.username.isNotBlank() && !state.isSyncingSession,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(if (state.isSyncingSession) "Checking session…" else "Use session from another device") }
+            } else {
+                OutlinedTextField(
+                    value = state.supabaseEmail,
+                    onValueChange = onSupabaseEmailChanged,
+                    label = { Text("Supabase email") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                )
+                OutlinedTextField(
+                    value = state.supabasePassword,
+                    onValueChange = onSupabasePasswordChanged,
+                    label = { Text("Supabase password") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FilledTonalButton(
+                    onClick = onSupabaseSignIn,
+                    enabled = state.supabaseEmail.isNotBlank() && state.supabasePassword.isNotBlank() && !state.isSyncingSession,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(if (state.isSyncingSession) "Connecting…" else "Connect session sync") }
+            }
+            state.syncMessage?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
             Text(
                 text = "Verification image",

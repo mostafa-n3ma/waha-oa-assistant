@@ -30,6 +30,23 @@ To import the existing Google Sheet data, run these two migrations in order:
 1. `migrations/202608150003_legacy_import_support.sql`
 2. `migrations/202608150004_import_google_sheet_data.sql`
 
+For persisted Waha car ordering, also run:
+
+`migrations/202608160001_waha_car_display_order.sql`
+
+For persisted Waha and rent driver ordering, also run:
+
+`migrations/202608160002_driver_display_order.sql`
+
+To let a saved daily plan be moved to another date atomically, also run:
+
+`migrations/202608160003_move_daily_plan_date.sql`
+
+To repair rent rows missing from saved daily plans and verify both Waha and rent
+insert counts, also run:
+
+`migrations/202609160001_repair_rent_daily_plan.sql`
+
 The data import replaces any temporary/test planner records already in Supabase.
 It imports the source history exactly where possible and marks incomplete or
 conflicting old rows as legacy, without weakening validation for new plans.

@@ -2,6 +2,9 @@ package com.mostafanema.wahaoa.signedforms
 
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.model.CookieSession
+import com.mostafanema.wahaoa.domain.repository.AuthRepository
+import com.mostafanema.wahaoa.domain.usecase.RestoreSharedOaSessionUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -73,8 +76,7 @@ class WindowsSignedCaptureCoordinator {
 
         scope.launch {
             try {
-                val session = GlobalContext.get().get<CookieSessionDataSource>().getSession()
-                    ?: error("Sign in before capturing forms.")
+                val session = requireActiveSession(null)
                 val activeUsername = session.username?.takeIf(String::isNotBlank)
                     ?: error("The signed-in account could not be identified. Sign in again.")
                 val currentAccountForms = capturable.filter { application ->
@@ -96,7 +98,8 @@ class WindowsSignedCaptureCoordinator {
                     val itemNumber = index + 1
                     val output = File(folder, safeName(application) + ".pdf")
                     if (!output.exists()) {
-                        runEngine(application, session.cookies, output) { stage, itemFraction ->
+                        val activeSession = requireActiveSession(activeUsername)
+                        runEngine(application, activeSession.cookies, output) { stage, itemFraction ->
                             val overall = (index + (itemFraction ?: 0f)) / currentAccountForms.size.toFloat()
                             _state.value = CaptureProgress(
                                 "$activeUsername: $itemNumber/${currentAccountForms.size} • $stage",
@@ -132,12 +135,25 @@ class WindowsSignedCaptureCoordinator {
     }
 
     private suspend fun requireSession(application: OaApplication) =
-        GlobalContext.get().get<CookieSessionDataSource>().getSession()?.also { session ->
+        requireActiveSession(application.sourceAccountUsername).also { session ->
             val source = application.sourceAccountUsername
             require(source.isNullOrBlank() || source.equals(session.username, ignoreCase = true)) {
                 "This form belongs to $source. Sign in with that account before capturing it."
             }
-        } ?: error("Sign in before capturing a form.")
+        }
+
+    private suspend fun requireActiveSession(source: String?): CookieSession {
+        val koin = GlobalContext.get()
+        val local = koin.get<CookieSessionDataSource>()
+        val current = local.getSession()
+        if (current == null || !koin.get<AuthRepository>().isSessionValid()) {
+            val username = source ?: current?.username
+            require(!username.isNullOrBlank() && koin.get<RestoreSharedOaSessionUseCase>()(username)) {
+                "The OA session expired. Connect session sync or sign in again."
+            }
+        }
+        return local.getSession() ?: error("Sign in before capturing a form.")
+    }
 
     private fun runEngine(
         application: OaApplication,

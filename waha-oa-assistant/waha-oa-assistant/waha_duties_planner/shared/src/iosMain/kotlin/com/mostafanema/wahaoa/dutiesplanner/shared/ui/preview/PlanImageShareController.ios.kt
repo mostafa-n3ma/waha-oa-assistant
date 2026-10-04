@@ -18,6 +18,7 @@ import platform.Foundation.NSData
 import platform.Foundation.create
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIImage
+import platform.UIKit.UIModalPresentationPageSheet
 
 @Composable
 actual fun rememberPlanImageShareController(): PlanImageShareController {
@@ -37,6 +38,7 @@ actual fun rememberPlanImageShareController(): PlanImageShareController {
                     activityItems = listOf(uiImage),
                     applicationActivities = null,
                 )
+                shareController.modalPresentationStyle = UIModalPresentationPageSheet
                 presentingController.presentViewController(shareController, animated = true, completion = null)
             }
         }

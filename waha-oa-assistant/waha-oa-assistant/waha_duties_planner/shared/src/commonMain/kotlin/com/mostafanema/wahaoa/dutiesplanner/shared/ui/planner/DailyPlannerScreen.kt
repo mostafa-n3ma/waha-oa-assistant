@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Business
@@ -35,6 +37,8 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalGasStation
@@ -46,8 +50,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -66,18 +69,25 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.RentDutyStatus
@@ -86,6 +96,8 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.PlannerRepository
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarStatus
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.components.SearchableDropdownMenu
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.components.SearchableMultiSelectDropdownMenu
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -110,6 +122,8 @@ fun DailyPlannerRoute(
     var selectedCarId by remember { mutableStateOf<Long?>(null) }
     var addValueTarget by remember { mutableStateOf<SavedValueTarget?>(null) }
     var validationIssues by remember { mutableStateOf(emptyList<PlannerValidationIssue>()) }
+    var showRequestSheet by remember { mutableStateOf(false) }
+    var showRequestImport by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -151,9 +165,45 @@ fun DailyPlannerRoute(
         },
         onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
+        onOpenRequests = { showRequestSheet = true },
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
+
+    if (showRequestSheet) {
+        RequestInboxBottomSheet(
+            requests = uiState.requests,
+            onToggle = plannerState::toggleRequest,
+            onDelete = plannerState::deleteRequest,
+            onClearCompleted = plannerState::clearCompletedRequests,
+            onClearAll = plannerState::clearAllRequests,
+            onImport = {
+                showRequestSheet = false
+                showRequestImport = true
+            },
+            onDismiss = { showRequestSheet = false },
+        )
+    }
+
+    if (showRequestImport) {
+        WhatsAppRequestImportDialog(
+            onDismiss = {
+                showRequestImport = false
+                showRequestSheet = true
+            },
+            onImport = { text ->
+                val importedCount = plannerState.importWhatsAppRequests(text)
+                if (importedCount > 0) {
+                    showRequestImport = false
+                    showRequestSheet = true
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Imported $importedCount requests")
+                    }
+                }
+                importedCount
+            },
+        )
+    }
 
     repairCarId?.let { carId ->
         uiState.wahaCars.firstOrNull { it.carId == carId }?.let { car ->
@@ -178,6 +228,7 @@ fun DailyPlannerRoute(
                                     type = car.carType,
                                     plateNumber = car.plateNumber,
                                     status = status,
+                                    displayOrder = car.displayOrder,
                                 ),
                             )
                         }.onSuccess {
@@ -237,13 +288,22 @@ fun DailyPlannerScreen(
     onSave: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenRequests: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { PlannerTopBar(onSave = onSave, onOpenHistory = onOpenHistory, onOpenSettings = onOpenSettings) },
+        topBar = {
+            PlannerTopBar(
+                pendingRequestCount = uiState.requests.count { !it.isCompleted },
+                onOpenRequests = onOpenRequests,
+                onSave = onSave,
+                onOpenHistory = onOpenHistory,
+                onOpenSettings = onOpenSettings,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { contentPadding ->
         BoxWithConstraints(
@@ -292,6 +352,8 @@ fun DailyPlannerScreen(
 
 @Composable
 private fun PlannerTopBar(
+    pendingRequestCount: Int,
+    onOpenRequests: () -> Unit,
     onSave: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -337,6 +399,29 @@ private fun PlannerTopBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+                IconButton(
+                    onClick = onOpenRequests,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Box {
+                        Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = "Open temporary requests")
+                        if (pendingRequestCount > 0) {
+                            Surface(
+                                modifier = Modifier.align(Alignment.TopEnd).sizeIn(minWidth = 18.dp, minHeight = 18.dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.error,
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        pendingRequestCount.coerceAtMost(99).toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onError,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 IconButton(
                     onClick = onOpenHistory,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
@@ -418,7 +503,7 @@ private fun CompactPlannerContent(
                 WahaAssignmentCard(
                     item = item,
                     selectedDriver = uiState.drivers.firstOrNull { it.id == item.driverId },
-                    availableDrivers = uiState.availableDriversFor(item.carId),
+                    availableDrivers = uiState.driversForSelector(item.carId),
                     savedUsers = uiState.savedUsers,
                     savedDestinations = uiState.savedDestinations,
                     allowedDutyTypes = uiState.allowedWahaDutyTypes,
@@ -491,7 +576,7 @@ private fun ExpandedPlannerContent(
                     WahaAssignmentCard(
                         item = item,
                         selectedDriver = uiState.drivers.firstOrNull { it.id == item.driverId },
-                        availableDrivers = uiState.availableDriversFor(item.carId),
+                        availableDrivers = uiState.driversForSelector(item.carId),
                         savedUsers = uiState.savedUsers,
                         savedDestinations = uiState.savedDestinations,
                         allowedDutyTypes = uiState.allowedWahaDutyTypes,
@@ -784,6 +869,7 @@ private fun WahaAssignmentCard(
                 placeholder = "Select available driver",
                 options = availableDrivers,
                 optionText = { "${it.englishName} · ${it.regularDutyDays} regular" },
+                optionEnabled = { !it.isOnLeave },
                 onSelected = { onDriverSelected(it.id) },
                 onClear = if (selectedDriver != null) ({ onDriverSelected(null) }) else null,
             )
@@ -1003,6 +1089,7 @@ private fun <T> PlannerDropdown(
     placeholder: String,
     options: List<T>,
     optionText: (T) -> String,
+    optionEnabled: (T) -> Boolean = { true },
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -1026,31 +1113,17 @@ private fun <T> PlannerDropdown(
                 )
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
             }
-            DropdownMenu(
+            SearchableDropdownMenu(
                 expanded = expanded,
+                options = options,
+                optionText = optionText,
+                optionEnabled = optionEnabled,
+                disabledSuffix = "On leave",
+                onSelected = onSelected,
                 onDismissRequest = { expanded = false },
                 modifier = Modifier.widthIn(min = 240.dp, max = 420.dp),
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(optionText(option)) },
-                        onClick = {
-                            onSelected(option)
-                            expanded = false
-                        },
-                    )
-                }
-                if (onClear != null) {
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text = { Text("Clear selection") },
-                        onClick = {
-                            onClear()
-                            expanded = false
-                        },
-                    )
-                }
-            }
+                onClear = onClear,
+            )
         }
     }
 }
@@ -1067,6 +1140,8 @@ private fun SavedValueDropdown(
     enabled: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val selectedValues = remember(selectedText) { selectedText.toSavedValueSelections() }
+    val allOptions = remember(options, selectedValues) { (options + selectedValues).distinct() }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PlannerSpacing.xSmall)) {
         PlannerLabel(label)
         Box {
@@ -1084,33 +1159,30 @@ private fun SavedValueDropdown(
                 )
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
             }
-            DropdownMenu(
+            SearchableMultiSelectDropdownMenu(
                 expanded = expanded,
+                options = allOptions,
+                optionText = { it },
+                selectedOptions = selectedValues,
+                onSelectionChanged = { onSelected(it.toSavedValueSnapshot()) },
                 onDismissRequest = { expanded = false },
                 modifier = Modifier.widthIn(min = 240.dp, max = 420.dp),
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(option) },
-                        onClick = {
-                            onSelected(option)
-                            expanded = false
-                        },
-                    )
-                }
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text("Add new ${label.lowercase()}") },
-                    leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        onAddNew()
-                    },
-                )
-            }
+                onAddNew = onAddNew,
+                addNewLabel = "Add new ${label.lowercase()}",
+            )
         }
     }
 }
+
+private fun String?.toSavedValueSelections(): List<String> = this
+    ?.split(',')
+    ?.map(String::trim)
+    ?.filter(String::isNotEmpty)
+    ?.distinct()
+    .orEmpty()
+
+private fun List<String>.toSavedValueSnapshot(): String? =
+    map(String::trim).filter(String::isNotEmpty).distinct().joinToString(", ").ifEmpty { null }
 
 @Composable
 private fun ReadOnlyPlannerField(
@@ -1470,6 +1542,244 @@ private fun RepairDetailRow(label: String, value: String, modifier: Modifier = M
         Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, modifier = Modifier.weight(1.4f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RequestInboxBottomSheet(
+    requests: List<PlannerRequestItem>,
+    onToggle: (Int) -> Unit,
+    onDelete: (Int) -> Unit,
+    onClearCompleted: () -> Unit,
+    onClearAll: () -> Unit,
+    onImport: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val pending = requests.filterNot(PlannerRequestItem::isCompleted)
+    val completed = requests.filter(PlannerRequestItem::isCompleted)
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth()
+                .widthIn(max = 900.dp),
+        ) {
+            val sheetContentHeight = (maxHeight * .82f).coerceAtMost(680.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(sheetContentHeight)
+                    .navigationBarsPadding()
+                    .padding(horizontal = PlannerSpacing.medium),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+            ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Requests", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "${pending.size} pending · ${completed.size} completed",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Button(onClick = onImport) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(Modifier.width(PlannerSpacing.xSmall))
+                    Text("Paste requests")
+                }
+            }
+
+            if (requests.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.NoteAdd,
+                            contentDescription = null,
+                            modifier = Modifier.size(42.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.height(PlannerSpacing.small))
+                        Text("No temporary requests", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Paste copied WhatsApp messages to build the checklist.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(vertical = PlannerSpacing.small),
+                    verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+                ) {
+                    if (pending.isNotEmpty()) {
+                        item(key = "pending-header") {
+                            Text("Pending", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        }
+                        items(pending, key = { "request-${it.id}" }) { request ->
+                            RequestChecklistRow(request, onToggle, onDelete)
+                        }
+                    }
+                    if (completed.isNotEmpty()) {
+                        item(key = "completed-header") {
+                            Text(
+                                "Completed",
+                                modifier = Modifier.padding(top = PlannerSpacing.small),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        items(completed, key = { "request-${it.id}" }) { request ->
+                            RequestChecklistRow(request, onToggle, onDelete)
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    if (completed.isNotEmpty()) {
+                        TextButton(onClick = onClearCompleted) {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = null)
+                            Spacer(Modifier.width(PlannerSpacing.xSmall))
+                            Text("Clear completed")
+                        }
+                    }
+                    TextButton(onClick = onClearAll) {
+                        Icon(Icons.Default.Delete, contentDescription = null)
+                        Spacer(Modifier.width(PlannerSpacing.xSmall))
+                        Text("Clear all")
+                    }
+                }
+            }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RequestChecklistRow(
+    request: PlannerRequestItem,
+    onToggle: (Int) -> Unit,
+    onDelete: (Int) -> Unit,
+) {
+    val contentColor = if (request.isCompleted) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth().clickable { onToggle(request.id) },
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = if (request.isCompleted) {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(PlannerSpacing.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = request.isCompleted,
+                onCheckedChange = { onToggle(request.id) },
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    request.requesterName,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    textDecoration = if (request.isCompleted) TextDecoration.LineThrough else null,
+                )
+                Text(
+                    request.message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = contentColor,
+                )
+            }
+            IconButton(onClick = { onDelete(request.id) }) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete request from ${request.requesterName}")
+            }
+        }
+    }
+}
+
+@Composable
+private fun WhatsAppRequestImportDialog(
+    onDismiss: () -> Unit,
+    onImport: (String) -> Int,
+) {
+    var text by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    @Suppress("DEPRECATION")
+    val clipboardManager = LocalClipboardManager.current
+
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        focusRequester.requestFocus()
+        withFrameNanos { }
+        keyboardController?.show()
+    }
+
+    AlertDialog(
+        modifier = Modifier.imePadding(),
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = null) },
+        title = { Text("Paste WhatsApp requests") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                OutlinedButton(
+                    onClick = {
+                        @Suppress("DEPRECATION")
+                        val clipboardText = clipboardManager.getText()?.text.orEmpty()
+                        if (clipboardText.isNotEmpty()) {
+                            text = clipboardText
+                            error = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Paste everything from clipboard")
+                }
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        error = null
+                    },
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                    placeholder = { Text("Paste the copied WhatsApp messages here") },
+                    minLines = 8,
+                    maxLines = 14,
+                    isError = error != null,
+                    supportingText = error?.let { message -> ({ Text(message) }) },
+                )
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            Button(
+                enabled = text.isNotBlank(),
+                onClick = {
+                    if (onImport(text) == 0) {
+                        error = "No new WhatsApp requests were found. Check the copied text or remove duplicates."
+                    }
+                },
+            ) {
+                Text("Import")
+            }
+        },
+    )
 }
 
 @Composable

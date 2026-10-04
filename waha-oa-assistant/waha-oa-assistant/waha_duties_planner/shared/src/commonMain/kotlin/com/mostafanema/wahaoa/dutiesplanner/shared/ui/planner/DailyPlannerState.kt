@@ -130,10 +130,22 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
         }
 
         when (target) {
-            is SavedValueTarget.WahaUser -> updateWahaUser(target.carId, cleanValue)
-            is SavedValueTarget.WahaDestination -> updateWahaDestination(target.carId, cleanValue)
-            is SavedValueTarget.RentUser -> updateRentUser(target.driverId, cleanValue)
-            is SavedValueTarget.RentDestination -> updateRentDestination(target.driverId, cleanValue)
+            is SavedValueTarget.WahaUser -> updateWahaUser(
+                target.carId,
+                appendSavedValue(uiState.wahaCars.firstOrNull { it.carId == target.carId }?.usedBy, cleanValue),
+            )
+            is SavedValueTarget.WahaDestination -> updateWahaDestination(
+                target.carId,
+                appendSavedValue(uiState.wahaCars.firstOrNull { it.carId == target.carId }?.destination, cleanValue),
+            )
+            is SavedValueTarget.RentUser -> updateRentUser(
+                target.driverId,
+                appendSavedValue(uiState.rentDrivers.firstOrNull { it.driverId == target.driverId }?.usedBy, cleanValue),
+            )
+            is SavedValueTarget.RentDestination -> updateRentDestination(
+                target.driverId,
+                appendSavedValue(uiState.rentDrivers.firstOrNull { it.driverId == target.driverId }?.destination, cleanValue),
+            )
         }
     }
 
@@ -142,6 +154,39 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
             savedUsers = users,
             savedDestinations = destinations,
         )
+    }
+
+    fun importWhatsAppRequests(text: String): Int {
+        val parsed = parseWhatsAppRequests(text)
+        val existingKeys = uiState.requests.mapTo(mutableSetOf()) { it.requestKey() }
+        var nextId = (uiState.requests.maxOfOrNull { it.id } ?: 0) + 1
+        val newRequests = parsed
+            .filter { existingKeys.add(it.requestKey()) }
+            .map { request -> request.copy(id = nextId++) }
+        if (newRequests.isNotEmpty()) {
+            uiState = uiState.copy(requests = uiState.requests + newRequests)
+        }
+        return newRequests.size
+    }
+
+    fun toggleRequest(requestId: Int) {
+        uiState = uiState.copy(
+            requests = uiState.requests.map { request ->
+                if (request.id == requestId) request.copy(isCompleted = !request.isCompleted) else request
+            },
+        )
+    }
+
+    fun deleteRequest(requestId: Int) {
+        uiState = uiState.copy(requests = uiState.requests.filterNot { it.id == requestId })
+    }
+
+    fun clearCompletedRequests() {
+        uiState = uiState.copy(requests = uiState.requests.filterNot(PlannerRequestItem::isCompleted))
+    }
+
+    fun clearAllRequests() {
+        uiState = uiState.copy(requests = emptyList())
     }
 
     fun updateHolidays(holidays: List<PlannerHoliday>) {
@@ -163,7 +208,12 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
             drivers = drivers,
             wahaCars = uiState.wahaCars.map { car ->
                 val previousWahaId = car.driverId?.let(previousById::get)?.wahaId
-                car.copy(driverId = previousWahaId?.let(currentByWahaId::get)?.id)
+                val currentDriver = previousWahaId?.let(currentByWahaId::get)
+                car.copy(
+                    driverId = currentDriver?.takeUnless { it.isOnLeave }?.id,
+                    usedBy = car.usedBy.takeIf { currentDriver?.isOnLeave != true },
+                    destination = car.destination.takeIf { currentDriver?.isOnLeave != true },
+                )
             },
         )
     }
@@ -229,6 +279,7 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
                     plateNumber = car.plateNumber,
                     carType = car.type,
                     carStatus = car.status,
+                    displayOrder = car.displayOrder,
                     driverId = if (car.status == WahaCarStatus.IN_REPAIR) null else previous?.driverId,
                     usedBy = if (car.status == WahaCarStatus.ACTIVE) previous?.usedBy else null,
                     destination = when (car.status) {
@@ -310,6 +361,62 @@ class DailyPlannerState(initialState: DailyPlannerUiState) {
         )
     }
 }
+
+private fun appendSavedValue(existing: String?, newValue: String): String =
+    (existing.orEmpty().split(',').map(String::trim).filter(String::isNotEmpty) + newValue)
+        .distinct()
+        .joinToString(", ")
+
+internal fun parseWhatsAppRequests(text: String): List<PlannerRequestItem> {
+    val header = Regex("^\\s*\\[[^]]+]\\s*(.+?):\\s*(.*)$")
+    val requests = mutableListOf<PlannerRequestItem>()
+    var requester: String? = null
+    val messageLines = mutableListOf<String>()
+
+    fun finishRequest() {
+        val name = requester?.trim()?.removePrefix("~")?.trim().orEmpty()
+        val message = messageLines.joinToString("\n").trim()
+        if (name.isNotEmpty() && message.isNotEmpty()) {
+            requests += PlannerRequestItem(
+                id = 0,
+                requesterName = name,
+                message = message,
+            )
+        }
+        requester = null
+        messageLines.clear()
+    }
+
+    text
+        .replace("\r\n", "\n")
+        .replace('\r', '\n')
+        .replace('\u2028', '\n')
+        .replace('\u2029', '\n')
+        .lineSequence()
+        .forEach { rawLine ->
+        val line = rawLine.withoutDirectionControls()
+        val match = header.matchEntire(line)
+        if (match != null) {
+            finishRequest()
+            requester = match.groupValues[1]
+            messageLines += match.groupValues[2].trim()
+        } else if (requester != null && (line.isNotBlank() || messageLines.lastOrNull()?.isNotBlank() == true)) {
+            messageLines += line.trim()
+        }
+    }
+    finishRequest()
+    return requests
+}
+
+private fun String.withoutDirectionControls(): String = filterNot { character ->
+    character == '\u200E' || character == '\u200F' ||
+        character in '\u202A'..'\u202E' ||
+        character in '\u2066'..'\u2069' ||
+        character == '\uFEFF'
+}
+
+private fun PlannerRequestItem.requestKey(): String =
+    "${requesterName.trim().lowercase()}|${message.trim().lowercase()}"
 
 fun emptyDailyPlannerState(planDate: LocalDate): DailyPlannerUiState {
     val period = planDate.toPlannerTimesheetPeriod()

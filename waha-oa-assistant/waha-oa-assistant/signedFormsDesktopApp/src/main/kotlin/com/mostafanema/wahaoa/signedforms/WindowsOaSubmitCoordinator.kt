@@ -3,6 +3,8 @@ package com.mostafanema.wahaoa.signedforms
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.OaApplication
+import com.mostafanema.wahaoa.domain.repository.AuthRepository
+import com.mostafanema.wahaoa.domain.usecase.RestoreSharedOaSessionUseCase
 import java.io.File
 import java.nio.file.Files
 import javax.swing.JOptionPane
@@ -13,27 +15,54 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.koin.core.context.GlobalContext
 
 class WindowsOaSubmitCoordinator {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _status = MutableStateFlow<String?>(null)
     val status = _status.asStateFlow()
+    private val submitMutex = Mutex()
 
     fun submit(application: OaApplication) {
-        if (_status.value != null) return
         scope.launch {
+            try {
+                if (runSubmission(application, requireConfirmation = true)) {
+                    message("OA confirmed submission of application ${application.runId}. Refresh the dashboard.")
+                }
+            } catch (error: Throwable) {
+                message(error.message ?: "OA submission failed.", error = true)
+            }
+        }
+    }
+
+    suspend fun submitClaimed(application: OaApplication) {
+        check(runSubmission(application, requireConfirmation = false))
+    }
+
+    private suspend fun runSubmission(application: OaApplication, requireConfirmation: Boolean) =
+        submitMutex.withLock {
+            _status.value = "Preparing OA application ${application.runId}…"
             try {
                 require(application.bucket == ApplicationBucket.TODO) {
                     "Only applications in the OA TODO list can be submitted."
                 }
-                val session = GlobalContext.get().get<CookieSessionDataSource>().getSession()
-                    ?: error("Sign in before submitting an application.")
                 val source = application.sourceAccountUsername
+                val koin = GlobalContext.get()
+                val local = koin.get<CookieSessionDataSource>()
+                val current = local.getSession()
+                if (current == null || !koin.get<AuthRepository>().isSessionValid()) {
+                    val username = source ?: current?.username
+                    require(!username.isNullOrBlank() && koin.get<RestoreSharedOaSessionUseCase>()(username)) {
+                        "The OA session expired. Connect session sync or sign in again."
+                    }
+                }
+                val session = local.getSession() ?: error("Sign in before submitting an application.")
                 require(!source.isNullOrBlank() && source.equals(session.username, ignoreCase = true)) {
                     "Application ${application.runId} belongs to $source. Sign in with that account first."
                 }
-                val confirmed = withContext(Dispatchers.Main) {
+                val confirmed = !requireConfirmation || withContext(Dispatchers.Main) {
                     JOptionPane.showConfirmDialog(
                         null,
                         "Submit ${application.workName.ifBlank { "OA application" }}\n" +
@@ -45,7 +74,7 @@ class WindowsOaSubmitCoordinator {
                         JOptionPane.WARNING_MESSAGE,
                     ) == JOptionPane.YES_OPTION
                 }
-                if (!confirmed) return@launch
+                if (!confirmed) return@withLock false
 
                 val cookieFile = Files.createTempFile("waha-submit-cookies-", ".json").toFile()
                 try {
@@ -73,17 +102,14 @@ class WindowsOaSubmitCoordinator {
                     check(process.waitFor() == 0) {
                         output.lastOrNull { it.isNotBlank() } ?: "OA submission failed."
                     }
-                    message("OA confirmed submission of application ${application.runId}. Refresh the dashboard.")
                 } finally {
                     cookieFile.delete()
                 }
-            } catch (error: Throwable) {
-                message(error.message ?: "OA submission failed.", error = true)
+                true
             } finally {
                 _status.value = null
             }
         }
-    }
 
     private fun findFile(name: String): File {
         val roots = buildList {

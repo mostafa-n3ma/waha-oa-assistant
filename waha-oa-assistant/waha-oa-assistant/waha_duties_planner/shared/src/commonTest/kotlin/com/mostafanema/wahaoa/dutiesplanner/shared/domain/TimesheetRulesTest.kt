@@ -50,4 +50,15 @@ class TimesheetRulesTest {
         assertEquals(WahaDutyType.entries.toSet(), LocalDate(2026, 8, 1).wahaDutyDateRule(holidays).allowedDutyTypes())
         assertEquals(setOf(WahaDutyType.OVERTIME), holiday.wahaDutyDateRule(holidays).allowedDutyTypes())
     }
+
+    @Test
+    fun rentReportUsesTheFullCalendarMonth() {
+        val september = LocalDate(2026, 9, 18).toCalendarMonthPeriod()
+        val leapFebruary = LocalDate(2028, 2, 10).toCalendarMonthPeriod()
+
+        assertEquals(LocalDate(2026, 9, 1), september.start)
+        assertEquals(LocalDate(2026, 9, 30), september.endInclusive)
+        assertEquals(30, september.dates.size)
+        assertEquals(LocalDate(2028, 2, 29), leapFebruary.endInclusive)
+    }
 }

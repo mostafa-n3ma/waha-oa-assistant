@@ -29,7 +29,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HolidayVillage
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.MoreTime
+import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
@@ -40,6 +43,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,9 +75,11 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.FuelRefillDirec
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerDao
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.PlannerHolidayEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaCarDirectoryEntry
+import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDriverEntity
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences.PlannerSavedValuesStore
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.preferences.PlannerSavedValues
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.components.SearchableDropdownMenu
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -85,6 +91,9 @@ enum class SavedListKind(val title: String, val singular: String) {
 
 @Composable
 fun SettingsRoute(
+    dao: PlannerDao,
+    repository: PlannerRepository,
+    defaultDate: LocalDate,
     onBack: () -> Unit,
     onOpenDrivers: () -> Unit,
     onOpenCars: () -> Unit,
@@ -94,6 +103,13 @@ fun SettingsRoute(
     onOpenHolidays: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val drivers by remember(dao) { dao.observeWahaDrivers() }.collectAsState(emptyList())
+    var showOvertime by remember { mutableStateOf(false) }
+    var showLeaves by remember { mutableStateOf(false) }
+    var savingLeave by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
     ManagementScaffold(title = "Settings & management", subtitle = "Planner master data", onBack = onBack, modifier = modifier) {
         item {
             Text(
@@ -105,11 +121,264 @@ fun SettingsRoute(
         }
         item { ManagementLink(Icons.Default.Groups, "Drivers", "Waha and rent driver information", onOpenDrivers) }
         item { ManagementLink(Icons.Default.DirectionsCar, "Waha cars", "Plate, type, condition and latest refuel", onOpenCars) }
+        item { ManagementLink(Icons.Default.MoreTime, "Register overtime", "Change an existing Waha duty to overtime", { showOvertime = true }) }
+        item { ManagementLink(Icons.Default.PersonOff, "Driver leaves", "Register approved leave periods", { showLeaves = true }) }
         item { ManagementLink(Icons.Default.LocalGasStation, "Refuel history", "Add, correct or remove fuel dates", onOpenRefills) }
         item { ManagementLink(Icons.Default.People, "Saved users", "Names available in Used by menus", onOpenUsers) }
         item { ManagementLink(Icons.Default.Place, "Saved destinations", "Locations available in destination menus", onOpenDestinations) }
         item { ManagementLink(Icons.Default.HolidayVillage, "Government holidays", "Dates that accept Waha overtime only", onOpenHolidays) }
     }
+
+    if (showOvertime) {
+        OvertimeRegistrationDialog(
+            drivers = drivers,
+            initialDate = defaultDate,
+            onDismiss = { showOvertime = false },
+            onSave = { driverId, date ->
+                scope.launch {
+                    runCatching { repository.registerWahaOvertime(driverId, date) }
+                        .onSuccess { showOvertime = false }
+                        .onFailure { error = it.message ?: "Overtime could not be registered." }
+                }
+            },
+        )
+    }
+    if (showLeaves) {
+        DriverLeavesDialog(
+            drivers = drivers,
+            initialDate = defaultDate,
+            saving = savingLeave,
+            onDismiss = { if (!savingLeave) showLeaves = false },
+            onSave = { driverId, startDate, endDate ->
+                scope.launch {
+                    savingLeave = true
+                    runCatching { repository.saveDriverLeavePeriod(driverId, startDate, endDate) }
+                        .onSuccess { showLeaves = false }
+                        .onFailure { error = it.message ?: "The leave period could not be saved." }
+                    savingLeave = false
+                }
+            },
+        )
+    }
+    error?.let { ErrorDialog(it) { error = null } }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OvertimeRegistrationDialog(
+    drivers: List<WahaDriverEntity>,
+    initialDate: LocalDate,
+    onDismiss: () -> Unit,
+    onSave: (Long, LocalDate) -> Unit,
+) {
+    var driverId by remember(drivers) { mutableStateOf(drivers.firstOrNull()?.id) }
+    var date by remember(initialDate) { mutableStateOf(initialDate) }
+    var showPicker by remember { mutableStateOf(false) }
+    var driverMenuExpanded by remember { mutableStateOf(false) }
+    if (showPicker) {
+        PlannerDatePicker(date, { date = it; showPicker = false }, { showPicker = false })
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.MoreTime, contentDescription = null) },
+        title = { Text("Register Waha overtime") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small),
+            ) {
+                Text(
+                    "Select a driver and a saved duty. The history record will be changed from regular duty to overtime.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 52.dp)) {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = null)
+                    Spacer(Modifier.width(PlannerSpacing.small))
+                    Text(date.readableDate())
+                }
+                Box {
+                    OutlinedButton(
+                        onClick = { driverMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 52.dp),
+                    ) {
+                        Text(
+                            drivers.firstOrNull { it.id == driverId }
+                                ?.let { "${it.englishName} · ${it.wahaId}" }
+                                ?: "Choose a driver",
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+                    }
+                    SearchableDropdownMenu(
+                        expanded = driverMenuExpanded,
+                        options = drivers,
+                        optionText = { "${it.englishName} · ${it.wahaId}" },
+                        onSelected = { driverId = it.id },
+                        onDismissRequest = { driverMenuExpanded = false },
+                    )
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { driverId?.let { onSave(it, date) } }, enabled = driverId != null) { Text("Register overtime") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DriverLeavesDialog(
+    drivers: List<WahaDriverEntity>,
+    initialDate: LocalDate,
+    saving: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (Long, LocalDate, LocalDate) -> Unit,
+) {
+    var driverId by remember(drivers) { mutableStateOf(drivers.firstOrNull()?.id) }
+    var startDate by remember(initialDate) { mutableStateOf(initialDate) }
+    var endDate by remember(initialDate) { mutableStateOf(initialDate) }
+    var dateField by remember { mutableStateOf<LeaveDateField?>(null) }
+    var driverMenuExpanded by remember { mutableStateOf(false) }
+    dateField?.let { field ->
+        val selectedDate = if (field == LeaveDateField.START) startDate else endDate
+        PlannerDatePicker(
+            selectedDate,
+            onSelect = { selected ->
+                when (field) {
+                    LeaveDateField.START -> {
+                        startDate = selected
+                        if (endDate < selected) endDate = selected
+                    }
+                    LeaveDateField.END -> endDate = selected
+                }
+                dateField = null
+            },
+            onDismiss = { dateField = null },
+        )
+        return
+    }
+    val selectedDriver = drivers.firstOrNull { it.id == driverId }
+    val dateRangeValid = startDate <= endDate
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        icon = { Icon(Icons.Default.PersonOff, contentDescription = null) },
+        title = { Text("Register annual leave") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.medium),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.xSmall)) {
+                    Text("Driver", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Box {
+                        OutlinedButton(
+                            onClick = { driverMenuExpanded = true },
+                            enabled = !saving && drivers.isNotEmpty(),
+                            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 52.dp),
+                        ) {
+                            Text(
+                                selectedDriver?.let { "${it.englishName} · ${it.wahaId}" } ?: "Choose a driver",
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+                        }
+                        SearchableDropdownMenu(
+                            expanded = driverMenuExpanded,
+                            options = drivers,
+                            optionText = { "${it.englishName} · ${it.wahaId}" },
+                            onSelected = { driverId = it.id },
+                            onDismissRequest = { driverMenuExpanded = false },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                    LeaveDateButton(
+                        label = "Leave starts",
+                        date = startDate,
+                        enabled = !saving,
+                        onClick = { dateField = LeaveDateField.START },
+                        modifier = Modifier.weight(1f),
+                    )
+                    LeaveDateButton(
+                        label = "Leave ends",
+                        date = endDate,
+                        enabled = !saving,
+                        onClick = { dateField = LeaveDateField.END },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (!dateRangeValid) {
+                    Text(
+                        "Leave end date cannot be before the start date.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                } else {
+                    val days = endDate.toEpochDays() - startDate.toEpochDays() + 1
+                    Text(
+                        "$days calendar ${if (days == 1L) "day" else "days"} will be registered as leave.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { driverId?.let { onSave(it, startDate, endDate) } },
+                enabled = !saving && driverId != null && dateRangeValid,
+            ) {
+                if (saving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Spacer(Modifier.width(PlannerSpacing.small))
+                    Text("Saving…")
+                } else {
+                    Text("Save leave")
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun LeaveDateButton(
+    label: String,
+    date: LocalDate,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.sizeIn(minHeight = 64.dp),
+        contentPadding = PaddingValues(horizontal = PlannerSpacing.small, vertical = PlannerSpacing.small),
+    ) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(date.readableDate(), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            }
+        }
+    }
+}
+
+private enum class LeaveDateField {
+    START,
+    END,
 }
 
 @Composable

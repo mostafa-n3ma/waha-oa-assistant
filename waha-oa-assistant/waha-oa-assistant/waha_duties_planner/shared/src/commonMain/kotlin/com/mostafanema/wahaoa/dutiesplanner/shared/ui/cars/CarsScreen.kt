@@ -25,10 +25,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -85,6 +88,7 @@ fun CarsRoute(
     val cars by remember(dao) { dao.observeWahaCarDirectory() }.collectAsState(emptyList())
     var selectedCar by remember { mutableStateOf<WahaCarDirectoryEntry?>(null) }
     var addingCar by remember { mutableStateOf(false) }
+    var reorderingCars by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -93,6 +97,7 @@ fun CarsRoute(
         onBack = onBack,
         onCarSelected = { selectedCar = it },
         onAddCar = { addingCar = true },
+        onReorderCars = { reorderingCars = true },
         modifier = modifier,
     )
 
@@ -101,9 +106,25 @@ fun CarsRoute(
             onDismiss = { addingCar = false },
             onSaveCar = { car ->
                 scope.launch {
-                    runCatching { repository.saveWahaCar(car) }
+                    runCatching { repository.saveWahaCar(car.copy(displayOrder = cars.size)) }
                         .onSuccess { addingCar = false }
                         .onFailure { errorMessage = it.message ?: "The car could not be added." }
+                }
+            },
+        )
+    }
+
+    if (reorderingCars) {
+        CarOrderDialog(
+            initialCars = cars,
+            onDismiss = { reorderingCars = false },
+            onSave = { orderedCars ->
+                scope.launch {
+                    runCatching {
+                        repository.saveWahaCarOrder(orderedCars.map { it.toEntity() })
+                    }.onSuccess {
+                        reorderingCars = false
+                    }.onFailure { errorMessage = it.message ?: "The car order could not be saved." }
                 }
             },
         )
@@ -147,6 +168,7 @@ fun CarsScreen(
     onBack: () -> Unit,
     onCarSelected: (WahaCarDirectoryEntry) -> Unit,
     onAddCar: () -> Unit,
+    onReorderCars: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -168,6 +190,16 @@ fun CarsScreen(
             item(key = "cars-summary") {
                 CarsSummary(cars = cars, modifier = Modifier.widthIn(max = 900.dp))
             }
+            item(key = "cars-order") {
+                OutlinedButton(
+                    onClick = onReorderCars,
+                    modifier = Modifier.widthIn(max = 900.dp).fillMaxWidth(),
+                ) {
+                    Icon(Icons.Default.SwapVert, contentDescription = null)
+                    Spacer(Modifier.width(PlannerSpacing.small))
+                    Text("Rearrange cars")
+                }
+            }
             items(cars, key = { "car-${it.id}" }) { car ->
                 CarDirectoryRow(
                     car = car,
@@ -179,6 +211,68 @@ fun CarsScreen(
         }
     }
 }
+
+@Composable
+private fun CarOrderDialog(
+    initialCars: List<WahaCarDirectoryEntry>,
+    onDismiss: () -> Unit,
+    onSave: (List<WahaCarDirectoryEntry>) -> Unit,
+) {
+    var cars by remember(initialCars) { mutableStateOf(initialCars) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.SwapVert, contentDescription = null) },
+        title = { Text("Rearrange Waha cars") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(PlannerSpacing.xSmall),
+            ) {
+                Text(
+                    "This order is used in the planner and every plan preview.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                cars.forEachIndexed { index, car ->
+                    OutlinedCard(Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("${index + 1}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(PlannerSpacing.small))
+                            Column(Modifier.weight(1f)) {
+                                Text(car.plateNumber, fontWeight = FontWeight.SemiBold)
+                                Text(car.type.displayName(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconButton(
+                                enabled = index > 0,
+                                onClick = { cars = cars.move(index, index - 1) },
+                            ) { Icon(Icons.Default.ArrowUpward, contentDescription = "Move ${car.plateNumber} up") }
+                            IconButton(
+                                enabled = index < cars.lastIndex,
+                                onClick = { cars = cars.move(index, index + 1) },
+                            ) { Icon(Icons.Default.ArrowDownward, contentDescription = "Move ${car.plateNumber} down") }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { onSave(cars) }) { Text("Save order") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+private fun List<WahaCarDirectoryEntry>.move(from: Int, to: Int): List<WahaCarDirectoryEntry> =
+    toMutableList().apply { add(to, removeAt(from)) }
+
+private fun WahaCarDirectoryEntry.toEntity() = WahaCarEntity(
+    id = id,
+    type = type,
+    plateNumber = plateNumber,
+    status = status,
+    displayOrder = displayOrder,
+)
 
 @Composable
 private fun AddCarDialog(
@@ -429,6 +523,7 @@ private fun CarManagementDialog(
                             type = type,
                             plateNumber = plateNumber,
                             status = status,
+                            displayOrder = car.displayOrder,
                         ),
                     )
                 },

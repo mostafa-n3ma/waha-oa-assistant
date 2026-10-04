@@ -1,4 +1,48 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
+
+abstract class GenerateOaSupabaseConfig : DefaultTask() {
+    @get:InputFile @get:Optional abstract val propertiesFile: RegularFileProperty
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction fun generate() {
+        val properties = Properties().apply {
+            propertiesFile.asFile.orNull?.takeIf { it.exists() }?.inputStream()?.use(::load)
+        }
+        val directory = outputDirectory.get().asFile.resolve("com/mostafanema/wahaoa/data/remote")
+        directory.mkdirs()
+        directory.resolve("OaSupabaseBuildConfig.kt").writeText(
+            """
+            package com.mostafanema.wahaoa.data.remote
+            internal object OaSupabaseBuildConfig {
+                const val url = ${properties.getProperty("SUPABASE_URL", "").asKotlinLiteral()}
+                const val publishableKey = ${properties.getProperty("SUPABASE_PUBLISHABLE_KEY", "").asKotlinLiteral()}
+            }
+            """.trimIndent(),
+        )
+    }
+
+    private fun String.asKotlinLiteral(): String = buildString {
+        append('"')
+        this@asKotlinLiteral.forEach { c ->
+            when (c) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                else -> append(c)
+            }
+        }
+        append('"')
+    }
+}
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -60,6 +104,9 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.supabase.auth)
+            implementation(libs.supabase.postgrest)
+            implementation(libs.supabase.realtime)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -71,6 +118,18 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+    }
+}
+
+val oaSupabaseConfigDirectory = layout.buildDirectory.dir("generated/oa-supabase/commonMain/kotlin")
+val generateOaSupabaseConfig by tasks.registering(GenerateOaSupabaseConfig::class) {
+    propertiesFile.set(rootProject.file("waha_duties_planner/supabase/planner.local.properties"))
+    outputDirectory.set(oaSupabaseConfigDirectory)
+}
+kotlin.sourceSets.named("commonMain") { kotlin.srcDir(oaSupabaseConfigDirectory) }
+tasks.configureEach {
+    if (name.startsWith("compile", ignoreCase = true) || name.startsWith("ksp", ignoreCase = true)) {
+        dependsOn(generateOaSupabaseConfig)
     }
 }
 

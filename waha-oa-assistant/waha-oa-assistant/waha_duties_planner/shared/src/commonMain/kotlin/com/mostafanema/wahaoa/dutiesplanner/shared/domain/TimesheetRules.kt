@@ -3,6 +3,7 @@ package com.mostafanema.wahaoa.dutiesplanner.shared.domain
 import com.mostafanema.wahaoa.dutiesplanner.shared.data.database.WahaDutyType
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 
 data class PlannerTimesheetPeriod(
     val start: LocalDate,
@@ -33,6 +34,11 @@ fun LocalDate.toPlannerTimesheetPeriod(): PlannerTimesheetPeriod {
     )
 }
 
+fun LocalDate.toCalendarMonthPeriod(): PlannerTimesheetPeriod = PlannerTimesheetPeriod(
+    start = LocalDate(year, month, 1),
+    endInclusive = LocalDate(year, month, month.daysInMonth(year)),
+)
+
 fun PlannerTimesheetPeriod.requiredRegularDutyDays(holidayDates: Set<LocalDate>): Int =
     dates.count { date -> !date.isDefaultWeekend() && date !in holidayDates }
 
@@ -61,3 +67,11 @@ private fun previousMonth(year: Int, month: Int): Pair<Int, Int> =
 
 private fun nextMonth(year: Int, month: Int): Pair<Int, Int> =
     if (month == 12) year + 1 to 1 else year to month + 1
+
+private fun Month.daysInMonth(year: Int): Int = when (this) {
+    Month.APRIL, Month.JUNE, Month.SEPTEMBER, Month.NOVEMBER -> 30
+    Month.FEBRUARY -> if (year.isLeapYear()) 29 else 28
+    else -> 31
+}
+
+private fun Int.isLeapYear(): Boolean = this % 400 == 0 || (this % 4 == 0 && this % 100 != 0)

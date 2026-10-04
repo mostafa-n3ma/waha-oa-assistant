@@ -104,6 +104,7 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
+            implementation("org.apache.poi:poi-ooxml:5.5.1")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

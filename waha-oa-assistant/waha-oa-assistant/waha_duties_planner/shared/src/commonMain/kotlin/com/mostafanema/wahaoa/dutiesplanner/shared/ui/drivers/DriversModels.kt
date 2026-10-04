@@ -19,6 +19,7 @@ data class DriverEditorDraft(
     val arabicName: String = "",
     val phone: String = "",
     val carPlateNumber: String = "",
+    val displayOrder: Int = 0,
 )
 
 enum class DriverDetailSection {

@@ -73,8 +73,10 @@ fun ApplicationsRoute(
     val cachedApplications by viewModel.applications.collectAsStateWithLifecycle()
     val savedAccounts by viewModel.savedAccounts.collectAsStateWithLifecycle()
     val deletingRunId by viewModel.deletingRunId.collectAsStateWithLifecycle()
+    val requestingRunId by viewModel.requestingRunId.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingDelete by remember { mutableStateOf<OaApplication?>(null) }
+    var pendingSubmit by remember { mutableStateOf<OaApplication?>(null) }
     val period = remember {
         Clock.System.now()
             .toLocalDateTime(TimeZone.currentSystemDefault())
@@ -99,6 +101,16 @@ fun ApplicationsRoute(
             }
         }
     }
+    LaunchedEffect(viewModel) {
+        viewModel.submissionEvents.collect { event ->
+            snackbarHostState.showSnackbar(
+                when (event) {
+                    is SubmissionRequestEvent.Queued -> "Submission requested for ${event.runId}. Windows will pick it up."
+                    is SubmissionRequestEvent.Failed -> event.message
+                },
+            )
+        }
+    }
     ApplicationsScreen(
         type = type,
         applications = applications,
@@ -108,6 +120,8 @@ fun ApplicationsRoute(
         onBack = onBack,
         deletingRunId = deletingRunId,
         onDelete = { pendingDelete = it },
+        onSubmit = { pendingSubmit = it },
+        requestingRunId = requestingRunId,
         snackbarHostState = snackbarHostState,
         readOnlySignedForms = readOnlySignedForms,
         onCaptureApplication = onCaptureApplication,
@@ -141,6 +155,20 @@ fun ApplicationsRoute(
             },
         )
     }
+    pendingSubmit?.let { application ->
+        AlertDialog(
+            onDismissRequest = { pendingSubmit = null },
+            title = { Text("Submit OA draft ${application.runId}?") },
+            text = { Text("The running Windows app will apply your OA signature and submit this draft.") },
+            confirmButton = {
+                Button(onClick = {
+                    pendingSubmit = null
+                    viewModel.requestSubmission(application)
+                }) { Text("Request submit") }
+            },
+            dismissButton = { TextButton(onClick = { pendingSubmit = null }) { Text("Cancel") } },
+        )
+    }
 }
 
 @Composable
@@ -153,6 +181,8 @@ fun ApplicationsScreen(
     onBack: () -> Unit,
     deletingRunId: String? = null,
     onDelete: (OaApplication) -> Unit = {},
+    onSubmit: (OaApplication) -> Unit = {},
+    requestingRunId: String? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     readOnlySignedForms: Boolean = false,
     onCaptureApplication: (OaApplication) -> Unit = {},
@@ -280,6 +310,12 @@ fun ApplicationsScreen(
                                         ),
                                     isDeleting = deletingRunId == application.runId,
                                     onDelete = { onDelete(application) },
+                                    canSubmit = !readOnlySignedForms &&
+                                        !application.sourceAccountUsername.isNullOrBlank() &&
+                                        application.sourceAccountUsername.equals(activeUsername, ignoreCase = true) &&
+                                        application.type in setOf(ApplicationType.LEAVE, ApplicationType.OVERTIME, ApplicationType.URGENT_WORK),
+                                    isRequesting = requestingRunId == application.runId,
+                                    onSubmit = { onSubmit(application) },
                                     showCapture = readOnlySignedForms && type != ApplicationType.URGENT_WORK,
                                     captureEnabled = captureStatus == null,
                                     onCapture = { onCaptureApplication(application) },
@@ -325,6 +361,9 @@ private fun ApplicationItem(
     canDelete: Boolean,
     isDeleting: Boolean,
     onDelete: () -> Unit,
+    canSubmit: Boolean = false,
+    isRequesting: Boolean = false,
+    onSubmit: () -> Unit = {},
     showCapture: Boolean = false,
     captureEnabled: Boolean = true,
     onCapture: () -> Unit = {},
@@ -376,6 +415,11 @@ private fun ApplicationItem(
                     if (application.bucket == ApplicationBucket.TODO && canDelete) {
                         DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
                     }
+                    if (application.bucket == ApplicationBucket.TODO && canSubmit) {
+                        Button(onClick = onSubmit, enabled = !isRequesting) {
+                            Text(if (isRequesting) "Queuing…" else "Submit via Windows")
+                        }
+                    }
                     if (showCapture) CaptureButton(onCapture, captureEnabled)
                 }
             } else {
@@ -408,6 +452,9 @@ private fun ApplicationItem(
                     if (application.bucket == ApplicationBucket.TODO && canDelete) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
+                            if (canSubmit) Button(onClick = onSubmit, enabled = !isRequesting) {
+                                Text(if (isRequesting) "Queuing…" else "Submit via Windows")
+                            }
                         }
                     }
                     if (showCapture) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
