@@ -118,6 +118,7 @@ private fun TodoSubmitItem(
         ApplicationType.LEAVE -> "Annual leave"
         ApplicationType.OVERTIME -> "Overtime"
         ApplicationType.URGENT_WORK -> "Urgent work"
+        ApplicationType.SWAP -> "Workday / rest day swap"
         ApplicationType.OTHER -> application.workName.ifBlank { "OA application" }
     }
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {

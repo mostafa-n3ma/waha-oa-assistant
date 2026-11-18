@@ -1,6 +1,9 @@
 package com.mostafanema.wahaoa.data.network
 
 import com.mostafanema.wahaoa.domain.datasource.ApplicationPage
+import com.mostafanema.wahaoa.data.parser.oaAttribute
+import com.mostafanema.wahaoa.data.parser.parseSwapDetails
+import com.mostafanema.wahaoa.data.parser.swapField
 import com.mostafanema.wahaoa.data.parser.attachmentFileNames
 import com.mostafanema.wahaoa.data.parser.elementTextById
 import com.mostafanema.wahaoa.domain.datasource.ApplicationRemoteDataSource
@@ -139,6 +142,7 @@ internal class OaApplicationRemoteDataSource(
             ApplicationType.LEAVE -> parseLeave(application, html)
             ApplicationType.OVERTIME -> parseOvertime(application, html)
             ApplicationType.URGENT_WORK -> parseUrgentWork(application, html)
+            ApplicationType.SWAP -> parseSwap(application, html)
             ApplicationType.OTHER -> application.copy(
                 attachmentFileNames = html.attachmentFileNames(),
                 rawDetails = html,
@@ -197,10 +201,12 @@ internal class OaApplicationRemoteDataSource(
             "${OaEndpoints.BASE_URL}/general/approve_center/list/settles.php?sort_id=5"
     }
 
-    private fun JsonElement.toApplication(bucket: ApplicationBucket): OaApplication? {
+    internal fun JsonElement.toApplication(bucket: ApplicationBucket): OaApplication? {
         val rawObject = this as? JsonObject ?: return null
         val cells = rawObject["cell"] as? JsonArray
-        val operationHtml = cells?.stringAt(15).orEmpty()
+        val operationHtml = rawObject.stringValue("opration", "operation_html")
+            ?: cells?.stringAt(15)
+            ?: rawObject.stringValue("run_name").orEmpty()
         val operationIds = VIEW_WORK_REGEX.find(operationHtml)?.groupValues
 
         fun field(vararg names: String): String? = rawObject.stringValue(*names)
@@ -212,14 +218,14 @@ internal class OaApplicationRemoteDataSource(
             ?: operationIds?.getOrNull(3)
             ?: cells?.stringAt(2)
             ?: return null
-        val flowStatus = field("FLOW_STATUS", "flow_status") ?: cells?.stringAt(7)?.cleanText()
+        val flowStatus = (field("FLOW_STATUS", "flow_status") ?: cells?.stringAt(7))?.cleanText()
 
         return OaApplication(
             runId = runId.cleanText(),
             processKeyId = (
                 field("PRCS_KEY_ID", "prcs_key_id")
                     ?: operationIds?.getOrNull(2)
-                    ?: field("id")
+                    ?: field("id").takeIf { cells != null }
                     ?: cells?.stringAt(4)
                 ).orEmpty().cleanText(),
             flowId = flowId.cleanText(),
@@ -242,6 +248,10 @@ internal class OaApplicationRemoteDataSource(
             sponsorDepartment = field("SPONSOR_DEPT", "sponsor_dept", "BEGIN_DEPT_NAME")
                 ?: cells?.stringAt(9)?.cleanText(),
             workStep = field("WORK_STEP", "work_step") ?: cells?.stringAt(10)?.cleanText(),
+            currentUser = (field("CURRENT_USER", "current_user", "user_name")
+                ?: cells?.stringAt(12))?.let { it.oaAttribute("title") ?: it }?.cleanText()?.takeIf(String::isNotBlank),
+            currentStep = (field("CURRENT_STEP", "current_step", "current_work_step")
+                ?: cells?.stringAt(13))?.cleanText()?.takeIf(String::isNotBlank),
             completedTime = field("COMPLETED_TIME", "completed_time", "PRCS_TIME")
                 ?: cells?.stringAt(11)?.cleanText(),
             operation = field("MY_OPERATION", "my_operation") ?: cells?.stringAt(14)?.cleanText(),
@@ -288,6 +298,21 @@ internal class OaApplicationRemoteDataSource(
         )
     }
 
+    internal fun parseSwap(application: OaApplication, html: String): OaApplication {
+        val details = parseSwapDetails(html)
+        val periods = listOfNotNull(
+            details.workStart?.let { ApplicationActivityPeriod(it, details.workEnd ?: it) },
+            details.restStart?.let { ApplicationActivityPeriod(it, details.restEnd ?: it) },
+        )
+        return application.copy(
+            employeeId = html.swapField("DATA_1").ifBlank { null },
+            employeeName = html.elementTextById("DATA_1_name"),
+            applicationDate = html.swapField("DATA_5").toOaDateOrNull(),
+            activityPeriods = periods, swapDetails = details,
+            attachmentFileNames = html.attachmentFileNames(), rawDetails = html,
+        )
+    }
+
     private fun parseUrgentWork(application: OaApplication, html: String): OaApplication {
         return application.copy(
             activityPeriods = urgentWorkActivityPeriods(application, html),
@@ -301,10 +326,10 @@ internal class OaApplicationRemoteDataSource(
         const val INITIAL_RETRY_DELAY_MILLIS = 500L
         const val TARGET_FLOW_IDS =
             "26,27,29,30,40,41,60,91,113,114,115,126,127,128,129,130,131,132," +
-                "136,133,137,165,169,175,"
+                "136,133,137,165,169,175,178,"
         val VIEW_WORK_REGEX = Regex(
             "view_work\\([^,]*,\\s*['\"]?(\\d+)['\"]?,\\s*['\"]?(\\d*)['\"]?," +
-                "\\s*['\"]?(\\d+)['\"]?,\\s*['\"]?(\\d+)['\"]?,\\s*['\"]?(\\d+)['\"]?",
+                "\\s*['\"]?(\\d+)['\"]?,\\s*['\"]?(\\d*)['\"]?,\\s*['\"]?(\\d*)['\"]?",
             RegexOption.IGNORE_CASE,
         )
         val OVERTIME_DATE_REGEX = Regex("\\d{4}/\\d{1,2}/\\d{1,2}")

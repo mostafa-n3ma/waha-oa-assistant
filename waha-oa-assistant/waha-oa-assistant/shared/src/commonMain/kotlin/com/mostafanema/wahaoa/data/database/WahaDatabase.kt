@@ -18,7 +18,7 @@ internal const val DATABASE_FILE_NAME = "waha_oa.db"
         ApplicationActivityPeriodEntity::class,
         SavedAccountEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @ConstructedBy(WahaDatabaseConstructor::class)
@@ -35,7 +35,7 @@ internal expect object WahaDatabaseConstructor : RoomDatabaseConstructor<WahaDat
 internal fun buildWahaDatabase(
     builder: RoomDatabase.Builder<WahaDatabase>,
 ): WahaDatabase = builder
-    .addMigrations(MIGRATION_1_2)
+    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.Default)
     .build()
@@ -54,5 +54,12 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
             """.trimIndent(),
         )
         connection.execSQL("ALTER TABLE applications ADD COLUMN sourceAccountUsername TEXT")
+    }
+}
+
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE applications ADD COLUMN currentStep TEXT")
+        connection.execSQL("ALTER TABLE applications ADD COLUMN currentUser TEXT")
     }
 }

@@ -24,6 +24,7 @@ class ObserveDashboardUseCase(
                 leaveCount = count(ApplicationType.LEAVE),
                 overtimeCount = count(ApplicationType.OVERTIME),
                 urgentWorkCount = count(ApplicationType.URGENT_WORK),
+                swapCount = applications.count { it.type == ApplicationType.SWAP },
             ).also { summary ->
                 AppLog.debug(
                     "Dashboard",

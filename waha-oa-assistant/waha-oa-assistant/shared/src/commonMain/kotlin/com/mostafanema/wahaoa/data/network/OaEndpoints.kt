@@ -16,6 +16,9 @@ internal object OaEndpoints {
         "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=165&AUTO_NEW=2"
     const val CREATE_OVERTIME_DRAFT =
         "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=127&AUTO_NEW=2"
+    const val CREATE_SWAP_DRAFT =
+        "$BASE_URL/general/approve_center/new/edit.php?from=affairs&FLOW_ID=178&AUTO_NEW=1"
+    const val SWAP_VALIDATION = "$BASE_URL/general/get_swap_validation_data.php"
     const val ANNUAL_LEAVE_BALANCE =
         "$BASE_URL/general/get_local_staff_remaining_annual_leave_day.ajax.php"
     const val OVERTIME_COUNTERS = "$BASE_URL/general/getOvertimeAccumulatedDuration.php"

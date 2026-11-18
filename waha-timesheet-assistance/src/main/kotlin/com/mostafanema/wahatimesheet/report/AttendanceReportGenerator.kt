@@ -27,6 +27,8 @@ class AttendanceReportGenerator {
                 date = record.date?.format(displayDateFormatter) ?: record.dateText,
                 punches = wrap(record.punches.ifBlank { "—" }, metrics, columnWidths[1] - cellPadding * 2),
                 firstPunch = record.firstPunch.ifBlank { "—" },
+                noonPunch = record.noonPunch.ifBlank { "—" },
+                missingNoon = record.missingNoon.ifBlank { "—" },
                 lastPunch = record.lastPunch.ifBlank { "—" },
                 duration = record.duration.ifBlank { "—" },
                 late = record.late.ifBlank { "—" },
@@ -79,9 +81,9 @@ class AttendanceReportGenerator {
             graphics.color = if (index % 2 == 0) rowLight else rowDark
             graphics.fillRect(tableX, y, columnWidths.sum(), rowHeight)
             x = tableX
-            val values = listOf(row.date, row.punches.joinToString("\n"), row.firstPunch, row.lastPunch, row.duration, row.late, row.early)
+            val values = listOf(row.date, row.punches.joinToString("\n"), row.firstPunch, row.noonPunch, row.lastPunch, row.duration, row.late, row.missingNoon, row.early)
             values.forEachIndexed { column, value ->
-                graphics.color = if (column >= 5 && value != "—") statusColor(value) else textColor
+                graphics.color = if (column >= 6 && value != "—") statusColor(value) else textColor
                 drawCellText(graphics, value, x, y, columnWidths[column], rowHeight, header = false)
                 x += columnWidths[column]
             }
@@ -196,6 +198,7 @@ class AttendanceReportGenerator {
         value.replace(Regex("[\\\\/:*?\"<>|]"), "-").replace(Regex("\\s+"), " ").trim()
 
     private fun statusColor(status: String): Color = when {
+        status.equals("No", ignoreCase = true) -> Color(0xB4, 0x23, 0x18)
         status.contains("Late", ignoreCase = true) -> Color(0xB4, 0x23, 0x18)
         status.contains("Early", ignoreCase = true) -> Color(0x9A, 0x67, 0x00)
         else -> textColor
@@ -205,6 +208,8 @@ class AttendanceReportGenerator {
         val date: String,
         val punches: List<String>,
         val firstPunch: String,
+        val noonPunch: String,
+        val missingNoon: String,
         val lastPunch: String,
         val duration: String,
         val late: String,
@@ -223,8 +228,8 @@ class AttendanceReportGenerator {
         private const val minimumRowHeight = 46
         private const val cellPadding = 12
         private const val lineHeight = 22
-        private val columnWidths = listOf(140, 700, 120, 120, 140, 146, 146)
-        private val headers = listOf("Date", "Biometric punch records", "First", "Last", "Duration", "Late", "Early")
+        private val columnWidths = listOf(140, 540, 110, 110, 110, 130, 110, 152, 110)
+        private val headers = listOf("Date", "Biometric punch records", "Check-in", "Noon", "Check-out", "Duration", "Late", "Missing noon", "Early")
         private val background = Color(0xF1, 0xF5, 0xF2)
         private val titleBackground = Color(0x18, 0x4F, 0x35)
         private val headerBackground = Color(0x2D, 0x6A, 0x4B)

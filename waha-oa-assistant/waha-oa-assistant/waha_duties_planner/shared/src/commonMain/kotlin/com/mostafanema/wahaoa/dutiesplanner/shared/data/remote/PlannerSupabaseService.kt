@@ -22,6 +22,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -152,6 +154,19 @@ class PlannerSupabaseService private constructor(
             onConflict = "driver_id,date"
             ignoreDuplicates = true
         }
+    }
+
+    suspend fun replaceDriverLeavePeriod(
+        driverId: Long, originalStart: LocalDate, originalEnd: LocalDate,
+        start: LocalDate?, end: LocalDate?,
+    ) {
+        client.postgrest.rpc("replace_driver_leave_period", buildJsonObject {
+            put("p_driver_id", driverId)
+            put("p_original_start", originalStart.toString())
+            put("p_original_end", originalEnd.toString())
+            put("p_start", start?.toString())
+            put("p_end", end?.toString())
+        })
     }
 
     suspend fun deleteDriverLeave(driverId: Long, date: LocalDate) {

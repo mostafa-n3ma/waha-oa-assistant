@@ -11,6 +11,21 @@ import waha_oa_assistant.shared.generated.resources.Res
 import waha_oa_assistant.shared.generated.resources.waha_app_icon
 
 fun main(args: Array<String>) {
+    val swapLogFile = File(System.getProperty("user.home"), "Library/Logs/WahaOAAssistance/swap.log")
+    val swapLogLock = Any()
+    com.mostafanema.wahaoa.util.AppLog.swapLogSink = { line ->
+        synchronized(swapLogLock) {
+            swapLogFile.parentFile.mkdirs()
+            if (swapLogFile.length() > 2_000_000) {
+                val previous = File(swapLogFile.parentFile, "swap.previous.log")
+                previous.delete()
+                swapLogFile.renameTo(previous)
+            }
+            swapLogFile.appendText("${java.time.Instant.now()} $line\n")
+        }
+    }
+
+    com.mostafanema.wahaoa.util.AppLog.debug("Swap", "Diagnostics started; draft redirect normalization enabled")
     FileKit.init(appId = "com.mostafanema.wahaoa")
     initKoinDesktop()
     args.firstOrNull { it.endsWith(".pdf", ignoreCase = true) }?.let { path ->

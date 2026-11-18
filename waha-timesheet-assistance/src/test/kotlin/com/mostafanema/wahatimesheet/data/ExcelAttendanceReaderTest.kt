@@ -40,6 +40,38 @@ class ExcelAttendanceReaderTest {
         assertEquals("9", zain.records[1].punches)
     }
 
+    @Test
+    fun `noon columns do not shift checkout duration or flags`() {
+        val file = createTempDirectory("noon-reader").resolve("noon.xlsx").toFile()
+        XSSFWorkbook().use { workbook ->
+            val sheet = workbook.createSheet("Attendance")
+            listOf("Employee ID", "Name", "Department", "Date", "Biometric Records", "Morning",
+                "Midday Punch", "Afternoon", "Working Hours", "Late Arrival", "Missing Midday Punch", "Early Leave")
+                .forEachIndexed { i, value -> (sheet.getRow(0) ?: sheet.createRow(0)).createCell(i).setCellValue(value) }
+            val header = sheet.createRow(1)
+            listOf("AC-No", "Name", "Department", "Date", "Time", "Clock-in", "Clock-Noon",
+                "clock-out", "Working duration", "Late attendance", "No check-in at noon", "Early leave")
+                .forEachIndexed { i, value -> header.createCell(i).setCellValue(value) }
+            listOf(
+                listOf("42", "Test Employee", "SE", "2026/10/26", "08:27 11:44 16:30", "08:27", "11:44", "16:30", "08:03", "", "", ""),
+                listOf("42", "Test Employee", "SE", "2026/10/27", "08:40 16:00", "08:40", "", "16:00", "07:20", "Late", "No", "Early"),
+            ).forEachIndexed { index, values ->
+                val row = sheet.createRow(index + 2)
+                values.forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
+            }
+            Files.newOutputStream(file.toPath()).use(workbook::write)
+        }
+        val records = ExcelAttendanceReader().read(file).employees.single().records
+        assertEquals("11:44", records[0].noonPunch)
+        assertEquals("16:30", records[0].lastPunch)
+        assertEquals("08:03", records[0].duration)
+        assertEquals("", records[0].late)
+        assertEquals("", records[1].noonPunch)
+        assertEquals("No", records[1].missingNoon)
+        assertEquals("Late", records[1].late)
+        assertEquals("Early", records[1].early)
+    }
+
     private fun addRow(
         row: org.apache.poi.ss.usermodel.Row,
         id: String,

@@ -57,7 +57,8 @@ internal interface ApplicationDao {
 
     @Transaction
     @Query(
-        "SELECT * FROM applications WHERE detailsState != 'COMPLETE' " +
+        "SELECT * FROM applications WHERE (detailsState != 'COMPLETE' " +
+            "OR (type = 'SWAP' AND bucket != 'HAVE_DONE')) " +
             "AND sourceAccountUsername = :accountUsername",
     )
     suspend fun getIncomplete(accountUsername: String): List<ApplicationWithPeriods>

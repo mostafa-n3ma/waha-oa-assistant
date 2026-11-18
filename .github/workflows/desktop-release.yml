@@ -1,0 +1,185 @@
+name: Desktop installers
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - '.github/workflows/desktop-release.yml'
+      - 'waha-oa-assistant/waha-oa-assistant/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-installers-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: 1.1.${{ github.run_number }}
+  SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+  SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+jobs:
+  windows:
+    name: Build Windows x64 installers
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: waha-oa-assistant/waha-oa-assistant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: x64
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Configure public Supabase build settings
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SUPABASE_URL) -or
+              [string]::IsNullOrWhiteSpace($env:SUPABASE_PUBLISHABLE_KEY)) {
+            throw 'Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in repository Actions variables or secrets.'
+          }
+          if ($env:SUPABASE_URL -notmatch '^https://[^\s]+$' -or
+              $env:SUPABASE_PUBLISHABLE_KEY -match '[\r\n]') { throw 'Invalid Supabase settings.' }
+          [IO.File]::WriteAllText(
+            (Join-Path $PWD 'waha_duties_planner/supabase/planner.local.properties'),
+            "SUPABASE_URL=$env:SUPABASE_URL`nSUPABASE_PUBLISHABLE_KEY=$env:SUPABASE_PUBLISHABLE_KEY`n")
+      - name: Build agents, test shared code and package both MSI installers
+        run: |
+          .\build-windows-signed-forms.ps1 -Version $env:RELEASE_VERSION `
+            -BuildRoot (Join-Path $env:RUNNER_TEMP 'waha-build')
+      - name: Verify Signed Forms installer contents without launching OA
+        run: |
+          $msi = (Resolve-Path "dist/windows/WahaSignedForms-$env:RELEASE_VERSION-windows-x64.msi").Path
+          $target = Join-Path $env:RUNNER_TEMP 'waha-msi-inspection'
+          $log = Join-Path $env:RUNNER_TEMP 'waha-msi-inspection.log'
+          $arguments = "/a `"$msi`" /qn TARGETDIR=`"$target`" /L*v `"$log`""
+          $process = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+          if ($process.ExitCode -notin @(0, 3010)) {
+            Get-Content $log -Tail 80
+            throw "MSI extraction failed: $($process.ExitCode)"
+          }
+          foreach ($name in @('WahaSignedForms.exe', 'WindowsSignedCaptureAgent.exe', 'WahaOaSubmitAgent.exe', 'IEDriverServer.exe', 'jvm.dll')) {
+            if (-not (Get-ChildItem $target -Recurse -File -Filter $name | Select-Object -First 1)) {
+              throw "Installer is missing $name"
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: waha-oa-assistant/waha-oa-assistant/dist/windows/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-reports
+          path: '${{ runner.temp }}/waha-build/shared/reports/tests/'
+          if-no-files-found: ignore
+
+  macos:
+    name: Build macOS Apple Silicon installer
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: waha-oa-assistant/waha-oa-assistant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: aarch64
+      - name: Configure public Supabase build settings
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          url = os.environ.get('SUPABASE_URL', '')
+          key = os.environ.get('SUPABASE_PUBLISHABLE_KEY', '')
+          if not url.startswith('https://') or not key or any(c in url + key for c in '\r\n'):
+              raise SystemExit('Set valid SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository Actions variables or secrets.')
+          Path('waha_duties_planner/supabase/planner.local.properties').write_text(
+              f'SUPABASE_URL={url}\nSUPABASE_PUBLISHABLE_KEY={key}\n')
+          PY
+      - name: Test shared code and package DMG
+        run: |
+          chmod +x gradlew
+          ./gradlew :shared:jvmTest :desktopApp:packageDmg "-PoaDesktopVersion=$RELEASE_VERSION" --no-daemon --stacktrace
+          mkdir -p dist/macos
+          python3 - <<'PY'
+          import hashlib, os, shutil
+          from pathlib import Path
+          version = os.environ['RELEASE_VERSION']
+          matches = list(Path('desktopApp/build/compose/binaries/main/dmg').glob(f'*{version}*.dmg'))
+          if len(matches) != 1:
+              raise SystemExit(f'Expected one DMG, found {len(matches)}')
+          destination = Path(f'dist/macos/WahaOAAssistant-{version}-macos-arm64.dmg')
+          shutil.copy2(matches[0], destination)
+          digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+          Path(str(destination) + '.sha256').write_text(f'{digest}  {destination.name}\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-installers
+          path: waha-oa-assistant/waha-oa-assistant/dist/macos/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-test-reports
+          path: waha-oa-assistant/waha-oa-assistant/shared/build/reports/tests/
+          if-no-files-found: ignore
+
+  release:
+    name: Publish Windows and macOS release
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-installers'
+          path: installers
+          merge-multiple: true
+      - name: Publish downloadable prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="desktop-v${RELEASE_VERSION}-build-${GITHUB_RUN_ID}"
+          cat > release-notes.md <<'NOTES'
+          Download the installer for your device:
+
+          - **WahaOAAssistant-…-windows-x64.msi**: OA Assistant for Windows.
+          - **WahaSignedForms-…-windows-x64.msi**: Signed Forms for Windows, including gateway heartbeat reporting and the existing submission worker.
+          - **WahaOAAssistant-…-macos-arm64.dmg**: OA Assistant for Apple Silicon Macs.
+
+          Java is bundled. Signed Forms also bundles its .NET agents and IE driver.
+          For heartbeat testing, install Signed Forms, sign into the existing Supabase account, and keep it open. Check gateway_devices.last_seen_at; no OA submission is needed.
+          This is not the standalone gateway yet. IE Mode/ActiveX setup is still required for signing/submission on Windows.
+          These installers are unsigned and the macOS app is not notarized. SHA-256 checksum files are attached.
+          NOTES
+          printf '\nCommit: %s\n' "$GITHUB_SHA" >> release-notes.md
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" installers/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" installers/* --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "WAHA desktop apps $RELEASE_VERSION" \
+              --notes-file release-notes.md --prerelease --latest=false
+          fi
+          printf 'Download: https://github.com/%s/releases/tag/%s\n' "$GITHUB_REPOSITORY" "$tag" >> "$GITHUB_STEP_SUMMARY"

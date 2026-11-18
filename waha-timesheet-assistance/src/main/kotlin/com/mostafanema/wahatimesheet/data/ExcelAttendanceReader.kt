@@ -32,6 +32,15 @@ class ExcelAttendanceReader {
                 setUseCachedValuesForFormulaCells(true)
             }
             val evaluator = workbook.creationHelper.createFormulaEvaluator()
+            // Both workbook header rows are supported; never infer a field from a shifted position.
+            val headers = (sheet.firstRowNum..minOf(sheet.firstRowNum + 1, sheet.lastRowNum))
+                .flatMap { index -> sheet.getRow(index)?.map { cell ->
+                    text(sheet.getRow(index), cell.columnIndex, formatter, evaluator).lowercase() to cell.columnIndex
+                }.orEmpty() }.toMap()
+            fun column(vararg names: String): Int? = names.firstNotNullOfOrNull { headers[it] }
+            val hasNoon = column("clock-noon", "midday punch") != null
+            fun value(row: Row, fallback: Int?, vararg names: String): String =
+                (column(*names) ?: fallback)?.let { clean(text(row, it, formatter, evaluator)) }.orEmpty()
             val grouped = linkedMapOf<String, MutableEmployee>()
             var skippedRows = 0
 
@@ -61,11 +70,13 @@ class ExcelAttendanceReader {
                     date = parsedDate,
                     dateText = parsedDate.format(outputDateFormatter),
                     punches = clean(text(row, 4, formatter, evaluator)),
-                    firstPunch = clean(text(row, 5, formatter, evaluator)),
-                    lastPunch = clean(text(row, 6, formatter, evaluator)),
-                    duration = clean(text(row, 7, formatter, evaluator)),
-                    late = clean(text(row, 8, formatter, evaluator)),
-                    early = clean(text(row, 9, formatter, evaluator)),
+                    firstPunch = value(row, 5, "clock-in", "morning", "first"),
+                    lastPunch = value(row, if (hasNoon) 7 else 6, "clock-out", "afternoon", "last"),
+                    duration = value(row, if (hasNoon) 8 else 7, "working duration", "working hours", "duration"),
+                    late = value(row, if (hasNoon) 9 else 8, "late attendance", "late arrival", "late"),
+                    early = value(row, if (hasNoon) 11 else 9, "early leave", "early"),
+                    noonPunch = value(row, null, "clock-noon", "midday punch"),
+                    missingNoon = value(row, null, "no check-in at noon", "missing midday punch"),
                 )
             }
 

@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.signedforms
 
 import com.mostafanema.wahaoa.data.remote.OaSessionSyncService
+import com.mostafanema.wahaoa.data.remote.GatewayDeviceService
 import com.mostafanema.wahaoa.data.remote.OaSubmissionRequest
 import com.mostafanema.wahaoa.domain.datasource.CookieSessionDataSource
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
@@ -8,6 +9,7 @@ import com.mostafanema.wahaoa.domain.repository.ApplicationRepository
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.usecase.RestoreSharedOaSessionUseCase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -22,14 +24,26 @@ import org.koin.core.context.GlobalContext
 class WindowsSubmissionQueueWorker(private val submitter: WindowsOaSubmitCoordinator) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val drainMutex = Mutex()
+    @Volatile private var busy = false
 
     fun start() {
+        val koin = GlobalContext.get()
+        val devices = koin.get<GatewayDeviceService>()
+        val presence = WindowsGatewayPresence(
+            devices, koin.get(),
+            isBusy = { busy },
+        )
+        presence.start(scope)
         scope.launch {
-            val koin = GlobalContext.get()
             val queue = koin.get<OaSessionSyncService>()
             while (isActive) {
                 try {
-                    queue.listenForNewSubmissionRequests { drainQueue(queue) }
+                    devices.listenForWorkOrSessionChanges {
+                        presence.refresh()
+                        drainQueue(queue)
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     System.err.println("OA submission notification disconnected: ${error.message}")
                 }
@@ -40,11 +54,14 @@ class WindowsSubmissionQueueWorker(private val submitter: WindowsOaSubmitCoordin
             val queue = GlobalContext.get().get<OaSessionSyncService>()
             while (isActive) {
                 try {
+                    presence.refresh()
                     drainQueue(queue)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     System.err.println("OA submission recovery check failed: ${error.message}")
                 }
-                delay(5 * 60_000)
+                delay(60_000)
             }
         }
     }
@@ -54,10 +71,15 @@ class WindowsSubmissionQueueWorker(private val submitter: WindowsOaSubmitCoordin
             ?: "Windows Signed Forms"
         while (true) {
             val request = queue.claimNextSubmission(workerName) ?: break
+            busy = true
             try {
                 process(request, queue)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 System.err.println("OA submission ${request.runId} needs attention: ${error.message}")
+            } finally {
+                busy = false
             }
         }
     }

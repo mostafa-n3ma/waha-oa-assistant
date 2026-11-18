@@ -20,6 +20,8 @@ internal data class ApplicationEntity(
     val sourceAccountUsername: String?,
     val sponsorDepartment: String?,
     val workStep: String?,
+    val currentStep: String?,
+    val currentUser: String?,
     val completedTime: String?,
     val operation: String?,
     val employeeId: String?,

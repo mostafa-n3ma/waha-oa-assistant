@@ -9,7 +9,12 @@ The first workflow imports a biometric attendance workbook, groups every row by 
 generates one employee-specific JPEG report, maintains a private local WhatsApp directory,
 and sends reviewed reports through a secured local WAHA gateway running in Docker.
 
-Generated reports keep Late and Early in separate columns, including days where both apply.
+Generated reports show Check-in, Noon, Check-out, Duration, Late, Missing noon, and Early
+in separate columns. Imports match both workbook header rows by name, supporting the original
+ten-column layout and the newer Clock-Noon / No check-in at noon layout without shifting values.
+Calculated cells use Excel's saved results (including array formulas): Clock-Noon selects the first
+raw punch between 10:55 and 13:05 inclusive. Missing noon preserves the workbook's `No` flag.
+Save/recalculate the workbook in Excel before importing if its formulas or raw punches changed.
 When calculated First, Last, or Duration values are absent, the report preserves the available
 raw biometric timestamps and leaves the unavailable fields blank.
 

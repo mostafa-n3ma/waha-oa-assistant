@@ -13,6 +13,8 @@ data class AttendanceRecord(
     val duration: String,
     val late: String,
     val early: String,
+    val noonPunch: String = "",
+    val missingNoon: String = "",
 )
 
 data class EmployeeAttendance(

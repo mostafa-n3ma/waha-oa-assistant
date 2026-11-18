@@ -1,5 +1,12 @@
 package com.mostafanema.wahaoa.data.di
 
+import com.mostafanema.wahaoa.data.repository.SwapRepositoryImpl
+import com.mostafanema.wahaoa.domain.repository.SwapRepository
+import com.mostafanema.wahaoa.domain.usecase.CreateSwapDraftUseCase
+import com.mostafanema.wahaoa.domain.usecase.SaveSwapDraftUseCase
+import com.mostafanema.wahaoa.presentation.swap.SwapViewModel
+import com.mostafanema.wahaoa.domain.datasource.ApplicationCacheRemoteDataSource
+import com.mostafanema.wahaoa.domain.usecase.SyncCachedApplicationsUseCase
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.mostafanema.wahaoa.data.database.RoomApplicationLocalDataSource
@@ -10,6 +17,8 @@ import com.mostafanema.wahaoa.data.network.SessionCookiesStorage
 import com.mostafanema.wahaoa.data.network.createOaHttpClient
 import com.mostafanema.wahaoa.data.preferences.DataStoreCookieSessionDataSource
 import com.mostafanema.wahaoa.data.remote.OaSessionSyncService
+import com.mostafanema.wahaoa.data.remote.GatewayDeviceService
+import com.mostafanema.wahaoa.data.network.GatewayOaHealthProbe
 import com.mostafanema.wahaoa.data.repository.ApplicationRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.AuthRepositoryImpl
 import com.mostafanema.wahaoa.data.repository.BiometricEmployeeRepositoryImpl
@@ -79,6 +88,14 @@ internal val appModule = module {
         )
     }
     single { OaSessionSyncService() }
+    single { GatewayDeviceService(get()) }
+    single { GatewayOaHealthProbe(get(), get(), get()) }
+    single<ApplicationCacheRemoteDataSource> { get<OaSessionSyncService>() }
+    factory { SyncCachedApplicationsUseCase(get(), get()) }
+    single<com.mostafanema.wahaoa.domain.repository.EmployeeBalanceCacheRepository> {
+        com.mostafanema.wahaoa.data.preferences.DataStoreEmployeeBalanceCacheRepository(get(), get(), get(), get())
+    }
+    factory { com.mostafanema.wahaoa.domain.usecase.UpdateAllEmployeesBalencesUseCase(get(), get(), get(), get()) }
     single { SessionCookiesStorage(get()) }
     single<CookiesStorage> { get<SessionCookiesStorage>() }
     single<RuntimeCookieStore> { get<SessionCookiesStorage>() }
@@ -94,6 +111,10 @@ internal val appModule = module {
     single<EmployeeRepository> { EmployeeRepositoryImpl(get()) }
     single<AnnualLeaveRepository> { AnnualLeaveRepositoryImpl(get(), get()) }
     single<OvertimeRepository> { OvertimeRepositoryImpl(get(), get()) }
+    single<SwapRepository> { SwapRepositoryImpl(get(), get()) }
+    factory { CreateSwapDraftUseCase(get()) }
+    factory { SaveSwapDraftUseCase(get()) }
+    viewModelOf(::SwapViewModel)
     single<UrgentWorkRepository> { UrgentWorkRepositoryImpl(get(), get()) }
     single<SavedAccountRepository> { SavedAccountRepositoryImpl(get()) }
     factory { LoginUseCase(get(), get(), get(), get(), get()) }

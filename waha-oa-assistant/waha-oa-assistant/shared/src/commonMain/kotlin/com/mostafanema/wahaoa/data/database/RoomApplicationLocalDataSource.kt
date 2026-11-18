@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.data.database
 
 import com.mostafanema.wahaoa.domain.datasource.ApplicationLocalDataSource
+import com.mostafanema.wahaoa.data.parser.parseSwapDetails
 import com.mostafanema.wahaoa.data.parser.attachmentFileNames
 import com.mostafanema.wahaoa.data.parser.elementTextById
 import com.mostafanema.wahaoa.domain.model.ApplicationActivityPeriod
@@ -114,6 +115,8 @@ private fun ApplicationWithPeriods.toDomain(): OaApplication = OaApplication(
     sourceAccountUsername = application.sourceAccountUsername,
     sponsorDepartment = application.sponsorDepartment,
     workStep = application.workStep,
+    currentStep = application.currentStep,
+    currentUser = application.currentUser,
     completedTime = application.completedTime,
     operation = application.operation,
     employeeId = application.employeeId,
@@ -132,6 +135,7 @@ private fun ApplicationWithPeriods.toDomain(): OaApplication = OaApplication(
     ),
     rawMetadata = application.rawMetadata,
     rawDetails = application.rawDetails,
+    swapDetails = application.rawDetails?.takeIf { application.type == ApplicationType.SWAP.name }?.let(::parseSwapDetails),
 )
 
 private fun OaApplication.toEntity() = ApplicationEntity(
@@ -148,6 +152,8 @@ private fun OaApplication.toEntity() = ApplicationEntity(
     sourceAccountUsername = sourceAccountUsername,
     sponsorDepartment = sponsorDepartment,
     workStep = workStep,
+    currentStep = currentStep,
+    currentUser = currentUser,
     completedTime = completedTime,
     operation = operation,
     employeeId = employeeId,

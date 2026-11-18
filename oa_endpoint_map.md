@@ -2599,3 +2599,16 @@ OA user directory:
   contains names and department membership across departments
   does not directly provide DATA_37
 ```
+
+## Workday and Rest Day Swap Application (FLOW_ID 178)
+
+Live read-only form and network inspection on 2026-10-10 is recorded in
+[workday_rest_day_swap_flow_sanitized.md](workday_rest_day_swap_flow_sanitized.md).
+It documents the employee and swap field IDs, five approval roles, embedded
+workflow history, and `/general/get_swap_validation_data.php` validation contract
+observed in the form JavaScript. Create/save/submit payload capture remains pending.
+
+
+### Tracking current workflow fields (verified 2026-10-10)
+
+`get_tracking_data.php` returns named row properties: `run_id`, `flow_id`, `run_name`, `flow_status`, `current_work_step`, `user_name`, `handling_time`, `status`, `opration`. This differs from Have Done's `cell` array. Clean HTML from step/status values; use `user_name` span `title` for complete handlers (visible text truncates). Tracking `id` is RUN_ID, not PRCS_KEY_ID. See the swap investigation for the verified example and implemented support.

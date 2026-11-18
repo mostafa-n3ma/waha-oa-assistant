@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** The planner and OA apps use the same project, but each maintains its own Supabase Auth login. */
-class OaSessionSyncService {
+class OaSessionSyncService : com.mostafanema.wahaoa.domain.datasource.ApplicationCacheRemoteDataSource {
     private val client = OaSupabaseBuildConfig.url.takeIf(String::isNotBlank)?.let { url ->
         OaSupabaseBuildConfig.publishableKey.takeIf(String::isNotBlank)?.let { key ->
             createSupabaseClient(url, key) {
@@ -41,6 +41,11 @@ class OaSessionSyncService {
     }
 
     val isConfigured: Boolean get() = client != null
+
+    internal suspend fun authenticatedClient(): io.github.jan.supabase.SupabaseClient {
+        require(isSignedIn()) { "Connect session sync before using gateway tracking." }
+        return requireNotNull(client)
+    }
 
     suspend fun isSignedIn(): Boolean {
         val active = client ?: return false
@@ -85,6 +90,45 @@ class OaSessionSyncService {
             }
         } else {
             active.from("oa_session_sync").insert(value)
+        }
+    }
+
+    override suspend fun uploadCachedApplications(
+        applications: List<OaApplication>, onProgress: (Int, Int) -> Unit,
+    ) {
+        val active = requireNotNull(client) { "Supabase is not configured for OA assistance." }
+        require(isSignedIn()) { "Sign in to Supabase session sync before syncing to the server." }
+        val owner = requireNotNull(active.auth.currentUserOrNull()?.id) { "Supabase sign-in is required." }
+        val rows = applications.map { it.toRemoteCache(owner) }
+        var uploaded = 0
+        onProgress(uploaded, rows.size)
+        for (batch in rows.chunked(100)) {
+            active.from("oa_application_cache").upsert(batch) {
+                onConflict = "owner_id,oa_username,run_id"
+            }
+            uploaded += batch.size
+            onProgress(uploaded, rows.size)
+        }
+    }
+
+    suspend fun balanceOwnerId(): String {
+        val active = requireNotNull(client) { "Supabase is not configured." }
+        require(isSignedIn()) { "Sign in to Supabase session sync before updating balances." }
+        return requireNotNull(active.auth.currentUserOrNull()?.id)
+    }
+
+    suspend fun ensureBalanceCacheAvailable(ownerId: String) {
+        check(balanceOwnerId() == ownerId) { "Supabase account changed." }
+        requireNotNull(client).from("oa_tracking_balance_cache").select {
+            filter { eq("owner_id", ownerId) }
+            range(0, 0)
+        }
+    }
+
+    suspend fun uploadEmployeeBalance(ownerId: String, balance: com.mostafanema.wahaoa.domain.model.EmployeeBalanceCache) {
+        check(balanceOwnerId() == ownerId) { "Supabase account changed. Restart balance update." }
+        requireNotNull(client).from("oa_tracking_balance_cache").upsert(EmployeeBalanceWrite(ownerId, balance.employeeId, balance.kind, balance.result, balance.checkedAt)) {
+            onConflict = "owner_id,employee_id,balance_kind"
         }
     }
 
@@ -197,4 +241,13 @@ private data class RemoteOaSession(
 private data class OaSessionWrite(
     @SerialName("oa_username") val oaUsername: String,
     val cookies: Map<String, String>,
+)
+
+@Serializable
+private data class EmployeeBalanceWrite(
+    @SerialName("owner_id") val ownerId: String,
+    @SerialName("employee_id") val employeeId: String,
+    @SerialName("balance_kind") val kind: String,
+    val result: kotlinx.serialization.json.JsonObject,
+    @SerialName("checked_at") val checkedAt: String,
 )

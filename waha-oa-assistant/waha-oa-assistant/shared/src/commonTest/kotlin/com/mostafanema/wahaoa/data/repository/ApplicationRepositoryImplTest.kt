@@ -77,6 +77,17 @@ class ApplicationRepositoryImplTest {
     }
 
     @Test
+    fun trackingCurrentWorkflowSurvivesDuplicateHistoricalEntry() {
+        val run = application("216234").copy(bucket = ApplicationBucket.TRACKING)
+        val selected = listOf(
+            run.copy(currentStep = "Step3: Reviewed by HR Department", currentUser = "HR reviewer"),
+            run.copy(workStep = "Step1: Prepared by"),
+        ).preferMostAdvancedBucket().single()
+        assertEquals("Step3: Reviewed by HR Department", selected.currentStep)
+        assertEquals("HR reviewer", selected.currentUser)
+    }
+
+    @Test
     fun syncKeepsApplicationsCachedByAnotherAccount() = runTest {
         val teammate = application("teammate-run").copy(
             sourceAccountUsername = "team.account",

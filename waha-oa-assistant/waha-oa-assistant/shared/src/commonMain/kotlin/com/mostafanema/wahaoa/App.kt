@@ -1,5 +1,7 @@
 package com.mostafanema.wahaoa
 
+import com.mostafanema.wahaoa.presentation.swap.SwapRoute
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
@@ -7,8 +9,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,9 +52,21 @@ private val DarkColors = darkColorScheme(
     onSurface = Color.White,
     surfaceVariant = Color(0xFF303630),
     onSurfaceVariant = Color.White,
+    inverseSurface = Color(0xFF303630),
+    inverseOnSurface = Color.White,
     errorContainer = Color(0xFF7F1D1D),
     onErrorContainer = Color.White,
 )
+
+@Composable
+private fun WahaTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = DarkColors) {
+        // Bare Text and Icon outside Surface must inherit the dark theme foreground.
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            content()
+        }
+    }
+}
 
 enum class AppMode { FULL, SIGNED_FORMS }
 
@@ -75,9 +91,7 @@ fun App(
     val incomingPdf by viewModel.incomingPdf.collectAsStateWithLifecycle()
     val incomingPdfError by viewModel.incomingPdfError.collectAsStateWithLifecycle()
     val draftDocument by viewModel.draftDocument.collectAsStateWithLifecycle()
-    MaterialTheme(
-        colorScheme = DarkColors,
-    ) {
+    WahaTheme {
         when (destination) {
             AppDestination.LOADING -> Box(
                 Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
@@ -98,6 +112,7 @@ fun App(
                 onNewAnnualLeave = viewModel::openAnnualLeave,
                 onNewOvertime = viewModel::openOvertime,
                 onNewUrgentWork = viewModel::openUrgentWork,
+                onNewSwap = viewModel::openSwap,
                 onCheckOvertimeAbility = viewModel::openOvertimeAbility,
                 onExportTimesheetEvents = viewModel::openEventExport,
                 readOnlySignedForms = mode == AppMode.SIGNED_FORMS,
@@ -123,6 +138,11 @@ fun App(
             )
             AppDestination.OVERTIME -> OvertimeRoute(
                 initialDocument = draftDocument,
+                onBack = viewModel::returnHome,
+                onDraftCreated = viewModel::onDraftCreated,
+                onSessionExpired = viewModel::onSessionExpired,
+            )
+            AppDestination.SWAP -> SwapRoute(
                 onBack = viewModel::returnHome,
                 onDraftCreated = viewModel::onDraftCreated,
                 onSessionExpired = viewModel::onSessionExpired,
@@ -169,7 +189,7 @@ fun App(
 @Preview
 @Composable
 private fun LoginPreview() {
-    MaterialTheme(colorScheme = DarkColors) {
+    WahaTheme {
         LoginScreen(
             state = LoginUiState(),
             onUsernameChanged = {},

@@ -104,6 +104,7 @@ import com.mostafanema.wahaoa.dutiesplanner.shared.domain.toPlannerTimesheetPeri
 import com.mostafanema.wahaoa.dutiesplanner.shared.report.RentDriverWorkbookData
 import com.mostafanema.wahaoa.dutiesplanner.shared.report.RentDriverWorkbookExporter
 import com.mostafanema.wahaoa.dutiesplanner.shared.ui.planner.PlannerSpacing
+import com.mostafanema.wahaoa.dutiesplanner.shared.ui.settings.PlannerDatePicker
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -525,12 +526,14 @@ fun DriverDetailsRoute(
                     dao.observeWahaHistory(it.id, wahaPeriod.start, wahaPeriod.endInclusive)
                 }.collectAsState(emptyList())
                 val leaves by remember(it.id, wahaPeriod) {
-                    dao.observeWahaDriverLeaves(it.id, wahaPeriod.start, wahaPeriod.endInclusive)
+                    dao.observeAllWahaDriverLeaves()
                 }.collectAsState(emptyList())
                 WahaDriverDetailsScreen(
                     driver = it,
                     history = history,
-                    leaves = leaves,
+                    leaves = leaves.filter { leave -> leave.driverId == it.id && leave.date >= wahaPeriod.start && leave.date <= wahaPeriod.endInclusive },
+                    allLeaves = leaves.filter { leave -> leave.driverId == it.id },
+                    repository = repository,
                     holidays = wahaHolidays,
                     period = wahaPeriod,
                     selectedDate = selectedDate,
@@ -619,6 +622,8 @@ private fun WahaDriverDetailsScreen(
     driver: WahaDriverDirectoryEntry,
     history: List<WahaAssignmentHistoryEntity>,
     leaves: List<WahaDriverLeaveEntity>,
+    allLeaves: List<WahaDriverLeaveEntity>,
+    repository: PlannerRepository,
     holidays: List<PlannerHolidayEntity>,
     period: PlannerTimesheetPeriod,
     selectedDate: LocalDate,
@@ -649,6 +654,9 @@ private fun WahaDriverDetailsScreen(
         onDelete = { onDelete(driver) },
         modifier = modifier,
     ) {
+        item(key = "annual-leave-management") {
+            DriverAnnualLeaves(driver.id, allLeaves, repository)
+        }
         when (section) {
             DriverDetailSection.OVERVIEW -> {
                 item(key = "waha-overview") {
@@ -1796,3 +1804,105 @@ private fun shortDate(date: LocalDate): String = "${date.day} ${date.month.short
 private fun longDate(date: LocalDate): String = "${date.dayOfWeek.displayName()}, ${date.day} ${date.month.shortName()} ${date.year}"
 
 private fun DayOfWeek.displayName(): String = name.lowercase().replaceFirstChar(Char::uppercase)
+
+
+@Composable
+private fun DriverAnnualLeaves(
+    driverId: Long,
+    leaves: List<WahaDriverLeaveEntity>,
+    repository: PlannerRepository,
+    modifier: Modifier = Modifier,
+) {
+    val periods = remember(leaves) { groupLeavePeriods(leaves.map { it.date }) }
+    var editing by remember(driverId) { mutableStateOf<DriverLeavePeriod?>(null) }
+    var removing by remember(driverId) { mutableStateOf<DriverLeavePeriod?>(null) }
+    var saving by remember(driverId) { mutableStateOf(false) }
+    var error by remember(driverId) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    fun save(period: DriverLeavePeriod, start: LocalDate?, end: LocalDate?) {
+        if (saving) return
+        saving = true
+        error = null
+        scope.launch {
+            try {
+                repository.replaceDriverLeavePeriod(driverId, period.start, period.end, start, end)
+                editing = null
+                removing = null
+            } catch (failure: Exception) {
+                if (failure is kotlinx.coroutines.CancellationException) throw failure
+                error = failure.message ?: "Annual leave could not be updated. Please try again."
+            } finally {
+                saving = false
+            }
+        }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+        DetailsSectionHeader("Annual leave", "All registered periods · consecutive days are grouped")
+        if (periods.isEmpty()) Text("No annual leave registered.", style = MaterialTheme.typography.bodyMedium)
+        periods.asReversed().forEach { period ->
+            OutlinedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(PlannerSpacing.medium)) {
+                    Text("${shortDate(period.start)} – ${shortDate(period.end)}", style = MaterialTheme.typography.titleSmall)
+                    Text("${period.end.toEpochDays() - period.start.toEpochDays() + 1} calendar days", style = MaterialTheme.typography.bodySmall)
+                    Row {
+                        TextButton(onClick = { error = null; editing = period }, enabled = !saving) { Text("Edit dates") }
+                        TextButton(onClick = { error = null; removing = period }, enabled = !saving) {
+                            Text("Remove leave", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    editing?.let { period ->
+        EditDriverLeaveDialog(period, saving, error, { editing = null }, { start, end -> save(period, start, end) })
+    }
+    removing?.let { period ->
+        AlertDialog(
+            onDismissRequest = { if (!saving) removing = null },
+            title = { Text("Remove annual leave?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                    Text("Remove leave from ${shortDate(period.start)} to ${shortDate(period.end)}? Attendance credits and availability will be updated.")
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { save(period, null, null) }, enabled = !saving) { Text(if (saving) "Removing…" else "Remove leave") } },
+            dismissButton = { TextButton(onClick = { removing = null }, enabled = !saving) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun EditDriverLeaveDialog(
+    period: DriverLeavePeriod,
+    saving: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onSave: (LocalDate, LocalDate) -> Unit,
+) {
+    var start by remember(period) { mutableStateOf(period.start) }
+    var end by remember(period) { mutableStateOf(period.end) }
+    var pickingStart by remember { mutableStateOf<Boolean?>(null) }
+    pickingStart?.let { isStart ->
+        PlannerDatePicker(if (isStart) start else end, { date ->
+            if (isStart) start = date else end = date
+            pickingStart = null
+        }, { pickingStart = null })
+        return
+    }
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text("Edit annual leave") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(PlannerSpacing.small)) {
+                OutlinedButton(onClick = { pickingStart = true }, enabled = !saving) { Text("Starts: ${shortDate(start)}") }
+                OutlinedButton(onClick = { pickingStart = false }, enabled = !saving) { Text("Ends: ${shortDate(end)}") }
+                if (start > end) Text("Leave end date cannot be before the start date.", color = MaterialTheme.colorScheme.error)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = { Button(onClick = { onSave(start, end) }, enabled = !saving && start <= end) { Text(if (saving) "Saving…" else "Save dates") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving) { Text("Cancel") } },
+    )
+}

@@ -7,6 +7,7 @@ data class DashboardSummary(
     val leaveCount: Int = 0,
     val overtimeCount: Int = 0,
     val urgentWorkCount: Int = 0,
+    val swapCount: Int = 0,
 )
 
 data class ApplicationSyncResult(

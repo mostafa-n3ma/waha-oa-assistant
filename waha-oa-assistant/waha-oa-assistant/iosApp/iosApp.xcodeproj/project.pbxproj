@@ -289,7 +289,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.mostafanema.wahaoa.waha-oa-assistant-2";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mostafanema.wahaoa.waha-oa-assistant-1";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

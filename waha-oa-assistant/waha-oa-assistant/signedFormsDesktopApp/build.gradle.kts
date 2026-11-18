@@ -22,13 +22,16 @@ dependencies {
     implementation(libs.kotlinx.datetime)
 }
 
+val signedFormsVersion = providers.gradleProperty("signedFormsVersion").orElse("1.0.1")
+
 compose.desktop {
     application {
         mainClass = "com.mostafanema.wahaoa.signedforms.MainKt"
+        jvmArgs += "-Dwaha.app.version=${signedFormsVersion.get()}"
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "WahaSignedForms"
-            packageVersion = "1.0.0"
+            packageVersion = signedFormsVersion.get()
             windows.iconFile.set(project.file("src/main/resources/waha_app_icon.ico"))
             modules("jdk.unsupported")
             appResourcesRootDir.set(

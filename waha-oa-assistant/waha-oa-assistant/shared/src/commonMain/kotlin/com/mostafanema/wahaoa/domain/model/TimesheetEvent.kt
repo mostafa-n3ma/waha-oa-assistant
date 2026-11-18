@@ -12,6 +12,7 @@ enum class TimesheetEventType {
     SICK_LEAVE,
     OVERTIME,
     URGENT_PLAN,
+    SWAP,
 }
 
 data class TimesheetEvent(
@@ -21,9 +22,14 @@ data class TimesheetEvent(
     val startDate: LocalDate,
     val endDate: LocalDate,
     val sourceApplicationId: String,
+    val swappedDays: Int = 1,
+    val note: String? = null,
 ) {
     val durationDays: Int
-        get() = (endDate.toEpochDays() - startDate.toEpochDays() + 1).toInt()
+        // For SWAP, startDate is the work date and endDate is the rest date,
+        // not the endpoints of a continuous absence.
+        get() = if (type == TimesheetEventType.SWAP) swappedDays
+        else (endDate.toEpochDays() - startDate.toEpochDays() + 1).toInt()
 }
 
 data class TimesheetEventExport(

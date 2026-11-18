@@ -1,8 +1,11 @@
 package com.mostafanema.wahaoa.util
 
 object AppLog {
+    var swapLogSink: ((String) -> Unit)? = null
     fun debug(tag: String, message: String) {
-        println("[WahaOA][$tag] $message")
+        val line = "[WahaOA][$tag] $message"
+        println(line)
+        if (tag == "Swap") runCatching { swapLogSink?.invoke(line) }
     }
 
     fun error(tag: String, message: String, error: Throwable? = null) {

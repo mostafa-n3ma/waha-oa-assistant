@@ -773,7 +773,7 @@ private fun HolidayDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlannerDatePicker(initialDate: LocalDate, onSelect: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+internal fun PlannerDatePicker(initialDate: LocalDate, onSelect: (LocalDate) -> Unit, onDismiss: () -> Unit) {
     val state = rememberDatePickerState(initialSelectedDateMillis = initialDate.toEpochDays() * MillisecondsPerDay)
     DatePickerDialog(
         onDismissRequest = onDismiss,

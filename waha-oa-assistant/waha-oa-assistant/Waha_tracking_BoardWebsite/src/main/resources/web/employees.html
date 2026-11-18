@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Employee phones · Waha Tracking Board</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111512;color:#fff;font:15px system-ui,sans-serif}header{padding:24px;border-bottom:1px solid #303630}main{max-width:1000px;margin:36px auto;padding:0 20px}h1{font-size:28px}p,.muted{color:#c1cbc3;line-height:1.6}input,button{font:inherit;border-radius:10px;padding:12px;color:#fff}input{background:#111512;border:1px solid #465449;min-width:0}input:focus-visible,button:focus-visible{outline:2px solid #a5cddc;outline-offset:3px}button{background:#3f9b68;border:0;cursor:pointer}button:disabled{opacity:.5;cursor:default}.panel,.employee{background:#171c18;border:1px solid #303630;border-radius:16px;padding:20px}.panel{max-width:420px}.panel label{display:block;margin:16px 0 8px}.panel input{width:100%}.panel button{margin-top:18px;width:100%}.toolbar{display:flex;gap:12px;align-items:center;margin:24px 0}.toolbar input{flex:1}#employees{display:grid;gap:12px}.employee{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,260px) auto;gap:16px;align-items:center}.employee h2{font-size:16px;margin:0 0 6px}.employee p{font-size:13px;margin:0}.field label{display:block;font-size:12px;margin-bottom:8px}.field input{width:100%}.row-status{grid-column:1/-1;font-size:13px;white-space:pre-wrap}.error{color:#ffb4ab}#status{white-space:pre-wrap}a{color:#a5cddc}[hidden]{display:none!important}@media(max-width:600px){.employee{grid-template-columns:1fr auto}.info{grid-column:1/-1}.toolbar{flex-wrap:wrap}.toolbar input{flex-basis:100%}}
+</style>
+<script src="/i18n.js"></script>
+</head>
+<body>
+<header><strong>Waha Tracking Board · Employee directory</strong></header>
+<main>
+<p><a href="/admin/requests">Access approval dashboard</a></p><h1>Employee phone numbers</h1><p>Add each employee’s registered phone number, including the country code. Save each item separately. Leave the field empty for employees without a registered number.</p>
+<form id="login" class="panel"><strong>Administrator sign-in</strong><p>Use your Supabase administrator account.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="sign-in">Sign in</button></form>
+<p id="status" role="status" aria-live="polite">Connecting…</p>
+<section id="directory" hidden><div class="toolbar"><input id="search" type="search" placeholder="Search name or employee code" aria-label="Search employees"><span id="count"></span><button id="logout">Sign out</button></div><div id="employees"></div></section>
+</main>
+<script src="/admin-session.js"></script>
+<script>
+'use strict';
+let config,token='',employees=[];
+const $=id=>document.getElementById(id);
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+const session=window.WahaAdminSession;
+const request=(path,options={})=>session.request(path,options);
+function textElement(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el;}
+function render(){
+ const query=$('search').value.toLowerCase();const rows=employees.filter(e=>(e.employee_name+' '+e.employee_code).toLowerCase().includes(query));$('count').textContent=rows.length+' / '+employees.length;$('employees').replaceChildren();
+ for(const employee of rows){
+  const card=document.createElement('article');card.className='employee';
+  const info=document.createElement('div');info.className='info';info.append(textElement('h2',employee.employee_name),textElement('p',[employee.employee_code,employee.position].filter(Boolean).join(' · ')));
+  const field=document.createElement('div');field.className='field';const label=textElement('label','Phone number');const input=document.createElement('input');input.id='phone-'+employee.employee_id;label.htmlFor=input.id;input.type='tel';input.autocomplete='off';input.placeholder='+964 7XX XXX XXXX';input.value=employee.draftPhone??employee.phone_number;input.addEventListener('input',()=>{employee.draftPhone=input.value});field.append(label,input);
+  const button=textElement('button','Save');button.type='button';button.setAttribute('aria-label','Save phone for '+employee.employee_name);
+  const result=textElement('div','','row-status');result.setAttribute('role','status');
+  button.addEventListener('click',async()=>{
+   const phone=input.value.trim().replace(/[\s()-]/g,'');result.classList.remove('error');
+   if(phone&&!/^\+[1-9][0-9]{7,14}$/.test(phone)){result.textContent='Enter the country code and number, for example +9647XXXXXXXXX.';result.classList.add('error');return;}
+   button.disabled=true;input.disabled=true;result.textContent='Saving…';
+   try{const updated=await request('/rest/v1/oa_tracking_employees?employee_id=eq.'+encodeURIComponent(employee.employee_id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({phone_number:phone})});if(updated?.length!==1)throw new Error('No employee was updated. Check administrator access.');employee.phone_number=phone;employee.draftPhone=phone;input.value=phone;result.textContent='Saved';}
+   catch(error){result.textContent=error.message;result.classList.add('error');}
+   finally{button.disabled=false;input.disabled=false;}
+  });card.append(info,field,button,result);$('employees').append(card);
+ }
+}
+async function loadDirectory(){
+ const admins=await request('/rest/v1/oa_tracking_admins?select=user_id');if(!admins?.length)throw new Error('This account is not authorized to edit employee phones. Add its user UUID to oa_tracking_admins in the SQL Editor.');
+ employees=[];for(let offset=0;;offset+=1000){const batch=await request('/rest/v1/oa_tracking_employees?select=employee_id,employee_name,employee_code,position,phone_number&order=employee_name.asc&limit=1000&offset='+offset);employees.push(...batch);if(batch.length<1000)break;}
+ $('login').hidden=true;$('directory').hidden=false;status(employees.length?'Employee directory loaded.':'No employees found. Run the employee-directory migration first.');render();
+
+}
+$('login').addEventListener('submit',async event=>{
+ event.preventDefault();$('sign-in').disabled=true;status('Signing in…');
+ try{await session.signIn($('email').value.trim(),$('password').value);token='active';$('password').value='';
+ await loadDirectory();
+ }catch(error){token='';employees=[];$('directory').hidden=true;status(error.message,true);}finally{$('sign-in').disabled=false;}
+});
+$('search').addEventListener('input',render);
+$('logout').addEventListener('click',async()=>{try{await session.signOut()}catch{}token='';employees=[];$('employees').replaceChildren();$('directory').hidden=true;$('login').hidden=false;status('Signed out.');});
+(async()=>{try{const response=await fetch('/api/public-config');const values=Object.fromEntries((await response.text()).split('\n').map(line=>{const i=line.indexOf('=');return [line.slice(0,i),line.slice(i+1)]}));config={url:values['supabase-url'],key:values['supabase-key']};if(!config.url||!config.key)throw new Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY on the website server.');session.configure(config);if(session.hasSession()){token='active';await loadDirectory();}else status('Sign in to manage employee phone numbers.');}catch(error){token='';$('sign-in').disabled=!config?.url;status(error.message,true);}})();
+</script>
+</body>
+</html>

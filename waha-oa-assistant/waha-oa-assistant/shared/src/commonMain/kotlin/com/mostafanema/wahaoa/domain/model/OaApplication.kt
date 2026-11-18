@@ -6,6 +6,7 @@ enum class ApplicationType(val flowId: String) {
     LEAVE("114"),
     OVERTIME("127"),
     URGENT_WORK("165"),
+    SWAP("178"),
     OTHER(""),
     ;
 
@@ -46,6 +47,8 @@ data class OaApplication(
     val sourceAccountUsername: String? = null,
     val sponsorDepartment: String? = null,
     val workStep: String? = null,
+    val currentStep: String? = null,
+    val currentUser: String? = null,
     val completedTime: String? = null,
     val operation: String? = null,
     val employeeId: String? = null,
@@ -56,4 +59,5 @@ data class OaApplication(
     val detailsState: ApplicationDetailsState = ApplicationDetailsState.METADATA_ONLY,
     val rawMetadata: String? = null,
     val rawDetails: String? = null,
+    val swapDetails: SwapApplicationDetails? = null,
 )

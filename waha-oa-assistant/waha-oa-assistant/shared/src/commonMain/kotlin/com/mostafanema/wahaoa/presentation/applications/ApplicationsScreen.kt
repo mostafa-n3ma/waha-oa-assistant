@@ -222,12 +222,12 @@ fun ApplicationsScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "$periodLabel  |  ${applications.size} applications",
+                        text = "${if (type == ApplicationType.SWAP) "All dates" else periodLabel}  |  ${applications.size} applications",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (readOnlySignedForms && type != ApplicationType.URGENT_WORK) {
+                if (readOnlySignedForms && type !in setOf(ApplicationType.URGENT_WORK, ApplicationType.SWAP)) {
                     Button(onClick = onCaptureAll, enabled = applications.isNotEmpty() && captureStatus == null) {
                         Icon(Icons.Default.Download, contentDescription = null)
                         Text("Capture all", modifier = Modifier.padding(start = 8.dp))
@@ -316,7 +316,7 @@ fun ApplicationsScreen(
                                         application.type in setOf(ApplicationType.LEAVE, ApplicationType.OVERTIME, ApplicationType.URGENT_WORK),
                                     isRequesting = requestingRunId == application.runId,
                                     onSubmit = { onSubmit(application) },
-                                    showCapture = readOnlySignedForms && type != ApplicationType.URGENT_WORK,
+                                    showCapture = readOnlySignedForms && type !in setOf(ApplicationType.URGENT_WORK, ApplicationType.SWAP),
                                     captureEnabled = captureStatus == null,
                                     onCapture = { onCaptureApplication(application) },
                                 )
@@ -368,6 +368,10 @@ private fun ApplicationItem(
     captureEnabled: Boolean = true,
     onCapture: () -> Unit = {},
 ) {
+    if (application.type == ApplicationType.SWAP) {
+        SwapApplicationItem(application, account, canDelete, isDeleting, onDelete)
+        return
+    }
     val startDate = application.activityPeriods.minOfOrNull { it.start }
     val endDate = application.activityPeriods.maxOfOrNull { it.endInclusive }
 
@@ -411,7 +415,12 @@ private fun ApplicationItem(
                     }
                     ApplicationField("Start date", startDate.displayValue(), Modifier.weight(1f))
                     ApplicationField("End date", endDate.displayEndValue(startDate), Modifier.weight(1f))
-                    ApplicationField("Status", application.displayStatus(), Modifier.weight(1.5f))
+                    Column(Modifier.weight(1.5f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ApplicationField("Status", application.displayStatus())
+                        if (application.bucket == ApplicationBucket.TRACKING) {
+                            ApplicationField("Currently handling", application.currentUser ?: "Not reported by OA")
+                        }
+                    }
                     if (application.bucket == ApplicationBucket.TODO && canDelete) {
                         DeleteDraftButton(isDeleting = isDeleting, onDelete = onDelete)
                     }
@@ -432,6 +441,9 @@ private fun ApplicationItem(
                         ApplicationField("Status", application.displayStatus(), Modifier.weight(1.4f))
                     }
                     AccountBadge(application, account)
+                    if (application.bucket == ApplicationBucket.TRACKING) {
+                        ApplicationField("Currently handling", application.currentUser ?: "Not reported by OA")
+                    }
                     if (application.type == ApplicationType.URGENT_WORK) {
                         ApplicationField("Confirmation file", application.confirmationFileName())
                         ApplicationField("Annex file", application.annexFileName())
@@ -460,6 +472,40 @@ private fun ApplicationItem(
                     if (showCapture) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         CaptureButton(onCapture, captureEnabled)
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwapApplicationItem(
+    application: OaApplication, account: SavedAccount?, canDelete: Boolean,
+    isDeleting: Boolean, onDelete: () -> Unit,
+) {
+    val details = application.swapDetails
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), tonalElevation = 1.dp) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ApplicationField("ID", application.runId, Modifier.weight(1f))
+                ApplicationField("Status", application.displayStatus(), Modifier.weight(2f))
+            }
+            AccountBadge(application, account)
+            ApplicationField("Employee", application.employeeName ?: "Not loaded")
+            if (application.bucket == ApplicationBucket.TRACKING) {
+                ApplicationField("Currently handling", application.currentUser ?: "Not reported by OA")
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ApplicationField("Work dates", "${details?.workStart.displayValue()} – ${details?.workEnd.displayValue()}", Modifier.weight(1f))
+                ApplicationField("Rest dates", "${details?.restStart.displayValue()} – ${details?.restEnd.displayValue()}", Modifier.weight(1f))
+            }
+            ApplicationField("Swapped days", details?.swappedDays?.toString() ?: "Not loaded")
+            ApplicationField("Work location", details?.location?.takeIf(String::isNotBlank) ?: "Not loaded")
+            ApplicationField("Reason", details?.reason?.takeIf(String::isNotBlank) ?: "Not loaded")
+            ApplicationField("Assignment", details?.assignment?.takeIf(String::isNotBlank) ?: "Not loaded")
+            if (application.bucket == ApplicationBucket.TODO && canDelete) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    DeleteDraftButton(isDeleting, onDelete)
                 }
             }
         }
@@ -552,11 +598,11 @@ private fun ApplicationField(
     }
 }
 
-private fun OaApplication.displayStatus(): String = when (bucket) {
+internal fun OaApplication.displayStatus(): String = when (bucket) {
     ApplicationBucket.TODO -> "To do"
     ApplicationBucket.TRACKING -> buildString {
         append("In progress")
-        workStep?.takeIf(String::isNotBlank)?.let { append(" - $it") }
+        currentStep?.takeIf(String::isNotBlank)?.let { append(" - $it") }
     }
     ApplicationBucket.HAVE_DONE -> "Completed"
 }
@@ -571,7 +617,7 @@ internal fun OaApplication.isVisibleFor(
     selectedType: ApplicationType,
     period: DatePeriod,
 ): Boolean = type == selectedType && (
-    bucket == ApplicationBucket.TODO || activityPeriods.any { activity ->
+    type == ApplicationType.SWAP || bucket == ApplicationBucket.TODO || activityPeriods.any { activity ->
         period.overlaps(activity.start, activity.endInclusive)
     }
 )
@@ -595,6 +641,7 @@ private fun ApplicationType.displayName(): String = when (this) {
     ApplicationType.LEAVE -> "Annual leave"
     ApplicationType.OVERTIME -> "Overtime"
     ApplicationType.URGENT_WORK -> "Urgent work"
+    ApplicationType.SWAP -> "Workday / rest day swap"
     ApplicationType.OTHER -> "Other"
 }
 

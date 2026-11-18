@@ -120,6 +120,21 @@ class PlannerRepository(
         }
         mutate { remote.saveDriverLeaves(leaveDays) }
     }
+    suspend fun replaceDriverLeavePeriod(
+        driverId: Long, originalStart: LocalDate, originalEnd: LocalDate,
+        start: LocalDate?, end: LocalDate?,
+    ) = mutate {
+        require(originalStart <= originalEnd) { "Invalid original leave period." }
+        require((start == null) == (end == null)) { "Both leave dates are required." }
+        if (start != null && end != null) {
+            require(start <= end) { "Leave end date cannot be before the start date." }
+            require(dao.getWahaHistoryRecords(driverId, start, end).isEmpty()) {
+                "This driver has saved duties in the selected period. Remove those duties before registering leave."
+            }
+        }
+        remote.replaceDriverLeavePeriod(driverId, originalStart, originalEnd, start, end)
+    }
+
     suspend fun deleteDriverLeave(driverId: Long, date: LocalDate) = mutate {
         remote.deleteDriverLeave(driverId, date)
     }

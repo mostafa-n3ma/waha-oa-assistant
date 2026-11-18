@@ -107,6 +107,8 @@ internal class AnnualLeaveRepositoryImpl(
                 append("run_id", runId.orEmpty())
             },
         )
+        if (response.status.value == 401) throw SessionExpiredException()
+        if (response.status.value == 403) throw com.mostafanema.wahaoa.domain.model.BalanceAccessDeniedException()
         check(response.status.isSuccess()) {
             "Annual leave balance check failed with HTTP ${response.status.value}."
         }

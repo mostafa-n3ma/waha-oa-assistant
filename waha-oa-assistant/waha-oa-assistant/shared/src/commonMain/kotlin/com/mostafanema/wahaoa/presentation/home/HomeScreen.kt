@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,9 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +46,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,6 +75,7 @@ fun HomeRoute(
     onNewUrgentWork: () -> Unit,
     onCheckOvertimeAbility: () -> Unit,
     onExportTimesheetEvents: () -> Unit,
+    onNewSwap: () -> Unit = {},
     readOnlySignedForms: Boolean = false,
     onOpenSignedFormsTodo: () -> Unit = {},
     onOpenSubmissionRequests: () -> Unit = {},
@@ -75,20 +83,32 @@ fun HomeRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.isSessionExpired) {
-        if (state.isSessionExpired) onSessionExpired()
+        if (state.isSessionExpired) viewModel.cancelRefreshAndSignOut(onSessionExpired)
     }
     LaunchedEffect(refreshVersion) {
         if (refreshVersion > 0L) viewModel.refresh()
+    }
+    var showBalances by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (showBalances) {
+        EmployeeBalancesScreen(state, { showBalances = false }, viewModel::loadBalanceEmployees,
+            viewModel::updateEmployeeBalance, { viewModel.updateEmployeesBalances() },
+            { viewModel.updateEmployeesBalances(restart = true) }, viewModel::pauseBalances)
+        return
     }
     HomeScreen(
         state = state,
         activeUsername = activeUsername,
         onRefresh = viewModel::refresh,
+        onSyncToServer = viewModel::syncToServer,
+        onUpdateEmployeesBalances = { showBalances = true; viewModel.loadBalanceEmployees() },
+        onStartFreshBalances = { viewModel.updateEmployeesBalances(restart = true) },
+        onPauseBalances = viewModel::pauseBalances,
         onSignOut = { viewModel.cancelRefreshAndSignOut(onSignOut) },
         onApplicationTypeSelected = onApplicationTypeSelected,
         onNewAnnualLeave = onNewAnnualLeave,
         onNewOvertime = onNewOvertime,
         onNewUrgentWork = onNewUrgentWork,
+        onNewSwap = onNewSwap,
         onCheckOvertimeAbility = onCheckOvertimeAbility,
         onExportTimesheetEvents = onExportTimesheetEvents,
         readOnlySignedForms = readOnlySignedForms,
@@ -109,6 +129,11 @@ fun HomeScreen(
     onNewUrgentWork: () -> Unit,
     onCheckOvertimeAbility: () -> Unit,
     onExportTimesheetEvents: () -> Unit,
+    onNewSwap: () -> Unit = {},
+    onSyncToServer: () -> Unit = {},
+    onUpdateEmployeesBalances: () -> Unit = {},
+    onStartFreshBalances: () -> Unit = {},
+    onPauseBalances: () -> Unit = {},
     readOnlySignedForms: Boolean = false,
     onOpenSignedFormsTodo: () -> Unit = {},
     onOpenSubmissionRequests: () -> Unit = {},
@@ -178,7 +203,7 @@ fun HomeScreen(
                         )
                     }
                 }
-                IconButton(onClick = onRefresh, enabled = !state.isRefreshing) {
+                IconButton(onClick = onRefresh, enabled = !state.isRefreshing && !state.isUploading && !state.isUpdatingBalances) {
                     if (state.isRefreshing) {
                         CircularProgressIndicator(
                             color = MaterialTheme.colorScheme.primary,
@@ -246,7 +271,19 @@ fun HomeScreen(
                         onDismissRequest = { quickActionsExpanded = false },
                     ) {
                         DropdownMenuItem(
+                            text = { Text("Update balances") },
+                            leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
+                            onClick = { quickActionsExpanded = false; onUpdateEmployeesBalances() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (state.isUploading) "Syncing to server…" else "Sync to server") },
+                            leadingIcon = { Icon(Icons.Default.CloudUpload, contentDescription = null) },
+                            enabled = !state.isUploading && !state.isRefreshing && !state.isUpdatingBalances,
+                            onClick = { quickActionsExpanded = false; onSyncToServer() },
+                        )
+                        DropdownMenuItem(
                             text = { Text("Submission requests") },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
                             onClick = {
                                 quickActionsExpanded = false
                                 onOpenSubmissionRequests()
@@ -255,6 +292,7 @@ fun HomeScreen(
                         if (!readOnlySignedForms) {
                             DropdownMenuItem(
                                 text = { Text("Check employee balances") },
+                                leadingIcon = { Icon(Icons.Default.Assessment, contentDescription = null) },
                                 onClick = {
                                     quickActionsExpanded = false
                                     onCheckOvertimeAbility()
@@ -276,79 +314,22 @@ fun HomeScreen(
                     }
                 }
 
-            if (!readOnlySignedForms) BoxWithConstraints(Modifier.fillMaxWidth()) {
-                if (maxWidth >= 720.dp) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        NewApplicationButton("New annual leave", onNewAnnualLeave)
-                        NewApplicationButton("New overtime", onNewOvertime)
-                        NewApplicationButton("New urgent work", onNewUrgentWork)
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        NewApplicationButton("New annual leave", onNewAnnualLeave, Modifier.fillMaxWidth())
-                        NewApplicationButton("New overtime", onNewOvertime, Modifier.fillMaxWidth())
-                        NewApplicationButton("New urgent work", onNewUrgentWork, Modifier.fillMaxWidth())
-                    }
-                }
+            if (!readOnlySignedForms) DashboardGrid { cellModifier ->
+                NewApplicationButton("New annual leave", onNewAnnualLeave, cellModifier)
+                NewApplicationButton("New overtime", onNewOvertime, cellModifier)
+                NewApplicationButton("New urgent work", onNewUrgentWork, cellModifier)
+                NewApplicationButton("New swap", onNewSwap, cellModifier)
             }
 
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val wide = maxWidth >= 640.dp
-                if (wide) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        SummaryMetric(
-                            "Annual leave",
-                            state.summary.leaveCount,
-                            MetricGreen,
-                            { onApplicationTypeSelected(ApplicationType.LEAVE) },
-                            Modifier.weight(1f),
-                        )
-                        SummaryMetric(
-                            "Overtime",
-                            state.summary.overtimeCount,
-                            MetricBlue,
-                            { onApplicationTypeSelected(ApplicationType.OVERTIME) },
-                            Modifier.weight(1f),
-                        )
-                        SummaryMetric(
-                            "Urgent work",
-                            state.summary.urgentWorkCount,
-                            MetricAmber,
-                            { onApplicationTypeSelected(ApplicationType.URGENT_WORK) },
-                            Modifier.weight(1f),
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        SummaryMetric(
-                            "Annual leave",
-                            state.summary.leaveCount,
-                            MetricGreen,
-                            { onApplicationTypeSelected(ApplicationType.LEAVE) },
-                        )
-                        SummaryMetric(
-                            "Overtime",
-                            state.summary.overtimeCount,
-                            MetricBlue,
-                            { onApplicationTypeSelected(ApplicationType.OVERTIME) },
-                        )
-                        SummaryMetric(
-                            "Urgent work",
-                            state.summary.urgentWorkCount,
-                            MetricAmber,
-                            { onApplicationTypeSelected(ApplicationType.URGENT_WORK) },
-                        )
-                    }
-                }
+            DashboardGrid { cellModifier ->
+                SummaryMetric("Annual leave", state.summary.leaveCount, MetricGreen,
+                    { onApplicationTypeSelected(ApplicationType.LEAVE) }, cellModifier)
+                SummaryMetric("Overtime", state.summary.overtimeCount, MetricBlue,
+                    { onApplicationTypeSelected(ApplicationType.OVERTIME) }, cellModifier)
+                SummaryMetric("Urgent work", state.summary.urgentWorkCount, MetricAmber,
+                    { onApplicationTypeSelected(ApplicationType.URGENT_WORK) }, cellModifier)
+                SummaryMetric("Workday / rest day swap", state.summary.swapCount, MetricBlue,
+                    { onApplicationTypeSelected(ApplicationType.SWAP) }, cellModifier)
             }
 
             if (readOnlySignedForms) {
@@ -358,6 +339,19 @@ fun HomeScreen(
                     accent = MetricAmber,
                     onClick = onOpenSignedFormsTodo,
                 )
+            }
+
+            state.uploadProgress?.let { message ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(message)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+            }
+            state.serverSyncMessage?.let { message ->
+                StatusBar(message, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            state.serverSyncError?.let { message ->
+                StatusBar(message, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
             }
 
             state.syncProgress?.let { progress ->
@@ -412,12 +406,33 @@ fun HomeScreen(
 }
 
 @Composable
+private fun DashboardGrid(content: @Composable (Modifier) -> Unit) {
+    // Width changes belong to measurement, not composition. Keep all four items mounted.
+    Layout(content = { content(Modifier) }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val gap = 12.dp.roundToPx()
+        val columns = ((constraints.maxWidth + gap) / (200.dp.roundToPx() + gap)).coerceIn(1, 4)
+        val cellWidth = ((constraints.maxWidth - gap * (columns - 1)) / columns).coerceAtLeast(0)
+        val children = measurables.map { it.measure(Constraints(minWidth = cellWidth, maxWidth = cellWidth)) }
+        val rows = children.chunked(columns)
+        val heights = rows.map { row -> row.maxOf { it.height } }
+        val height = heights.sum() + gap * (rows.size - 1).coerceAtLeast(0)
+        layout(constraints.maxWidth, constraints.constrainHeight(height)) {
+            var y = 0
+            rows.forEachIndexed { index, row ->
+                row.forEachIndexed { column, child -> child.placeRelative(column * (cellWidth + gap), y) }
+                y += heights[index] + gap
+            }
+        }
+    }
+}
+
+@Composable
 private fun NewApplicationButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(onClick = onClick, modifier = modifier) {
+    Button(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
         Icon(Icons.Default.Add, contentDescription = null)
         Text(label, modifier = Modifier.padding(start = 8.dp))
     }
@@ -445,6 +460,7 @@ private fun SummaryMetric(
         ) {
             Text(
                 text = label,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )

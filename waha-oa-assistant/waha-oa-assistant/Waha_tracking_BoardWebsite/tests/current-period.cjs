@@ -1,0 +1,8 @@
+const {PGlite}=require('@electric-sql/pglite');const fs=require('fs');const assert=require('assert/strict');const vm=require('vm');
+const root=process.cwd();const context={window:{},Intl,Date};vm.runInNewContext(fs.readFileSync(root+'/Waha_tracking_BoardWebsite/src/main/resources/web/period.js','utf8'),context);const p=context.window.WahaPeriod;
+assert.equal(p.current(new Date('2026-10-12T00:00:00Z')).start,'2026-09-26');assert.equal(p.current(new Date('2026-10-25T21:00:00Z')).start,'2026-10-26');assert.equal(p.current(new Date('2027-01-01')).start,'2026-12-26');
+(async()=>{const db=new PGlite();let sql=fs.readFileSync(root+'/waha_duties_planner/supabase/migrations/202610120001_tracking_current_period.sql','utf8');sql=sql.slice(sql.indexOf('create function'),sql.indexOf('create or replace function'));await db.exec(sql);
+const period={start:'2026-09-26',end:'2026-10-25'};
+for(const [row,expected] of [[{activity_periods:[{start:'2025-10-01',end:'2025-10-05'}]},false],[{activity_periods:[{start:'2026-09-20',end:'2026-09-26'}]},true],[{activity_periods:[{start:'2026-10-25',end:'2026-10-25'}]},true],[{activity_periods:[{start:'2026-10-26',end:'2026-10-26'}]},false],[{swap:{rest_start:'2026-10-02',rest_end:'2026-10-04'}},true],[{application_date:'2026-10-01'},true],[{},false]]){
+ assert.equal(p.matches(row,period),expected);const payload={...row};const result=await db.query('select public.tracking_activity_in_period($1,$2,$3) as matched',[payload,period.start,period.end]);assert.equal(result.rows[0].matched,expected);
+}await db.close();console.log('PASS: browser/database date filters, overlap boundaries, swap, creation-date fallback, Baghdad rollover and year rollover.');})().catch(e=>{console.error(e);process.exitCode=1});

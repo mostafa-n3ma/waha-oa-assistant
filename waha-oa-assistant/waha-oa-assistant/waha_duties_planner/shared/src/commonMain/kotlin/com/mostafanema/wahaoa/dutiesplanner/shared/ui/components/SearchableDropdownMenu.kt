@@ -45,6 +45,14 @@ fun <T> SearchableDropdownMenu(
     onAddNew: (() -> Unit)? = null,
     addNewLabel: String = "Add new",
 ) {
+    if (useMobileSelectionSheet) {
+        MobileSelectionSheet(
+            expanded, options, optionText, onDismissRequest,
+            onSelected = onSelected, optionEnabled = optionEnabled, disabledSuffix = disabledSuffix,
+            onClear = onClear, clearLabel = clearLabel, onAddNew = onAddNew, addNewLabel = addNewLabel,
+        )
+        return
+    }
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -147,6 +155,14 @@ fun <T> SearchableMultiSelectDropdownMenu(
     onAddNew: (() -> Unit)? = null,
     addNewLabel: String = "Add new",
 ) {
+    if (useMobileSelectionSheet) {
+        MobileSelectionSheet(
+            expanded, options, optionText, onDismissRequest,
+            selectedOptions = selectedOptions, onSelectionChanged = onSelectionChanged,
+            onAddNew = onAddNew, addNewLabel = addNewLabel,
+        )
+        return
+    }
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current

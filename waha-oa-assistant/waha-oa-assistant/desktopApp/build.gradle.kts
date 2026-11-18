@@ -17,13 +17,15 @@ dependencies {
     implementation(libs.compose.components.resources)
 }
 
+val oaDesktopVersion = providers.gradleProperty("oaDesktopVersion").orElse("1.0.2")
+
 compose.desktop {
     application {
         mainClass = "com.mostafanema.wahaoa.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.mostafanema.wahaoa"
-            packageVersion = "1.0.1"
+            packageVersion = oaDesktopVersion.get()
             modules("jdk.unsupported")
             macOS {
                 iconFile.set(project.file("src/main/resources/WahaOAAssistance.icns"))

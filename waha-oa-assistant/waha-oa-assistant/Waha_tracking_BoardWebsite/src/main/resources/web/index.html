@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Waha Tracking Board</title>
+  <style>
+    :root { color-scheme: dark; --background:#111512; --surface:#171c18; --primary:#3f9b68; --text:#fff; --muted:#c1cbc3; --outline:#465449; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--background); color:var(--text); font-family:system-ui,-apple-system,sans-serif; min-height:100svh; }
+    header { padding:24px clamp(20px,5vw,72px); border-bottom:1px solid #303630; display:flex; align-items:center; gap:12px; }
+    .mark { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; background:#245c3d; font-weight:700; }
+    header strong { font-size:17px; }
+    main { width:min(100%,1100px); margin:clamp(32px,9vh,100px) auto; padding:0 20px; }
+    .card { padding:32px; border:1px solid #303630; border-radius:24px; background:var(--surface); }
+    .eyebrow { color:#a5cddc; font-size:13px; font-weight:600; margin:0 0 16px; }
+    h1 { font-size:28px; line-height:1.2; margin:0 0 12px; }
+    p { color:var(--muted); font-size:15px; line-height:1.6; margin:0 0 28px; }
+    label { display:block; font-size:14px; margin-bottom:10px; }
+    select, input { width:100%; background:var(--background); color:var(--text); border:1px solid var(--outline); border-radius:12px; padding:16px; font:inherit; }
+    select:focus-visible, input:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+    .hint { font-size:12px; margin:10px 0 24px; }
+    button { width:100%; padding:15px; border:0; border-radius:12px; background:var(--primary); color:white; font:600 15px system-ui; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .notice { margin:20px 0 0; font-size:13px; }
+    [hidden] { display:none!important; }
+    .reference { font-size:52px; letter-spacing:12px; font-weight:700; color:#a5cddc; margin:16px 0; }
+    a { color:#a5cddc; } .action { display:block; text-align:center; padding:15px; border-radius:12px; background:#245c3d; color:white; text-decoration:none; margin:16px 0; }
+    .secondary { background:#303630; margin-top:12px; } .error { color:#ffb4ab; }
+    .application { border-top:1px solid #465449; padding:18px 0; } .application h2 { font-size:18px; margin:0 0 10px; }
+    .application p { margin:6px 0; font-size:14px; } #status { margin:20px 0 0; }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding-top:24px; }
+    @media(max-width:380px) { .card { padding:24px; } h1 { font-size:25px; } }
+  .application-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.group{background:#111512;border:1px solid #465449;border-radius:16px;padding:20px}.group h2{margin:0 0 14px}.group h3{font-size:16px}.group button{margin:0 0 16px}dialog{background:#171c18;color:white;border:1px solid #465449;border-radius:20px;padding:28px;width:min(90vw,440px)}dialog::backdrop{background:#0009}dialog p{margin:12px 0}dialog h2{margin-top:0}.dialog-close{margin-top:20px}.balance-tags{order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.balance-tag{display:inline-block;background:#245c3d;border:1px solid #465449;border-radius:999px;padding:8px 12px;font-size:13px;color:white}</style>
+<script src="/i18n.js"></script>
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">W</span><strong>Waha Tracking Board</strong><div id="balance-tags" class="balance-tags" role="status" hidden></div></header>
+  <main>
+    <section class="card" aria-labelledby="title">
+      <p class="eyebrow">EMPLOYEE PORTAL</p>
+      <h1 id="title">Track your applications</h1>
+      <form id="choose" hidden>
+        <p>Select your name, then ask for approval through WhatsApp.</p>
+        <label for="employee">Your name</label>
+        <select id="employee" required><option value="">Choose your name</option></select>
+        <button id="request" type="submit" style="margin-top:24px">Request access</button>
+      </form>
+      <div id="waiting" hidden>
+        <p id="selected-name"></p>
+        <p>Your approval reference:</p><div id="reference" class="reference"></div>
+        <p>Send your name and this reference to the administrator on WhatsApp. Keep this page open while waiting.</p>
+        <a id="whatsapp" class="action" target="_blank" rel="noopener noreferrer">Request approval on WhatsApp</a>
+        <p id="expiry"></p>
+      </div>
+      <div id="board" hidden><p id="welcome"></p><p id="current-period"></p><div id="applications"></div><button id="refresh" class="secondary">Refresh applications</button><p class="hint">Bookmark this page to open your board again on this browser.</p></div>
+      <p id="status" role="status" aria-live="polite">Connecting…</p>
+      <button id="restart" class="secondary" hidden>Request access again</button>
+      <button id="signout" class="secondary" hidden>Sign out</button>
+    </section>
+
+    <footer>Waha OA Assistance</footer>
+  </main>
+<script src="/period.js"></script>
+<script src="/portal.js" defer></script>
+</body>
+</html>

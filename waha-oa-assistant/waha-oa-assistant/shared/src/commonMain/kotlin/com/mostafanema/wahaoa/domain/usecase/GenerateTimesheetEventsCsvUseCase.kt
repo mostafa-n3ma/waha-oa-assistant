@@ -1,6 +1,7 @@
 package com.mostafanema.wahaoa.domain.usecase
 
 import com.mostafanema.wahaoa.data.parser.formValueByName
+import com.mostafanema.wahaoa.data.parser.parseSwapDetails
 import com.mostafanema.wahaoa.domain.model.ApplicationBucket
 import com.mostafanema.wahaoa.domain.model.ApplicationType
 import com.mostafanema.wahaoa.domain.model.BiometricEmployee
@@ -33,6 +34,50 @@ class GenerateTimesheetEventsCsvUseCase(
             .filter { it.bucket != ApplicationBucket.TODO }
             .sortedBy { it.runId.toLongOrNull() ?: Long.MAX_VALUE }
             .forEach { application ->
+                if (application.type == ApplicationType.SWAP) {
+                    // Activity periods alone lose which dates are work versus rest.
+                    val swap = application.swapDetails
+                        ?: parseSwapDetails(application.rawDetails.orEmpty())
+                    val workStart = swap.workStart
+                    val workEnd = swap.workEnd
+                    val restStart = swap.restStart
+                    val restEnd = swap.restEnd
+                    if (workStart == null || workEnd == null || restStart == null || restEnd == null) {
+                        issues += application.issue("Swap work/rest dates are missing or invalid")
+                        return@forEach
+                    }
+                    if (workEnd < workStart || restEnd < restStart ||
+                        workEnd.toEpochDays() - workStart.toEpochDays() !=
+                        restEnd.toEpochDays() - restStart.toEpochDays() ||
+                        (workStart <= restEnd && restStart <= workEnd)
+                    ) {
+                        issues += application.issue("Swap work/rest ranges are reversed, unequal, or overlapping")
+                        return@forEach
+                    }
+                    if (!exportWindow.overlaps(workStart, workEnd) &&
+                        !exportWindow.overlaps(restStart, restEnd)
+                    ) return@forEach
+                    val employee = employees.match(application)
+                    if (employee == null) {
+                        issues += application.issue("Employee could not be matched to biometric data")
+                        return@forEach
+                    }
+                    val swappedDays = (workEnd.toEpochDays() - workStart.toEpochDays() + 1).toInt()
+                    events += TimesheetEvent(
+                        employeeId = employee.id,
+                        employeeName = employee.name,
+                        type = TimesheetEventType.SWAP,
+                        startDate = workStart,
+                        endDate = restStart,
+                        sourceApplicationId = application.runId,
+                        swappedDays = swappedDays,
+                        note = if (swappedDays > 1) {
+                            "${application.runId}; work dates: $workStart to $workEnd; " +
+                                "rest dates: $restStart to $restEnd"
+                        } else null,
+                    )
+                    return@forEach
+                }
                 if (application.activityPeriods.isEmpty()) {
                     issues += application.issue("No activity date was found")
                     return@forEach
@@ -89,7 +134,7 @@ private fun OaApplication.toTimesheetEventType(): TimesheetEventType? = when (ty
         "sickness leave", "sick leave" -> TimesheetEventType.SICK_LEAVE
         else -> null
     }
-    ApplicationType.OTHER -> null
+    ApplicationType.SWAP, ApplicationType.OTHER -> null
 }
 
 private fun List<BiometricEmployee>.match(application: OaApplication): BiometricEmployee? {
@@ -156,7 +201,7 @@ internal fun List<TimesheetEvent>.toCsv(): String = buildString {
         append(',')
         append(event.durationDays)
         append(",FALSE,FALSE,FALSE,")
-        appendLine(event.sourceApplicationId.csvCell())
+        appendLine((event.note ?: event.sourceApplicationId).csvCell())
     }
 }
 
