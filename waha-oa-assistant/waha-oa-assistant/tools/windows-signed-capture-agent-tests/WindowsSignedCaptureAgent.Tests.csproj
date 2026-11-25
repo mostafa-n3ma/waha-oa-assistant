@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../windows-signed-capture-agent/CaptureAuthentication.cs" Link="CaptureAuthentication.cs" />
+    <Compile Include="../windows-signed-capture-agent/CaptureOutput.cs" Link="CaptureOutput.cs" />
   </ItemGroup>
 </Project>

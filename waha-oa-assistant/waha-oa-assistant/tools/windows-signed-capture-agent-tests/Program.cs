@@ -19,3 +19,15 @@ foreach (var (url, html, expected) in cases)
     if (CaptureAuthentication.IsAuthenticatedPrintPage(url, html) != expected)
         throw new Exception($"Authentication regression: {url}, {html}");
 Console.WriteLine($"Passed {cases.Length} capture authentication checks.");
+
+var tempOutput = Path.Combine(Path.GetTempPath(), "waha-output-check", "form.pdf");
+var unusedDirectory = Path.Combine(AppContext.BaseDirectory, "captures");
+if (CaptureOutput.ResolveDirectory(tempOutput, unusedDirectory) != Path.GetDirectoryName(tempOutput))
+    throw new Exception("Explicit output file must override the unused installation directory.");
+var explicitDirectory = Path.Combine(Path.GetTempPath(), "waha-explicit-output");
+if (CaptureOutput.ResolveDirectory(null, explicitDirectory) != explicitDirectory)
+    throw new Exception("Explicit output directory was ignored.");
+var expectedDefault = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WahaSignedForms", "captures");
+if (CaptureOutput.DefaultDirectory != expectedDefault)
+    throw new Exception("Default output must use the current user's writable app-data folder.");
+Console.WriteLine("Passed 3 capture output-directory checks.");

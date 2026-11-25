@@ -25,7 +25,9 @@ internal static class Program
         try
         {
             ValidateReadOnlyUrl(settings.Url);
-            Directory.CreateDirectory(settings.OutputDirectory);
+            // With --output-file, do not create the unused default directory next
+            // to the installed engine (Program Files is read-only for normal users).
+            Directory.CreateDirectory(CaptureOutput.ResolveDirectory(settings.OutputFile, settings.OutputDirectory));
             Console.WriteLine("READ-ONLY CAPTURE: this tool never clicks, submits, signs, or changes form data.");
             Console.WriteLine($"Application: {settings.Url}");
 
@@ -307,7 +309,7 @@ internal sealed record Settings(Uri Url, string OutputDirectory, string? OutputF
             string Next() => ++i < args.Length ? args[i] : throw new ArgumentException($"Missing value after {args[i - 1]}");
             switch (args[i]) { case "--url": url = Next(); break; case "--output": output = Next(); break; case "--output-file": outputFile = Next(); break; case "--driver": driver = Next(); break; case "--cookie-file": cookieFile = Next(); break; case "--auto": automatic = true; break; case "--signature-timeout": timeout = int.Parse(Next()); break; case "--scroll-delay": delay = int.Parse(Next()); break; case "-h": case "--help": help = true; break; default: throw new ArgumentException($"Unknown option: {args[i]}"); }
         }
-        return new(new Uri(url ?? defaultUrl), output ?? Path.Combine(AppContext.BaseDirectory, "captures"), outputFile, driver, cookieFile, TimeSpan.FromSeconds(timeout), TimeSpan.FromMilliseconds(delay), automatic, help);
+        return new(new Uri(url ?? defaultUrl), output ?? CaptureOutput.DefaultDirectory, outputFile, driver, cookieFile, TimeSpan.FromSeconds(timeout), TimeSpan.FromMilliseconds(delay), automatic, help);
     }
     public static void PrintHelp() => Console.WriteLine("windows-signed-capture-agent [--driver PATH] [--output DIR|--output-file PNG] [--url READ_ONLY_PRINT_URL] [--cookie-file DPAPI_FILE] [--auto] [--signature-timeout SECONDS] [--scroll-delay MS]");
 }

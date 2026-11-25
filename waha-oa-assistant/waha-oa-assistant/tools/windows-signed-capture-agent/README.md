@@ -29,6 +29,8 @@ The supplied completed application (`RUN_ID=205623`) is the default URL. If OA r
 
 Signed Forms exports the live OA cookie jar after validating its session. The agent removes existing OA cookies before importing that session, so IE-mode cookies from an earlier login do not override it. It does not read or submit a saved password. Rebuild and distribute both Signed Forms and its bundled capture engine for these changes to take effect.
 
+Capture output defaults to `%LOCALAPPDATA%\WahaSignedForms\captures`. When Signed Forms supplies `--output-file`, only that file's parent directory is created. The engine never needs to write into its installation folder under Program Files.
+
 Options:
 
 ```text
