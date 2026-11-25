@@ -222,7 +222,7 @@ fun ApplicationsScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "${if (type == ApplicationType.SWAP) "All dates" else periodLabel}  |  ${applications.size} applications",
+                        text = "$periodLabel  |  ${applications.size} applications",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -623,7 +623,7 @@ internal fun OaApplication.isVisibleFor(
     selectedType: ApplicationType,
     period: DatePeriod,
 ): Boolean = type == selectedType && (
-    type == ApplicationType.SWAP || bucket == ApplicationBucket.TODO || activityPeriods.any { activity ->
+    bucket == ApplicationBucket.TODO || activityPeriods.any { activity ->
         period.overlaps(activity.start, activity.endInclusive)
     }
 )
