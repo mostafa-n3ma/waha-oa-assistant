@@ -90,6 +90,10 @@ internal static class Program
         catch (JsonException) { json = ProtectedData.Unprotect(bytes, null, DataProtectionScope.CurrentUser); }
         var cookies = JsonSerializer.Deserialize<Dictionary<string, string>>(json)
             ?? throw new InvalidOperationException("The protected cookie file is empty.");
+        if (cookies.Count == 0) throw new InvalidOperationException("Sign in to OA again before capturing; the session has no cookies.");
+        // IE mode reuses WinINet cookies. Remove old OA cookies, including cookies
+        // with a different path, before importing the freshly authenticated session.
+        driver.Manage().Cookies.DeleteAllCookies();
         foreach (var item in cookies)
             driver.Manage().Cookies.AddCookie(new OpenQA.Selenium.Cookie(item.Key, item.Value, "oa.petroalwaha.com", "/", null));
     }
@@ -157,13 +161,35 @@ internal static class Program
 
     private static void WaitForManualLoginIfNeeded(IWebDriver driver, Uri target)
     {
-        if (driver.Url.Contains("login", StringComparison.OrdinalIgnoreCase) || !new Uri(driver.Url).AbsolutePath.Contains("/approve_center/list/print.php"))
+        if (!IsAuthenticatedPrintPage(driver))
         {
-            Console.WriteLine("Complete OA login/CAPTCHA manually in Edge, then press Enter here.");
-            Console.ReadLine();
-            driver.Navigate().GoToUrl(target);
+            Console.WriteLine("Complete OA login/CAPTCHA manually in Edge. Capture will resume automatically (within 3 minutes).");
+            // OA can return its "user not login" error at the print URL without
+            // redirecting. Open the login entry point instead of leaving that error onscreen.
+            driver.Navigate().GoToUrl(new Uri(target, "/"));
+            // The desktop coordinator has no interactive console. Do not wait for
+            // stdin, and do not repeatedly replay an expired session over the login.
+            var until = DateTime.UtcNow.AddMinutes(3);
+            while (DateTime.UtcNow < until)
+            {
+                Thread.Sleep(1000);
+                var uri = new Uri(driver.Url);
+                if (!uri.Host.Equals(target.Host, StringComparison.OrdinalIgnoreCase)) continue;
+                var html = driver.PageSource;
+                if (CaptureAuthentication.IsLoginPage(html)) continue;
+                if (uri.AbsolutePath.StartsWith("/general/", StringComparison.OrdinalIgnoreCase) &&
+                    !uri.AbsolutePath.Contains("login", StringComparison.OrdinalIgnoreCase))
+                {
+                    driver.Navigate().GoToUrl(target);
+                    if (IsAuthenticatedPrintPage(driver)) return;
+                }
+            }
+            throw new InvalidOperationException("OA did not accept the session. Sign in with your current password and CAPTCHA in the Edge IE-mode window, then retry capture.");
         }
     }
+
+    private static bool IsAuthenticatedPrintPage(IWebDriver driver) =>
+        CaptureAuthentication.IsAuthenticatedPrintPage(driver.Url, driver.PageSource);
 
     private static void WaitForDocument(IWebDriver driver)
     {

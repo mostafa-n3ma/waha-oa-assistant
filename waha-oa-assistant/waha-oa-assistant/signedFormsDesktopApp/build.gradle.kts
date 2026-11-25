@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.ktor.client.core)
 }
 
 val signedFormsVersion = providers.gradleProperty("signedFormsVersion").orElse("1.0.1")

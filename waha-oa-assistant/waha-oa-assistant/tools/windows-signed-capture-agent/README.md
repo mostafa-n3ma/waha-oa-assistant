@@ -19,7 +19,15 @@ dotnet build -c Release
 dotnet run -c Release -- --driver C:\WebDriver\IEDriverServer.exe --output .\captures
 ```
 
-The supplied completed application (`RUN_ID=205623`) is the default URL. If OA redirects to login, complete login and CAPTCHA manually and press Enter in the console. Once signatures are visibly rendered, leave Edge unobstructed and press Enter again. The tool scrolls the document, captures each visible content viewport using Windows screen pixels, and stitches the captures into one PNG.
+Authentication regression checks (also run by the Windows installer build):
+
+```powershell
+dotnet run --project ../windows-signed-capture-agent-tests/WindowsSignedCaptureAgent.Tests.csproj -c Release
+```
+
+The supplied completed application (`RUN_ID=205623`) is the default URL. If OA rejects the imported session or redirects to login, complete login with the current password and CAPTCHA manually in Edge within three minutes. Capture resumes automatically; no console input is required for login. Once signatures are visibly rendered, leave Edge unobstructed and press Enter (unless `--auto` was supplied). The tool scrolls the document, captures each visible content viewport using Windows screen pixels, and stitches the captures into one PNG.
+
+Signed Forms exports the live OA cookie jar after validating its session. The agent removes existing OA cookies before importing that session, so IE-mode cookies from an earlier login do not override it. It does not read or submit a saved password. Rebuild and distribute both Signed Forms and its bundled capture engine for these changes to take effect.
 
 Options:
 

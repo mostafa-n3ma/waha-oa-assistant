@@ -5,6 +5,8 @@ import com.mostafanema.wahaoa.domain.model.OaApplication
 import com.mostafanema.wahaoa.domain.model.CookieSession
 import com.mostafanema.wahaoa.domain.repository.AuthRepository
 import com.mostafanema.wahaoa.domain.usecase.RestoreSharedOaSessionUseCase
+import io.ktor.client.plugins.cookies.CookiesStorage
+import io.ktor.http.Url
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -152,7 +154,12 @@ class WindowsSignedCaptureCoordinator {
                 "The OA session expired. Connect session sync or sign in again."
             }
         }
-        return local.getSession() ?: error("Sign in before capturing a form.")
+        val session = local.getSession() ?: error("Sign in before capturing a form.")
+        // Validation can rotate cookies. Export the live jar, not the login-time snapshot.
+        val cookies = koin.get<CookiesStorage>().get(Url("https://oa.petroalwaha.com/general/approve_center/list/print.php"))
+            .associate { it.name to it.value }
+        require(cookies.isNotEmpty()) { "The OA session has no cookies. Sign in again." }
+        return CookieSession(cookies = cookies, username = session.username)
     }
 
     private fun runEngine(
@@ -181,6 +188,8 @@ class WindowsSignedCaptureCoordinator {
                     if (log.size >= 30) log.removeFirst()
                     log.addLast(line)
                     when {
+                        line.startsWith("Complete OA login", ignoreCase = true) ->
+                            onProgress("Session rejected by Edge. Complete OA login and CAPTCHA in the Edge window; capture will resume automatically.", 0.2f)
                         line.contains("Waiting for DWebSignSeal", ignoreCase = true) ->
                             onProgress("Waiting for ActiveX signatures…", 0.45f)
                         line.contains("ActiveX object", ignoreCase = true) ->

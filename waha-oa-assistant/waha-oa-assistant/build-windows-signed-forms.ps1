@@ -38,6 +38,11 @@ if ($LASTEXITCODE -ne 0 -or $javaSettings -notmatch 'os.arch\s*=\s*amd64') {
 }
 
 New-Item -ItemType Directory -Force -Path $packageResources, $OutputDirectory | Out-Null
+& $dotnet run --project `
+    (Join-Path $repository "tools\windows-signed-capture-agent-tests\WindowsSignedCaptureAgent.Tests.csproj") `
+    -c Release
+if ($LASTEXITCODE -ne 0) { throw "Capture authentication regression checks failed." }
+
 & $dotnet publish `
     (Join-Path $repository "tools\windows-signed-capture-agent\WindowsSignedCaptureAgent.csproj") `
     -c Release `
