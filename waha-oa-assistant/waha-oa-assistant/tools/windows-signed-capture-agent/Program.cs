@@ -49,7 +49,7 @@ internal static class Program
 
             WaitForManualLoginIfNeeded(driver, settings.Url);
             WaitForDocument(driver);
-            WaitForSignatures(driver, settings.SignatureTimeout);
+            WaitForSignatures(driver, settings.SignatureTimeout, GetQueryValue(settings.Url, "FLOW_ID"));
 
             Console.WriteLine("Bring the OA Edge window fully onscreen and keep it unobstructed.");
             if (!settings.Automatic)
@@ -205,10 +205,11 @@ internal static class Program
         throw new TimeoutException("OA document did not finish loading.");
     }
 
-    private static void WaitForSignatures(IWebDriver driver, TimeSpan timeout)
+    private static void WaitForSignatures(IWebDriver driver, TimeSpan timeout, string? flowId)
     {
         var js = (IJavaScriptExecutor)driver;
         var until = DateTime.UtcNow + timeout;
+        var documentOnlyReadyAt = DateTime.UtcNow.AddSeconds(10);
         DateTime? activeXReadySince = null;
         Console.WriteLine("Waiting for DWebSignSeal and stored signature fields...");
         while (DateTime.UtcNow < until)
@@ -230,6 +231,12 @@ internal static class Program
             var activeX = (bool)state["activeX"];
             var populated = Convert.ToInt64(state["populated"]);
             var positions = Convert.ToInt64(state["positions"]);
+            if (DateTime.UtcNow >= documentOnlyReadyAt &&
+                CaptureReadiness.CanCaptureDocumentOnly(flowId, activeX, populated, positions))
+            {
+                Console.WriteLine("Swap form settled without signature controls; preparing document capture.");
+                return;
+            }
             if (activeX && populated > 0)
             {
                 Console.WriteLine($"ActiveX object present; {state["populated"]} signature payload(s) and {state["positions"]} position(s) detected.");

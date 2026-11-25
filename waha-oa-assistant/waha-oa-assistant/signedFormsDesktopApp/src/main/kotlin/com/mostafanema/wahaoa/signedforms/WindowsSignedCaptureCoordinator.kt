@@ -67,7 +67,7 @@ class WindowsSignedCaptureCoordinator {
     fun captureAll(applications: List<OaApplication>) {
         val capturable = applications.filter { it.flowId != "165" }
         if (capturable.isEmpty()) {
-            message("There are no completed leave or overtime forms to capture.")
+            message("There are no leave, overtime, or swap forms to capture.")
             return
         }
         val folder = pendingCaptureFolder ?: JFileChooser().apply {
@@ -190,6 +190,8 @@ class WindowsSignedCaptureCoordinator {
                     when {
                         line.startsWith("Complete OA login", ignoreCase = true) ->
                             onProgress("Session rejected by Edge. Complete OA login and CAPTCHA in the Edge window; capture will resume automatically.", 0.2f)
+                        line.startsWith("Swap form settled", ignoreCase = true) ->
+                            onProgress("Swap form loaded; preparing capture…", 0.68f)
                         line.contains("Waiting for DWebSignSeal", ignoreCase = true) ->
                             onProgress("Waiting for ActiveX signatures…", 0.45f)
                         line.contains("ActiveX object", ignoreCase = true) ->
@@ -251,11 +253,17 @@ class WindowsSignedCaptureCoordinator {
         val type = when (application.flowId) {
             "114" -> "Annual_Leave"
             "127" -> "Overtime"
+            "178" -> "Work_Rest_Swap"
             else -> "OA_Form"
         }
         val start = application.activityPeriods.minOfOrNull { it.start }
         val end = application.activityPeriods.maxOfOrNull { it.endInclusive }
         val dates = when {
+            application.flowId == "178" && application.swapDetails != null -> {
+                val details = requireNotNull(application.swapDetails)
+                "Work_${details.workStart?.fileLabel() ?: "Unknown"}-${details.workEnd?.fileLabel() ?: "Unknown"}" +
+                    "_Rest_${details.restStart?.fileLabel() ?: "Unknown"}-${details.restEnd?.fileLabel() ?: "Unknown"}"
+            }
             start == null -> "Unknown_Date"
             end == null || end == start -> start.fileLabel()
             else -> "${start.fileLabel()}-${end.fileLabel()}"

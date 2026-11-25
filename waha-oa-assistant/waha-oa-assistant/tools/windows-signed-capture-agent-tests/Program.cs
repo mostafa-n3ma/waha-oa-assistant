@@ -31,3 +31,14 @@ var expectedDefault = Path.Combine(Environment.GetFolderPath(Environment.Special
 if (CaptureOutput.DefaultDirectory != expectedDefault)
     throw new Exception("Default output must use the current user's writable app-data folder.");
 Console.WriteLine("Passed 3 capture output-directory checks.");
+
+if (!CaptureReadiness.CanCaptureDocumentOnly("178", false, 0, 0))
+    throw new Exception("Plain swap print forms must allow document capture.");
+foreach (var flow in new string?[] { "114", "127", null })
+    if (CaptureReadiness.CanCaptureDocumentOnly(flow, false, 0, 0))
+        throw new Exception("Document-only swap handling must not bypass other forms' signature checks.");
+if (CaptureReadiness.CanCaptureDocumentOnly("178", true, 0, 0) ||
+    CaptureReadiness.CanCaptureDocumentOnly("178", false, 1, 0) ||
+    CaptureReadiness.CanCaptureDocumentOnly("178", false, 0, 1))
+    throw new Exception("Swap forms with signature controls or data must wait for signature rendering.");
+Console.WriteLine("Passed swap capture readiness checks.");

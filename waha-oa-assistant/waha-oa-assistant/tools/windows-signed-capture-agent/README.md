@@ -42,3 +42,5 @@ Options:
 ```
 
 Because capture uses the interactive desktop, keep Edge in front, fully onscreen, and unobstructed until completion. Do not resize it during capture.
+
+Signed Forms also supports individual and batch capture of swap applications (flow 178), using the same read-only print endpoint and screenshot-to-PDF export. Swap forms with no signature controls or data can be captured after a ten-second settling period; forms with signature indicators retain the normal rendering wait. Export names preserve the separate work and rest periods.

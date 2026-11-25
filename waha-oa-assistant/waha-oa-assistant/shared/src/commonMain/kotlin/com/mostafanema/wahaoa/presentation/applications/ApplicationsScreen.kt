@@ -227,7 +227,7 @@ fun ApplicationsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (readOnlySignedForms && type !in setOf(ApplicationType.URGENT_WORK, ApplicationType.SWAP)) {
+                if (readOnlySignedForms && type != ApplicationType.URGENT_WORK) {
                     Button(onClick = onCaptureAll, enabled = applications.isNotEmpty() && captureStatus == null) {
                         Icon(Icons.Default.Download, contentDescription = null)
                         Text("Capture all", modifier = Modifier.padding(start = 8.dp))
@@ -316,7 +316,7 @@ fun ApplicationsScreen(
                                         application.type in setOf(ApplicationType.LEAVE, ApplicationType.OVERTIME, ApplicationType.URGENT_WORK),
                                     isRequesting = requestingRunId == application.runId,
                                     onSubmit = { onSubmit(application) },
-                                    showCapture = readOnlySignedForms && type !in setOf(ApplicationType.URGENT_WORK, ApplicationType.SWAP),
+                                    showCapture = readOnlySignedForms && type != ApplicationType.URGENT_WORK,
                                     captureEnabled = captureStatus == null,
                                     onCapture = { onCaptureApplication(application) },
                                 )
@@ -369,7 +369,7 @@ private fun ApplicationItem(
     onCapture: () -> Unit = {},
 ) {
     if (application.type == ApplicationType.SWAP) {
-        SwapApplicationItem(application, account, canDelete, isDeleting, onDelete)
+        SwapApplicationItem(application, account, canDelete, isDeleting, onDelete, showCapture, captureEnabled, onCapture)
         return
     }
     val startDate = application.activityPeriods.minOfOrNull { it.start }
@@ -482,6 +482,7 @@ private fun ApplicationItem(
 private fun SwapApplicationItem(
     application: OaApplication, account: SavedAccount?, canDelete: Boolean,
     isDeleting: Boolean, onDelete: () -> Unit,
+    showCapture: Boolean, captureEnabled: Boolean, onCapture: () -> Unit,
 ) {
     val details = application.swapDetails
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), tonalElevation = 1.dp) {
@@ -503,6 +504,11 @@ private fun SwapApplicationItem(
             ApplicationField("Work location", details?.location?.takeIf(String::isNotBlank) ?: "Not loaded")
             ApplicationField("Reason", details?.reason?.takeIf(String::isNotBlank) ?: "Not loaded")
             ApplicationField("Assignment", details?.assignment?.takeIf(String::isNotBlank) ?: "Not loaded")
+            if (showCapture) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    CaptureButton(onCapture, captureEnabled)
+                }
+            }
             if (application.bucket == ApplicationBucket.TODO && canDelete) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     DeleteDraftButton(isDeleting, onDelete)
