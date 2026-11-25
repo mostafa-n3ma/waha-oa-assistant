@@ -70,6 +70,18 @@ jobs:
               throw "Installer is missing $name"
             }
           }
+      - name: Test Signed Forms upgrade and installed shortcuts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'signed-forms-previous'
+          gh release download desktop-v1.1.2-build-45570658437 --repo $env:GITHUB_REPOSITORY `
+            --pattern 'WahaSignedForms-1.1.2-windows-x64.msi' --dir $previous
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download the previous installer for the upgrade test.' }
+          .\tools\test-signed-forms-upgrade.ps1 `
+            -PreviousMsi (Join-Path $previous 'WahaSignedForms-1.1.2-windows-x64.msi') `
+            -NewMsi "dist/windows/WahaSignedForms-$env:RELEASE_VERSION-windows-x64.msi" `
+            -Version $env:RELEASE_VERSION
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installers

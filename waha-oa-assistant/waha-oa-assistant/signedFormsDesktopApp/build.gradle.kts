@@ -33,7 +33,16 @@ compose.desktop {
             targetFormats(TargetFormat.Msi)
             packageName = "WahaSignedForms"
             packageVersion = signedFormsVersion.get()
-            windows.iconFile.set(project.file("src/main/resources/waha_app_icon.ico"))
+            windows {
+                shortcut = true
+                menu = true
+                menuGroup = "WAHA"
+                dirChooser = true
+                // Preserve the UpgradeCode used by the existing JDK 21 MSI releases.
+                // Never regenerate this ID when changing versions or installer branding.
+                upgradeUuid = "71c39f76-8116-3a61-a517-c709fc53728e"
+                iconFile.set(project.file("src/main/resources/waha_app_icon.ico"))
+            }
             modules("jdk.unsupported")
             appResourcesRootDir.set(
                 rootProject.layout.projectDirectory.dir(
