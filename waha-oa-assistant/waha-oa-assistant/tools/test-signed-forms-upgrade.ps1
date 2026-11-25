@@ -12,11 +12,11 @@ function Read-MsiProperty([string]$Path, [string]$Name) {
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $db = $installer.OpenDatabase($Path, 0)
     $view = $db.OpenView("SELECT ``Value`` FROM ``Property`` WHERE ``Property``='$Name'")
-    $view.Execute()
+    $null = $view.Execute()
     $record = $view.Fetch()
     if (-not $record) { throw "Missing MSI property $Name" }
-    $value = $record.StringData(1)
-    $view.Close()
+    [string]$value = $record.StringData(1)
+    $null = $view.Close()
     return $value
 }
 
